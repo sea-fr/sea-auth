@@ -44,7 +44,7 @@ jobs:
           registry-url: 'https://registry.npmjs.org'
 
       - name: Install dependencies & build packages
-        run: npm install && npm run build:packages && npm run release:check
+        run: npm install --legacy-peer-deps && npm run build:packages && npm run release:check
 
       - name: Publish 32 packages in topological order to npm
         env:
@@ -72,7 +72,7 @@ jobs:
           scope: '@sea-fr'
 
       - name: Install dependencies & build packages
-        run: npm install && npm run build:packages && npm run release:check
+        run: npm install --legacy-peer-deps && npm run build:packages && npm run release:check
 
       - name: Publish 32 packages in topological order to GitHub Packages
         env:
