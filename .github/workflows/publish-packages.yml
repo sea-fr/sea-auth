@@ -43,6 +43,9 @@ jobs:
           node-version: '22.x'
           registry-url: 'https://registry.npmjs.org'
 
+      - name: Upgrade npm to latest
+        run: npm install -g npm@latest
+
       - name: Install dependencies & build packages
         run: npm install --legacy-peer-deps && npm run build:packages && npm run release:check
 
@@ -70,6 +73,9 @@ jobs:
           node-version: '22.x'
           registry-url: 'https://npm.pkg.github.com'
           scope: '@sea-fr'
+
+      - name: Upgrade npm to latest
+        run: npm install -g npm@latest
 
       - name: Install dependencies & build packages
         run: npm install --legacy-peer-deps && npm run build:packages && npm run release:check

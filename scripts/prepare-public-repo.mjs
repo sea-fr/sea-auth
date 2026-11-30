@@ -118,6 +118,7 @@ export function buildPublicRootPackageJson() {
       express: privatePkg.dependencies.express || '^4.21.2',
       tsx: privatePkg.devDependencies.tsx,
       typescript: privatePkg.devDependencies.typescript,
+      vite: privatePkg.dependencies.vite || '^8.3.0',
       vitest: privatePkg.devDependencies.vitest,
     },
   };
@@ -189,7 +190,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node-version: ['20.x', '22.x']
+        node-version: ['22.x', '24.x']
 
     steps:
       - name: Checkout repository
@@ -199,6 +200,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: \${{ matrix.node-version }}
+
+      - name: Upgrade npm to latest
+        run: npm install -g npm@latest
 
       - name: Install dependencies
         run: npm install --legacy-peer-deps
@@ -266,6 +270,9 @@ jobs:
           node-version: '22.x'
           registry-url: 'https://registry.npmjs.org'
 
+      - name: Upgrade npm to latest
+        run: npm install -g npm@latest
+
       - name: Install dependencies & build packages
         run: npm install --legacy-peer-deps && npm run build:packages && npm run release:check
 
@@ -293,6 +300,9 @@ jobs:
           node-version: '22.x'
           registry-url: 'https://npm.pkg.github.com'
           scope: '@sea-fr'
+
+      - name: Upgrade npm to latest
+        run: npm install -g npm@latest
 
       - name: Install dependencies & build packages
         run: npm install --legacy-peer-deps && npm run build:packages && npm run release:check
