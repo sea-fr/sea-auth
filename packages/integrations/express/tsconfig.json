@@ -2,7 +2,7 @@
   "extends": "../../../tsconfig.base.json",
   "compilerOptions": {
     "rootDir": ".",
-    "types": ["node"],
+    "types": ["node", "express"],
     "noEmit": true
   },
   "include": ["src/**/*.ts", "tests/**/*.ts"]

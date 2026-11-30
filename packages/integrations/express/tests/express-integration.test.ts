@@ -43,7 +43,7 @@ describe('@sea-auth/express — Live Express HTTP Server Integration', () => {
     app.all('/api/auth/*', createExpressAuthHandler(auth));
     app.all('/api/auth', createExpressAuthHandler(auth));
 
-    app.get('/api/profile', requireExpressAuth(), (req, res) => {
+    app.get('/api/profile', requireExpressAuth(), (req: express.Request, res: express.Response) => {
       const seaReq = req as ExpressRequestLike;
       res.json({
         userEmail: seaReq.seaAuth?.user?.email ?? null,
@@ -51,21 +51,21 @@ describe('@sea-auth/express — Live Express HTTP Server Integration', () => {
       });
     });
 
-    app.get('/dashboard', requireExpressAuth({ redirectTo: '/login' }), (_req, res) => {
+    app.get('/dashboard', requireExpressAuth({ redirectTo: '/login' }), (_req: express.Request, res: express.Response) => {
       res.json({ ok: true });
     });
 
     app.get(
       '/unsafe-redirect',
       requireExpressAuth({ redirectTo: 'https://evil.attacker.test/phish' }),
-      (_req, res) => {
+      (_req: express.Request, res: express.Response) => {
         res.json({ ok: true });
       }
     );
 
     closeServer = async () => {
       await new Promise<void>((resolve, reject) => {
-        server.close((err) => (err ? reject(err) : resolve()));
+        server.close((err?: Error) => (err ? reject(err) : resolve()));
       });
       await auth.destroy();
     };
