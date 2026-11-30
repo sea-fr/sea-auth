@@ -1,0 +1,86 @@
+name: Publish Packages to npm & GitHub Packages
+
+on:
+  release:
+    types: [published]
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Target registry (npm, github, or both)'
+        required: true
+        default: 'both'
+        type: choice
+        options:
+          - both
+          - npm
+          - github
+      dry_run:
+        description: 'Run in dry-run verification mode without publishing'
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  packages: write
+  id-token: write
+
+jobs:
+  publish-npm:
+    name: Publish 32 Packages to npm Registry
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'npm' || inputs.target == 'both' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js for npm Registry
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Install dependencies & build packages
+        run: npm install && npm run build:packages && npm run release:check
+
+      - name: Publish 32 packages in topological order to npm
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            node scripts/publish-packages.mjs --target npm --dry-run
+          else
+            node scripts/publish-packages.mjs --target npm --confirm --provenance
+          fi
+
+  publish-github-packages:
+    name: Publish 32 Packages to GitHub Packages (npm.pkg.github.com)
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'github' || inputs.target == 'both' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js for GitHub Packages
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+          registry-url: 'https://npm.pkg.github.com'
+          scope: '@sea-fr'
+
+      - name: Install dependencies & build packages
+        run: npm install && npm run build:packages && npm run release:check
+
+      - name: Publish 32 packages in topological order to GitHub Packages
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_PACKAGES_SCOPE: 'sea-fr'
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            node scripts/publish-packages.mjs --target github --dry-run
+          else
+            node scripts/publish-packages.mjs --target github --confirm --no-provenance
+          fi

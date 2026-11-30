@@ -1,0 +1,43 @@
+name: Sea Auth Public Monorepo CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    name: Build, Typecheck, OWASP Suite & Release Audit (Node ${{ matrix.node-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ['20.x', '22.x']
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build all 32 workspace packages
+        run: npm run build:packages
+
+      - name: Run strict TypeScript typechecking across all 32 packages
+        run: npm run lint
+
+      - name: Run unit, integration, and OWASP adversarial test suites
+        run: npm run test
+
+      - name: Verify 32-package release readiness
+        run: npm run release:check
+
+      - name: Run separated performance benchmarks
+        run: npm run bench && npm run bench:db

@@ -1,0 +1,43 @@
+{
+  "name": "@sea-auth/client",
+  "version": "0.1.0",
+  "description": "Lightweight, zero-dependency, type-safe, cookie-first, SSR-safe Fetch client SDK for Sea Auth.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node ../../scripts/build-package.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {},
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sea-fr/sea-auth.git",
+    "directory": "packages/client"
+  },
+  "homepage": "https://github.com/sea-fr/sea-auth/tree/main/packages/client#readme",
+  "bugs": {
+    "url": "https://github.com/sea-fr/sea-auth/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

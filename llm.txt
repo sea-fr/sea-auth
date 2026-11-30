@@ -1,0 +1,88 @@
+# Sea Auth
+
+> Authentication Made Simple, Security Made Powerful. Sea Auth is a lightweight, modular, TypeScript-first, framework-agnostic, and database-agnostic authentication library (v0.1.0, MIT License) supporting Native Database Drivers, Drizzle ORM, Prisma ORM, 10 official framework integrations, OAuth/OIDC, Passwordless, MFA/Passkeys, and Multi-Tenant RBAC/ABAC.
+
+## AI Agent & LLM Documentation Endpoints
+
+- [Official Public GitHub Repository (sea-fr/sea-auth)](https://github.com/sea-fr/sea-auth): Open-source packages, documentation, issue tracker, and npm / GitHub Packages release pipeline.
+- [Index Documentation (llm.txt)](https://sea-auth.dev/llm.txt): Structured overview, package inventory, and documentation index for AI agents.
+- [Full Documentation Corpus (llm-full.txt)](https://sea-auth.dev/llm-full.txt): Complete single-file Markdown compilation of all 28 Sea Auth documentation pages, API signature tables, and TypeScript code examples.
+- [Interactive Developer Workbench](https://sea-auth.dev/workbench): Live in-browser test runner for Sea Auth Core, DAL, ORM adapters, Framework bridges, Plugins, RBAC, and Client SDK.
+
+## Core Architectural Rules for AI Agents
+
+- **Server-Side Hashed Sessions**: Sea Auth uses 256-bit CSPRNG opaque tokens stored exclusively as SHA-256 verifiers in the database (`hashVerifier: true`) with sliding (`expiresIn`) + absolute (`absoluteMaxAge`) lifetimes and HttpOnly cookies.
+- **Password Hashing**: Argon2id via `@noble/hashes` with OWASP baseline parameters (`memoryCost: 19456` KiB, `timeCost: 2`, `parallelism: 1`, `hashLength: 32`) and automatic rehash-on-sign-in.
+- **Three Database Access Approaches**:
+  1. Native Database Drivers (`@sea-auth/postgres`, `@sea-auth/mysql`, `@sea-auth/sqlite`, `@sea-auth/mongodb`, `@sea-auth/redis`)
+  2. Drizzle ORM (`@sea-auth/drizzle` via `drizzleAdapter(db, { provider, schema })`)
+  3. Prisma ORM (`@sea-auth/prisma` via `prismaAdapter(prisma, { provider })`)
+- **10 Official Framework Integrations**: `@sea-auth/seakit`, `@sea-auth/sveltekit`, `@sea-auth/nextjs`, `@sea-auth/nuxt`, `@sea-auth/hono`, `@sea-auth/elysia`, `@sea-auth/express`, `@sea-auth/fastify`, `@sea-auth/forge-fr`, and `@sea-auth/zee` (all built on `@sea-auth/http`).
+- **Official Plugins & Authorization**: `@sea-auth/oauth` (`@sea-auth/google`, `@sea-auth/github`, `@sea-auth/microsoft`, `@sea-auth/facebook`), `@sea-auth/magic-link`, `@sea-auth/otp`, `@sea-auth/two-factor`, `@sea-auth/passkey`, and `@sea-auth/rbac`.
+- **Client SDK & CLI**: `@sea-auth/client` (`createAuthClient`, zero-dependency cookie-first + optional mobile Bearer token mode) and `@sea-auth/cli` (`sea-auth init`, `generate`, `migrate`, `doctor`, `info`).
+
+## Documentation Sections
+
+### Getting Started
+
+- [Introduction](https://sea-auth.dev/docs/introduction) (`sea-auth`): Learn what Sea Auth is, its architectural philosophy, and how it keeps your authentication lightweight, type-safe, and database agnostic.
+- [Installation](https://sea-auth.dev/docs/installation) (`sea-auth`): Install Sea Auth Core alongside your preferred database driver or ORM, framework adapter, client SDK, and CLI.
+- [Quick Start](https://sea-auth.dev/docs/quick-start) (`sea-auth`): Initialize Sea Auth, create a user, sign in, verify a session, and mount HTTP authentication routes in under five minutes.
+- [Basic Configuration & Email Hooks](https://sea-auth.dev/docs/configuration) (`sea-auth`): Complete reference for SeaAuthConfig: environment variables, email delivery hooks, cookie security, sliding sessions, Argon2id tuning, rate limiting, and redactConfig().
+
+### Core Concepts
+
+- [Architecture Overview](https://sea-auth.dev/docs/architecture) (`sea-auth`): Explore Sea Auth’s strict Directed Acyclic Graph (DAG) layering across Core, Database Adapters, Plugins, Frameworks, Client SDK, and CLI.
+- [Lifecycle & User Management](https://sea-auth.dev/docs/lifecycle-and-users) (`sea-auth`): Understand engine initialization, deterministic teardown, and canonical user/account data models.
+- [Events, Hooks & Custom Plugins](https://sea-auth.dev/docs/events-and-plugins) (`sea-auth`): Subscribe to typed authentication events and build custom server plugins using definePlugin() and auth.getExtension().
+- [Error Handling & Type Inference](https://sea-auth.dev/docs/error-handling-and-types) (`sea-auth`): Handle structured SeaAuthError subclasses cleanly without leaking sensitive internals to HTTP clients.
+
+### Authentication
+
+- [Core Authentication Flows](https://sea-auth.dev/docs/authentication-flows) (`sea-auth`): Complete guide to verified Core methods: signUp, signIn, signOut, getUser, getSession, password reset, email verification, and account management.
+
+### Session Management
+
+- [Sessions, Devices & Cookies](https://sea-auth.dev/docs/sessions-and-cookies) (`sea-auth`): Server-side hashed session creation, validation, sliding/absolute expiration, token rotation, multi-device revocation, and cookie hardening.
+
+### Database
+
+- [Database Abstraction Layer](https://sea-auth.dev/docs/database-overview) (`@sea-auth/adapters`): Use Sea Auth with native database drivers, Drizzle ORM, or Prisma ORM through a single consistent CoreDatabaseAdapter contract.
+- [Native Database Drivers & Redis](https://sea-auth.dev/docs/native-drivers) (`@sea-auth/postgres`): Configure PostgreSQL, MySQL, SQLite, MongoDB, and Redis hybrid session storage with parameterized queries and transactions.
+
+### ORM Integrations
+
+- [Drizzle ORM Integration](https://sea-auth.dev/docs/drizzle-orm) (`@sea-auth/drizzle`): Reuse your existing Drizzle db instance with PostgreSQL, MySQL, or SQLite, custom table/field mapping, native transactions, and Drizzle Kit migrations.
+- [Prisma ORM Integration](https://sea-auth.dev/docs/prisma-orm) (`@sea-auth/prisma`): Connect Sea Auth to your existing PrismaClient across PostgreSQL, MySQL, SQLite, and MongoDB with Prisma Migrate ownership.
+
+### Plugins
+
+- [OAuth 2.0, OIDC & Social Providers](https://sea-auth.dev/docs/oauth-and-providers) (`@sea-auth/oauth`): Add Google, GitHub, Microsoft, Facebook, or custom OIDC sign-in with mandatory PKCE S256, callback handling, and account linking/unlinking.
+- [Magic Link, OTP, Two-Factor & Passkeys](https://sea-auth.dev/docs/passwordless-and-mfa) (`@sea-auth/two-factor`): Complete server configuration and client SDK flows for Magic Links, Email/Phone OTP, RFC 6238 TOTP 2FA with backup codes, and WebAuthn Passkeys.
+- [Authorization, RBAC & Multi-Tenancy](https://sea-auth.dev/docs/authorization-rbac) (`@sea-auth/rbac`): Use @sea-auth/rbac standalone (zero runtime dependencies) or as a full-stack Sea Auth plugin with DAG role inheritance, ABAC policies, organizations, teams, and invitations.
+
+### Framework Integrations
+
+- [Sea Framework (Seakit)](https://sea-auth.dev/docs/seakit) (`@sea-auth/seakit`): First-class native integration built on @sea/kit and @sea/server/kit with sequence()-composable handles, event.locals hydration, +server.ts endpoints, and RBAC guards.
+- [Hono & Elysia](https://sea-auth.dev/docs/hono-and-elysia) (`@sea-auth/hono`): Web Standard session middleware, context derivation, and open-redirect-safe route guards for Hono and Elysia.
+- [Express & Fastify](https://sea-auth.dev/docs/express-and-fastify) (`@sea-auth/express`): Production-tested Express 4/5 middleware and Fastify decorator plugins backed by @sea-auth/http.
+- [Next.js, Nuxt & SvelteKit](https://sea-auth.dev/docs/nextjs-nuxt-sveltekit) (`@sea-auth/nextjs`): Complete auth middleware, server hooks, App.Locals typing, and DAL session guards for Next.js App Router, Nuxt (Nitro/h3), and SvelteKit.
+- [ForgeJS & Zee](https://sea-auth.dev/docs/forgejs-and-zee) (`@sea-auth/forge-fr`): Official Web Standard framework integrations for ForgeJS (@sea-auth/forge-fr) and Zee (@sea-auth/zee) with single-pass session resolution, native error mapping, and RBAC guards.
+
+### Security Guide
+
+- [Security Architecture & Best Practices](https://sea-auth.dev/docs/security-guide) (`sea-auth`): Accurate technical overview of Sea Auth’s implemented security controls: Argon2id, hashed server-side sessions, CSRF/Origin checks, rate limiting, and production deployment.
+
+### Client SDK & CLI
+
+- [Client SDK (@sea-auth/client)](https://sea-auth.dev/docs/client-sdk) (`@sea-auth/client`): Zero-dependency, cookie-first, SSR-safe Fetch client SDK with reactive session state and full plugin support.
+- [Developer CLI (@sea-auth/cli)](https://sea-auth.dev/docs/cli) (`@sea-auth/cli`): Use sea-auth init, generate, migrate, doctor, and info with strict path confinement and unconditional secret redaction.
+
+### Reference
+
+- [API & Error Reference](https://sea-auth.dev/docs/api-reference) (`sea-auth`): Complete verified public exports across sea-auth Core, SeaAuthEngine programmatic server methods, advanced SeaAuthConfig hooks, @sea-auth/http, all 10 framework integrations, and error/redirect classes.
+
+### Resources
+
+- [Compatibility, Troubleshooting & FAQ](https://sea-auth.dev/docs/compatibility-and-faq): Verified package status matrix, practical troubleshooting for CORS/cookies/reverse proxies, and frequently asked architectural questions.
+- [GitHub Sync, Package Release, Contributing & Policy](https://sea-auth.dev/docs/contributing-and-policy): Official open-source repository (https://github.com/sea-fr/sea-auth), 4-tier topological npm & GitHub Packages release pipeline, contributing guidelines, and MIT license.

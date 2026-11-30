@@ -1,0 +1,54 @@
+{
+  "name": "@sea-auth/seakit",
+  "version": "0.1.0",
+  "description": "First-class native Sea Auth integration for Sea Framework (Seakit / @sea/kit & @sea/server/kit).",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node ../../../scripts/build-package.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@sea-auth/http": "0.1.0"
+  },
+  "peerDependencies": {
+    "@sea/kit": ">=0.1.0",
+    "sea-auth": "0.1.0"
+  },
+  "peerDependenciesMeta": {
+    "@sea/kit": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sea-fr/sea-auth.git",
+    "directory": "packages/integrations/seakit"
+  },
+  "homepage": "https://github.com/sea-fr/sea-auth/tree/main/packages/integrations/seakit#readme",
+  "bugs": {
+    "url": "https://github.com/sea-fr/sea-auth/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

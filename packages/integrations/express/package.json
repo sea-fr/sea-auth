@@ -1,0 +1,49 @@
+{
+  "name": "@sea-auth/express",
+  "version": "0.1.0",
+  "description": "Official Express middleware, auth router, and route guards for Sea Auth.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node ../../../scripts/build-package.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@sea-auth/http": "0.1.0"
+  },
+  "peerDependencies": {
+    "express": ">=4.18.0 <6.0.0",
+    "sea-auth": "0.1.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sea-fr/sea-auth.git",
+    "directory": "packages/integrations/express"
+  },
+  "homepage": "https://github.com/sea-fr/sea-auth/tree/main/packages/integrations/express#readme",
+  "bugs": {
+    "url": "https://github.com/sea-fr/sea-auth/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

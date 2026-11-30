@@ -1,0 +1,78 @@
+{
+  "name": "sea-auth-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Sea Auth — Lightweight, modular, TypeScript-first authentication & multi-tenant RBAC monorepo (32 packages).",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sea-fr/sea-auth.git"
+  },
+  "homepage": "https://github.com/sea-fr/sea-auth#readme",
+  "bugs": {
+    "url": "https://github.com/sea-fr/sea-auth/issues"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "workspaces": [
+    "packages/core",
+    "packages/database/adapters",
+    "packages/database/sqlite",
+    "packages/database/postgres",
+    "packages/database/mysql",
+    "packages/database/mongodb",
+    "packages/database/redis",
+    "packages/database/orm/drizzle",
+    "packages/database/orm/prisma",
+    "packages/cli",
+    "packages/integrations/http",
+    "packages/integrations/seakit",
+    "packages/integrations/express",
+    "packages/integrations/hono",
+    "packages/integrations/fastify",
+    "packages/integrations/elysia",
+    "packages/integrations/nextjs",
+    "packages/integrations/nuxt",
+    "packages/integrations/sveltekit",
+    "packages/integrations/forge-fr",
+    "packages/integrations/zee",
+    "packages/plugins/oauth",
+    "packages/plugins/google",
+    "packages/plugins/github",
+    "packages/plugins/microsoft",
+    "packages/plugins/facebook",
+    "packages/plugins/magic-link",
+    "packages/plugins/otp",
+    "packages/plugins/two-factor",
+    "packages/plugins/passkey",
+    "packages/rbac",
+    "packages/client"
+  ],
+  "scripts": {
+    "build": "npm run build:packages",
+    "link:workspaces": "node scripts/link-workspaces.mjs",
+    "build:packages": "node scripts/link-workspaces.mjs && npm --prefix packages/core run build && npm --prefix packages/database/adapters run build && npm --prefix packages/database/sqlite run build && npm --prefix packages/database/postgres run build && npm --prefix packages/database/mysql run build && npm --prefix packages/database/mongodb run build && npm --prefix packages/database/redis run build && npm --prefix packages/database/orm/drizzle run build && npm --prefix packages/database/orm/prisma run build && npm --prefix packages/cli run build && npm --prefix packages/integrations/http run build && npm --prefix packages/integrations/seakit run build && npm --prefix packages/integrations/express run build && npm --prefix packages/integrations/hono run build && npm --prefix packages/integrations/fastify run build && npm --prefix packages/integrations/elysia run build && npm --prefix packages/integrations/nextjs run build && npm --prefix packages/integrations/nuxt run build && npm --prefix packages/integrations/sveltekit run build && npm --prefix packages/integrations/forge-fr run build && npm --prefix packages/integrations/zee run build && npm --prefix packages/plugins/oauth run build && npm --prefix packages/plugins/google run build && npm --prefix packages/plugins/github run build && npm --prefix packages/plugins/microsoft run build && npm --prefix packages/plugins/facebook run build && npm --prefix packages/plugins/magic-link run build && npm --prefix packages/plugins/otp run build && npm --prefix packages/plugins/two-factor run build && npm --prefix packages/plugins/passkey run build && npm --prefix packages/rbac run build && npm --prefix packages/client run build",
+    "lint": "tsc -p packages/core/tsconfig.json --noEmit && tsc -p packages/database/adapters/tsconfig.json --noEmit && tsc -p packages/database/sqlite/tsconfig.json --noEmit && tsc -p packages/database/postgres/tsconfig.json --noEmit && tsc -p packages/database/mysql/tsconfig.json --noEmit && tsc -p packages/database/mongodb/tsconfig.json --noEmit && tsc -p packages/database/redis/tsconfig.json --noEmit && tsc -p packages/database/orm/drizzle/tsconfig.json --noEmit && tsc -p packages/database/orm/prisma/tsconfig.json --noEmit && tsc -p packages/cli/tsconfig.json --noEmit && tsc -p packages/integrations/http/tsconfig.json --noEmit && tsc -p packages/integrations/seakit/tsconfig.json --noEmit && tsc -p packages/integrations/express/tsconfig.json --noEmit && tsc -p packages/integrations/hono/tsconfig.json --noEmit && tsc -p packages/integrations/fastify/tsconfig.json --noEmit && tsc -p packages/integrations/elysia/tsconfig.json --noEmit && tsc -p packages/integrations/nextjs/tsconfig.json --noEmit && tsc -p packages/integrations/nuxt/tsconfig.json --noEmit && tsc -p packages/integrations/sveltekit/tsconfig.json --noEmit && tsc -p packages/integrations/forge-fr/tsconfig.json --noEmit && tsc -p packages/integrations/zee/tsconfig.json --noEmit && tsc -p packages/plugins/oauth/tsconfig.json --noEmit && tsc -p packages/plugins/google/tsconfig.json --noEmit && tsc -p packages/plugins/github/tsconfig.json --noEmit && tsc -p packages/plugins/microsoft/tsconfig.json --noEmit && tsc -p packages/plugins/facebook/tsconfig.json --noEmit && tsc -p packages/plugins/magic-link/tsconfig.json --noEmit && tsc -p packages/plugins/otp/tsconfig.json --noEmit && tsc -p packages/plugins/two-factor/tsconfig.json --noEmit && tsc -p packages/plugins/passkey/tsconfig.json --noEmit && tsc -p packages/rbac/tsconfig.json --noEmit && tsc -p packages/client/tsconfig.json --noEmit",
+    "test": "vitest run",
+    "bench": "node scripts/benchmark-phase8.mjs",
+    "bench:db": "node scripts/benchmark-adapters.mjs",
+    "release:check": "node scripts/verify-release.mjs",
+    "release:publish:dry-run": "node scripts/publish-packages.mjs --target both --dry-run",
+    "release:publish:npm": "node scripts/publish-packages.mjs --target npm --confirm",
+    "release:publish:github": "node scripts/publish-packages.mjs --target github --confirm",
+    "release:publish:all": "node scripts/publish-packages.mjs --target both --confirm"
+  },
+  "dependencies": {
+    "@noble/hashes": "^2.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "drizzle-orm": "^0.45.4",
+    "esbuild": "^0.28.0",
+    "tsx": "^4.21.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

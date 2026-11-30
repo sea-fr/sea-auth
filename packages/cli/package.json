@@ -1,0 +1,50 @@
+{
+  "name": "@sea-auth/cli",
+  "version": "0.1.0",
+  "description": "Sea Auth CLI for project scaffolding (init), merge-safe ORM schema generation, SQL migrations, diagnostics (doctor), and redacted env info.",
+  "type": "module",
+  "sideEffects": false,
+  "bin": {
+    "sea-auth": "./bin/sea-auth.mjs"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "bin",
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node ../../scripts/build-package.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@sea-auth/adapters": "0.1.0",
+    "sea-auth": "0.1.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sea-fr/sea-auth.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/sea-fr/sea-auth/tree/main/packages/cli#readme",
+  "bugs": {
+    "url": "https://github.com/sea-fr/sea-auth/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "name": "@sea-auth/rbac",
+  "version": "0.1.0",
+  "description": "Standalone, type-safe RBAC, granular resource permissions, ABAC policies, organizations, teams, and multi-tenant authorization for Sea Auth.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node ../../scripts/build-package.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "peerDependencies": {
+    "sea-auth": "^0.1.0"
+  },
+  "peerDependenciesMeta": {
+    "sea-auth": {
+      "optional": true
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sea-fr/sea-auth.git",
+    "directory": "packages/rbac"
+  },
+  "homepage": "https://github.com/sea-fr/sea-auth/tree/main/packages/rbac#readme",
+  "bugs": {
+    "url": "https://github.com/sea-fr/sea-auth/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

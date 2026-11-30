@@ -1,0 +1,56 @@
+{
+  "name": "@sea-auth/redis",
+  "version": "0.1.0",
+  "description": "Official Redis session store, distributed rate limiter, and hybrid database adapter for Sea Auth.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "keywords": [
+    "sea-auth",
+    "redis",
+    "ioredis",
+    "sessions",
+    "rate-limit",
+    "cache"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "dependencies": {
+    "@sea-auth/adapters": "0.1.0"
+  },
+  "peerDependencies": {
+    "sea-auth": "^0.1.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "node ../../../scripts/build-package.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sea-fr/sea-auth.git",
+    "directory": "packages/database/redis"
+  },
+  "homepage": "https://github.com/sea-fr/sea-auth/tree/main/packages/database/redis#readme",
+  "bugs": {
+    "url": "https://github.com/sea-fr/sea-auth/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

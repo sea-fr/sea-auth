@@ -1,0 +1,2059 @@
+# Sea Auth — Complete Technical Documentation Corpus (llm-full.txt)
+
+> Authentication Made Simple, Security Made Powerful. Full technical documentation for Sea Auth v0.1.0 across all 32 workspace packages: Core Engine, Database Abstraction Layer, Native Adapters, Drizzle ORM, Prisma ORM, OAuth 2.0/OIDC, Magic Link, Email/Phone OTP, TOTP 2FA, WebAuthn Passkeys, RBAC/ABAC, 10 Framework Integrations (Seakit, SvelteKit, Next.js, Nuxt, Hono, Elysia, Express, Fastify, ForgeJS, Zee), Client SDK, and CLI.
+
+- **Index File**: https://sea-auth.dev/llm.txt
+- **Full Corpus File**: https://sea-auth.dev/llm-full.txt
+- **Total Documentation Pages**: 28
+
+---
+## Introduction
+
+- **URL**: https://sea-auth.dev/docs/introduction
+- **Category**: Getting Started
+- **Package**: `sea-auth`
+- **Exported Symbols**: `SeaAuth`, `SeaAuthEngine`, `createMemoryAdapter`
+- **Summary**: Learn what Sea Auth is, its architectural philosophy, and how it keeps your authentication lightweight, type-safe, and database agnostic.
+
+### What is Sea Auth? (`#what-is-sea-auth`)
+
+Sea Auth is a lightweight, modular, TypeScript-first authentication framework designed for modern Node.js (>= 20), Bun, and Web Standard runtimes. It separates authentication logic into a focused Core Engine surrounded by interchangeable database adapters, ORM bridges, optional plugins, and thin framework integrations.
+
+- Minimal Core footprint: packages/core depends only on @noble/hashes for audited Argon2id password hashing.
+- Server-side sessions by default: 256-bit CSPRNG opaque tokens stored exclusively as SHA-256 verifiers in your database or Redis.
+- Database and ORM freedom: bring native drivers (PostgreSQL, MySQL, SQLite, MongoDB, Redis), Drizzle ORM, or Prisma ORM.
+- Framework agnostic: official thin adapters for Seakit, Hono, Express, Fastify, Elysia, Next.js, Nuxt, and SvelteKit.
+
+### Current Workspace Version (v0.1.0) (`#current-release-scope`)
+
+The repository currently implements Phases 1 through 7 across 30 workspace packages, verified by strict TypeScript checks and Vitest integration suites. Phase 8 (adversarial OWASP certification suite, expanded cross-runtime compatibility matrix, and automated npm publication workflows) is planned as the final stage before v1.0.0.
+
+---
+
+## Installation
+
+- **URL**: https://sea-auth.dev/docs/installation
+- **Category**: Getting Started
+- **Package**: `sea-auth`
+- **Exported Symbols**: `sea-auth`, `@sea-auth/http`, `@sea-auth/client`, `@sea-auth/cli`
+- **Summary**: Install Sea Auth Core alongside your preferred database driver or ORM, framework adapter, client SDK, and CLI.
+
+### Runtime Requirements (`#requirements`)
+
+- Node.js >= 20.0.0 (Web Crypto API and Fetch API available globally) or Bun.
+- TypeScript >= 5.4 recommended with strict mode enabled.
+- A cryptographically random SEA_AUTH_SECRET environment variable of at least 32 characters.
+
+### Install Core & Modular Packages (`#install-packages`)
+
+```bash
+// File: Terminal
+# 1. Install Core Engine
+npm install sea-auth
+
+# 2. Install a Database Adapter or ORM Bridge (pick one)
+npm install @sea-auth/postgres        # or @sea-auth/sqlite | @sea-auth/mysql | @sea-auth/mongodb
+npm install @sea-auth/drizzle         # Drizzle ORM (PostgreSQL, MySQL, SQLite)
+npm install @sea-auth/prisma          # Prisma ORM v5/v6 (PostgreSQL, MySQL, SQLite, MongoDB)
+
+# 3. Install a Framework Integration (pick one)
+npm install @sea-auth/seakit          # or @sea-auth/hono | @sea-auth/express | @sea-auth/nextjs
+
+# 4. Optional: Client SDK & Developer CLI
+npm install @sea-auth/client
+npm install -D @sea-auth/cli
+```
+
+### Scaffold Project Files with CLI (`#scaffold-with-cli`)
+
+```bash
+// File: Terminal
+npx sea-auth init --framework seakit --db postgres --plugins oauth,rbac
+```
+
+The init command creates src/auth.ts, src/auth-client.ts, and appends secret-free placeholders to .env.example without overwriting existing files unless --force is passed.
+
+---
+
+## Quick Start
+
+- **URL**: https://sea-auth.dev/docs/quick-start
+- **Category**: Getting Started
+- **Package**: `sea-auth`
+- **Exported Symbols**: `SeaAuth`, `createMemoryAdapter`, `createAuthHandler`, `createAuthClient`
+- **Summary**: Initialize Sea Auth, create a user, sign in, verify a session, and mount HTTP authentication routes in under five minutes.
+
+### 1. Configure the Core Engine (`#configure-engine`)
+
+```ts
+// File: src/auth.ts
+import { SeaAuth, createMemoryAdapter } from 'sea-auth';
+
+const secret = process.env.SEA_AUTH_SECRET;
+if (!secret || secret.length < 32) {
+  throw new Error('SEA_AUTH_SECRET must be at least 32 random characters.');
+}
+
+export const auth = SeaAuth({
+  secret,
+  basePath: '/api/auth',
+  trustedOrigins: [process.env.APP_URL ?? 'http://localhost:3000'],
+  database: createMemoryAdapter(), // Swap with @sea-auth/postgres, @sea-auth/drizzle, etc.
+});
+```
+
+> **Production persistence**: createMemoryAdapter() is intended for local development and tests. Always pass a persistent database adapter (native driver, Drizzle, or Prisma) in production.
+
+### 2. Execute Your First Authentication Flow (`#first-auth-flow`)
+
+```ts
+// File: src/example-flow.ts
+import { auth } from './auth';
+
+await auth.init();
+
+const signedUp = await auth.signUp({
+  email: 'ada@example.com',
+  password: 'CorrectHorseBatteryStaple!2026',
+  name: 'Ada Lovelace',
+});
+
+// Verify the issued server-side session token
+const verified = await auth.getSession({ token: signedUp.token });
+console.log(verified?.user.email, verified?.session.id);
+
+// Revoke the session cleanly
+await auth.signOut({ token: signedUp.token });
+```
+
+### 3. Expose HTTP Endpoints & Connect the Client SDK (`#mount-http-and-client`)
+
+```ts
+// File: src/auth-client.ts
+import { createAuthClient } from '@sea-auth/client';
+
+export const authClient = createAuthClient({
+  basePath: '/api/auth',
+  credentials: 'include',
+});
+
+const { data, error } = await authClient.signIn({
+  email: 'ada@example.com',
+  password: 'CorrectHorseBatteryStaple!2026',
+});
+```
+
+---
+
+## Basic Configuration & Email Hooks
+
+- **URL**: https://sea-auth.dev/docs/configuration
+- **Category**: Getting Started
+- **Package**: `sea-auth`
+- **Exported Symbols**: `SeaAuth`, `SeaAuthConfig`, `defineConfig`, `redactConfig`, `parseDurationToSeconds`, `EmailHooksConfig`, `CookieConfig`
+- **Summary**: Complete reference for SeaAuthConfig: environment variables, email delivery hooks, cookie security, sliding sessions, Argon2id tuning, rate limiting, and redactConfig().
+
+### Core Configuration Reference (SeaAuthConfig) (`#config-options`)
+
+| Option | Type | Default / Requirement |
+| --- | --- | --- |
+| secret | string | Required in production. Minimum 32 characters with >= 8 unique characters. |
+| basePath | string | '/api/auth' (normalized; path traversal blocked). |
+| trustedOrigins | readonly string[] | Explicit http(s) origins (no wildcards "*") for CSRF/Origin & redirect checks. |
+| database | CoreDatabaseAdapter | Native driver (@sea-auth/postgres, etc.), drizzleAdapter(), or prismaAdapter(). |
+| emailAndPassword.minPasswordLength | number | 10 characters (max 128; supports uppercase/number/symbol rules & customPasswordValidator). |
+| emailAndPassword.requireEmailVerification | boolean | false (set true to require verified email before sign-in). |
+| session.expiresIn | DurationInput | '7d' sliding idle session window. |
+| session.updateAge | DurationInput | '1d' minimum interval before refreshing sliding session expiry. |
+| session.absoluteMaxAge | DurationInput | '30d' hard maximum session lifetime. |
+| session.maxConcurrentSessions | number | 10 active devices per user (0 = unlimited). |
+| session.allowBearerToken | boolean | false (set true to also accept Authorization: Bearer <token> for mobile/CLI apps). |
+| cookie.name / useHostPrefix | string / boolean | 'sea_auth_session' (set useHostPrefix: true in HTTPS production for '__Host-sea_auth_session'). |
+| tokens.emailVerificationExpiresIn | DurationInput | '24h' single-use hashed email verification token TTL. |
+| tokens.passwordResetExpiresIn | DurationInput | '15m' single-use hashed password reset token TTL. |
+| rateLimit.window / maxRequests | DurationInput / number | '1m' window / 60 requests + exponential brute-force lockout (5 failed attempts). |
+| plugins | readonly AnySeaAuthPlugin[] | [] — resolved and initialized in Kahn DAG dependency order. |
+
+### Email Delivery Hooks (Verification & Password Reset) (`#email-delivery-hooks`)
+
+Sea Auth never locks you into a single email vendor. Configure email.sendVerificationEmail and email.sendPasswordResetEmail in SeaAuthConfig to deliver single-use tokens via Resend, Postmark, SES, or Nodemailer:
+
+```ts
+// File: src/auth.ts (Complete Production Configuration)
+import { SeaAuth } from 'sea-auth';
+import { createPostgresAdapter } from '@sea-auth/postgres';
+import { createRedisRateLimitStore } from '@sea-auth/redis';
+
+export const auth = SeaAuth({
+  appName: 'Acme Cloud',
+  secret: process.env.SEA_AUTH_SECRET!,
+  basePath: '/api/auth',
+  trustedOrigins: ['https://app.acme.dev'],
+  database: createPostgresAdapter({ pool }),
+  cookie: {
+    name: 'sea_auth_session',
+    sameSite: 'lax',
+    secure: true,
+    useHostPrefix: true, // Emits __Host-sea_auth_session over HTTPS
+  },
+  session: {
+    expiresIn: '7d',
+    updateAge: '1d',
+    absoluteMaxAge: '30d',
+    maxConcurrentSessions: 10,
+    allowBearerToken: false, // Set true if serving native iOS/Android/CLI clients
+  },
+  email: {
+    sendVerificationEmail: async ({ user, token, expiresAt }) => {
+      const verifyUrl = `https://app.acme.dev/verify-email?token=${encodeURIComponent(token)}`;
+      await mailer.send({
+        to: user.email,
+        subject: 'Verify your Acme Cloud email',
+        text: `Verify your email before ${expiresAt.toISOString()}: ${verifyUrl}`,
+      });
+    },
+    sendPasswordResetEmail: async ({ user, token, expiresAt }) => {
+      const resetUrl = `https://app.acme.dev/reset-password?token=${encodeURIComponent(token)}`;
+      await mailer.send({
+        to: user.email,
+        subject: 'Reset your Acme Cloud password',
+        text: `Reset link (valid until ${expiresAt.toISOString()}): ${resetUrl}`,
+      });
+    },
+  },
+  rateLimit: {
+    window: '1m',
+    maxRequests: 60,
+    store: createRedisRateLimitStore({ redis: redisClient }),
+    lockout: {
+      maxFailedAttempts: 5,
+      baseLockoutSeconds: 60,
+      maxLockoutSeconds: 900,
+    },
+  },
+});
+```
+
+### Environment Variables & Safe Redaction (`#safe-redaction`)
+
+```ts
+// File: .env.example & redactConfig()
+// Recommended .env variables (generate secret via: openssl rand -base64 32)
+// SEA_AUTH_SECRET=replace-with-at-least-32-chars-of-high-entropy
+// APP_URL=https://app.acme.dev
+// DATABASE_URL=postgresql://user:pass@localhost:5432/app
+
+import { redactConfig } from 'sea-auth';
+import { auth } from './auth';
+
+// Safe to log in startup diagnostics — secret is replaced with { configured: true, value: '[REDACTED]' }
+console.log(redactConfig(auth.config));
+```
+
+---
+
+## Architecture Overview
+
+- **URL**: https://sea-auth.dev/docs/architecture
+- **Category**: Core Concepts
+- **Package**: `sea-auth`
+- **Exported Symbols**: `SeaAuthEngine`, `PluginManager`, `CoreDatabaseAdapter`
+- **Summary**: Explore Sea Auth’s strict Directed Acyclic Graph (DAG) layering across Core, Database Adapters, Plugins, Frameworks, Client SDK, and CLI.
+
+### Strict Layered Architecture (`#layered-dag`)
+
+Sea Auth enforces a strict one-way dependency graph. Core never imports framework libraries, ORM packages, or database drivers. Instead, each extension layer plugs into well-defined TypeScript contracts.
+
+| Layer | Packages | Responsibility |
+| --- | --- | --- |
+| Layer 0 · Core | sea-auth | Lifecycle, config, errors, Argon2id, sessions, tokens, event bus, DAG plugins. |
+| Layer 1 · Persistence | @sea-auth/{adapters,postgres,mysql,sqlite,mongodb,redis,drizzle,prisma} | Parameterized SQL/NoSQL repositories, ORM mapping, transactions, migrations. |
+| Layer 2 · Auth Plugins | @sea-auth/{oauth,google,github,microsoft,facebook,magic-link,otp,two-factor,passkey} | Protocol verification (PKCE/JWKS, TOTP, WebAuthn) isolated from Core. |
+| Layer 3 · Frameworks | @sea-auth/{http,seakit,hono,express,fastify,elysia,nextjs,nuxt,sveltekit,forge-fr,zee} | Web Request/Response bridging, native cookies, route guards, SSR locals. |
+| Standalone Authz | @sea-auth/rbac | Zero-dependency RBAC, ABAC policies, multi-tenancy + optional plugin bridge. |
+| Tooling | @sea-auth/client, @sea-auth/cli | Cookie-first Fetch SDK and scaffolding/migration/doctor CLI. |
+
+---
+
+## Lifecycle & User Management
+
+- **URL**: https://sea-auth.dev/docs/lifecycle-and-users
+- **Category**: Core Concepts
+- **Package**: `sea-auth`
+- **Exported Symbols**: `auth.init`, `auth.destroy`, `auth.getUser`, `auth.updateAccount`, `auth.deleteAccount`
+- **Summary**: Understand engine initialization, deterministic teardown, and canonical user/account data models.
+
+### Engine State Transitions (`#engine-lifecycle`)
+
+A SeaAuthEngine transitions cleanly from created -> initializing -> ready -> destroyed. Calling auth.init() validates plugin dependencies in topological order, registers plugin HTTP routes with collision checks, and executes plugin init() hooks. Calling auth.destroy() tears down plugins in reverse (LIFO) order.
+
+```ts
+// File: src/server-shutdown.ts
+await auth.init();
+
+process.on('SIGTERM', async () => {
+  await auth.destroy();
+  process.exit(0);
+});
+```
+
+---
+
+## Events, Hooks & Custom Plugins
+
+- **URL**: https://sea-auth.dev/docs/events-and-plugins
+- **Category**: Core Concepts
+- **Package**: `sea-auth`
+- **Exported Symbols**: `SeaAuthEventBus`, `PluginManager`, `definePlugin`, `auth.events.on`, `auth.getExtension`
+- **Summary**: Subscribe to typed authentication events and build custom server plugins using definePlugin() and auth.getExtension().
+
+### Typed Event Bus with Error Isolation (`#typed-events`)
+
+Sea Auth emits strongly typed lifecycle events (user:created, session:created, session:revoked, password:changed, etc.). Subscriber exceptions are isolated so a failing analytics or audit hook cannot interrupt authentication responses.
+
+```ts
+// File: src/audit-events.ts
+const unsubscribe = auth.events.on('session:created', ({ userId, sessionId }) => {
+  console.info('Session issued', { userId, sessionId });
+});
+
+// Clean up subscription when needed
+unsubscribe();
+```
+
+### Writing a Custom Server Plugin (definePlugin) (`#writing-custom-plugin`)
+
+Use definePlugin() to register custom HTTP endpoints under basePath, lifecycle hooks (init/destroy), and a typed programmatic extension accessible via auth.getExtension<T>(id):
+
+```ts
+// File: src/plugins/audit-log-plugin.ts
+import { definePlugin } from 'sea-auth';
+
+export interface AuditExtension {
+  readonly getRecentCount: () => number;
+}
+
+export function auditLogPlugin() {
+  let count = 0;
+
+  return definePlugin<'audit-log', Record<string, never>, AuditExtension>({
+    id: 'audit-log',
+    version: '0.1.0',
+    coreVersion: '^0.1.0',
+    init(ctx) {
+      ctx.events.on('session:created', () => {
+        count += 1;
+      });
+    },
+    extend() {
+      return {
+        getRecentCount: () => count,
+      };
+    },
+    routes: [
+      {
+        method: 'GET',
+        path: '/audit/stats',
+        requireAuth: true,
+        handler: async () =>
+          Response.json({ recentLogins: count }),
+      },
+    ],
+  });
+}
+
+// Retrieve typed extension anywhere on the server:
+// const audit = auth.getExtension<AuditExtension>('audit-log');
+```
+
+### DAG Plugin Validation Guarantees (`#plugin-safety`)
+
+- Kahn topological ordering guarantees dependency plugins (such as oauth) initialize before dependent providers (google, github).
+- Circular dependency chains, duplicate plugin IDs, incompatible core semver ranges, and conflicting HTTP route paths fail fast at startup.
+- Each plugin exposes typed APIs via auth.getExtension<T>(pluginId) without mutating global state.
+
+---
+
+## Error Handling & Type Inference
+
+- **URL**: https://sea-auth.dev/docs/error-handling-and-types
+- **Category**: Core Concepts
+- **Package**: `sea-auth`
+- **Exported Symbols**: `SeaAuthError`, `SeaAuthAuthenticationError`, `SeaAuthValidationError`, `SeaAuthSecurityError`, `SeaAuthConfigError`, `isSeaAuthError`
+- **Summary**: Handle structured SeaAuthError subclasses cleanly without leaking sensitive internals to HTTP clients.
+
+### Structured OWASP-Safe Error Hierarchy (`#error-hierarchy`)
+
+All Sea Auth errors inherit from SeaAuthError with a machine-readable code, HTTP status, and toPublicJSON() serializer that strips stack traces and internal causes before returning responses.
+
+```ts
+// File: src/error-handling.ts
+import { isSeaAuthError } from 'sea-auth';
+
+try {
+  await auth.signIn({ email, password });
+} catch (err) {
+  if (isSeaAuthError(err)) {
+    // Safe public representation: { error: { code, message } }
+    return Response.json(err.toPublicJSON(), { status: err.status });
+  }
+  throw err;
+}
+```
+
+---
+
+## Core Authentication Flows
+
+- **URL**: https://sea-auth.dev/docs/authentication-flows
+- **Category**: Authentication
+- **Package**: `sea-auth`
+- **Exported Symbols**: `signUp`, `signIn`, `signOut`, `getUser`, `getSession`, `changePassword`, `requestPasswordReset`, `resetPassword`, `requestEmailVerification`, `verifyEmail`, `updateAccount`, `deleteAccount`
+- **Summary**: Complete guide to verified Core methods: signUp, signIn, signOut, getUser, getSession, password reset, email verification, and account management.
+
+### Sign Up, Sign In & Sign Out (`#sign-up-in-out`)
+
+```ts
+// File: src/auth-actions.ts
+// 1. Sign Up — hashes password with Argon2id and creates a session
+const created = await auth.signUp({
+  email: 'grace@example.com',
+  password: 'CorrectHorseBatteryStaple!2026',
+  name: 'Grace Hopper',
+});
+
+// 2. Sign In — constant-time verification + transparent Argon2id rehash on upgrade
+const signedIn = await auth.signIn({
+  email: 'grace@example.com',
+  password: 'CorrectHorseBatteryStaple!2026',
+});
+
+// 3. Sign Out — revokes server-side session and returns Clear-Cookie header
+const signedOut = await auth.signOut({ token: signedIn.token });
+```
+
+### Password Management & Email Verification (`#password-and-verification`)
+
+```ts
+// File: src/credentials.ts
+// Change password while authenticated (rotates active session & can revoke others)
+await auth.changePassword({
+  token: signedIn.token,
+  currentPassword: 'CorrectHorseBatteryStaple!2026',
+  newPassword: 'UpdatedLongPassphrase#2026',
+  revokeOtherSessions: true,
+});
+
+// Forgot password (anti-enumeration: always returns { accepted: true })
+await auth.requestPasswordReset({ email: 'grace@example.com' });
+
+// Consume single-use hashed password reset token
+await auth.resetPassword({
+  token: resetTokenFromEmail,
+  newPassword: 'RecoveredPassphrase#2026',
+});
+
+// Request & verify email token
+await auth.requestEmailVerification({ token: signedIn.token });
+await auth.verifyEmail({ token: emailVerificationToken });
+```
+
+### User Lookup & Account Management (`#account-management`)
+
+```ts
+// File: src/account.ts
+const user = await auth.getUser({ userId: created.user.id });
+
+const updated = await auth.updateAccount({
+  token: signedIn.token,
+  name: 'Rear Admiral Grace Hopper',
+  metadata: { timezone: 'UTC' },
+});
+
+// Account deletion requires re-verifying the current password
+await auth.deleteAccount({
+  token: signedIn.token,
+  currentPassword: 'UpdatedLongPassphrase#2026',
+});
+```
+
+---
+
+## Sessions, Devices & Cookies
+
+- **URL**: https://sea-auth.dev/docs/sessions-and-cookies
+- **Category**: Session Management
+- **Package**: `sea-auth`
+- **Exported Symbols**: `getSession`, `refreshSession`, `listSessions`, `revokeSession`, `revokeAllSessions`, `serializeSessionCookie`, `parseCookieHeader`
+- **Summary**: Server-side hashed session creation, validation, sliding/absolute expiration, token rotation, multi-device revocation, and cookie hardening.
+
+### How Server-Side Sessions Work (`#server-side-sessions`)
+
+Sea Auth issues 256-bit cryptographically random session tokens and persists only their SHA-256 hash verifier in your database or Redis store. If a read-only database backup is exposed, attackers still cannot forge valid session cookies.
+
+- Sliding + absolute expiration: sessions extend cleanly within expiresIn while never exceeding absoluteExpiresIn.
+- Session rotation: refreshSession({ rotateToken: true }) atomically replaces the token verifier and emits a fresh Set-Cookie header.
+- Device metadata: user-agent strings are parsed into structured device summaries stored per session.
+
+### Multi-Device Inspection & Revocation (`#multi-device-revocation`)
+
+```ts
+// File: src/sessions.ts
+// List all active sessions owned by the current user
+const sessions = await auth.listSessions({ headers: request.headers });
+
+// Revoke a specific device session (ownership enforced automatically)
+await auth.revokeSession({
+  headers: request.headers,
+  sessionId: targetSessionId,
+});
+
+// Sign out all other devices while keeping the current session active
+await auth.revokeAllSessions({
+  headers: request.headers,
+  exceptCurrent: true,
+});
+```
+
+### Secure Cookie Defaults (`#cookie-hardening`)
+
+Session cookies default to HttpOnly, SameSite=Lax (configurable), Path=/, and Secure=true in production (HTTPS). All HTTP auth responses include Cache-Control: no-store, X-Content-Type-Options: nosniff, and Vary: Cookie, Origin.
+
+---
+
+## Database Abstraction Layer
+
+- **URL**: https://sea-auth.dev/docs/database-overview
+- **Category**: Database
+- **Package**: `@sea-auth/adapters`
+- **Exported Symbols**: `CoreDatabaseAdapter`, `CORE_TABLES`, `SqlMigrationRunner`, `generateCoreSqlMigrations`
+- **Summary**: Use Sea Auth with native database drivers, Drizzle ORM, or Prisma ORM through a single consistent CoreDatabaseAdapter contract.
+
+### Three Supported Database Approaches (`#three-access-modes`)
+
+Sea Auth separates persistence from authentication through CoreDatabaseAdapter. Choose the access pattern that matches your application without changing a single line of auth logic:
+
+| Approach | Packages | Supported Engines |
+| --- | --- | --- |
+| Native Drivers | @sea-auth/{postgres,mysql,sqlite,mongodb,redis} | PostgreSQL, MySQL/MariaDB, SQLite, MongoDB, Redis |
+| Drizzle ORM | @sea-auth/drizzle | PostgreSQL, MySQL, SQLite |
+| Prisma ORM (v5 / v6) | @sea-auth/prisma | PostgreSQL, MySQL, SQLite, MongoDB |
+
+### Canonical Schema Tables (`#canonical-tables`)
+
+- sea_auth_users: primary user record, normalized email uniqueness, Argon2id password hash, verification state, JSON metadata.
+- sea_auth_sessions: SHA-256 token hash, sliding & absolute expiration, IP/user-agent/device metadata.
+- sea_auth_verification_tokens: single-use hashed email verification and password reset tokens.
+- sea_auth_accounts: linked OAuth / external provider accounts (optional repository used by @sea-auth/oauth).
+
+---
+
+## Native Database Drivers & Redis
+
+- **URL**: https://sea-auth.dev/docs/native-drivers
+- **Category**: Database
+- **Package**: `@sea-auth/postgres`
+- **Exported Symbols**: `createPostgresAdapter`, `createMySqlAdapter`, `createSqliteAdapter`, `createMongoAdapter`, `createHybridRedisAdapter`, `createRedisRateLimitStore`
+- **Summary**: Configure PostgreSQL, MySQL, SQLite, MongoDB, and Redis hybrid session storage with parameterized queries and transactions.
+
+### PostgreSQL & SQLite (`#postgres-and-sqlite`)
+
+```ts
+// File: src/db/native.ts
+import { Pool } from 'pg';
+import { SeaAuth } from 'sea-auth';
+import { createPostgresAdapter } from '@sea-auth/postgres';
+import { createSqliteAdapter } from '@sea-auth/sqlite';
+
+// PostgreSQL (compatible with pg, Neon, PGlite)
+const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+const pgAdapter = createPostgresAdapter({ pool });
+
+// SQLite (compatible with Node built-in node:sqlite, better-sqlite3, bun:sqlite)
+// const sqliteAdapter = createSqliteAdapter({ db: sqliteInstance });
+
+export const auth = SeaAuth({
+  secret: process.env.SEA_AUTH_SECRET!,
+  database: pgAdapter,
+});
+```
+
+### MySQL, MongoDB & Hybrid Redis (`#mysql-mongodb-redis`)
+
+```ts
+// File: src/db/hybrid-redis.ts
+import { createMySqlAdapter } from '@sea-auth/mysql';
+import { createMongoAdapter } from '@sea-auth/mongodb';
+import { createHybridRedisAdapter, createRedisRateLimitStore } from '@sea-auth/redis';
+
+// Keep durable users/tokens in PostgreSQL/MySQL while storing hot sessions in Redis
+const hybridDb = createHybridRedisAdapter({
+  primary: pgAdapter,
+  redis: redisClient,
+});
+
+// Distributed rate limiting across app instances
+const rateLimitStore = createRedisRateLimitStore({ redis: redisClient });
+```
+
+> **Migration ownership for native SQL drivers**: Use SqlMigrationRunner from @sea-auth/adapters or run `npx sea-auth migrate --dialect postgres --action sql` to export deterministic SQL DDL migrations.
+
+---
+
+## Drizzle ORM Integration
+
+- **URL**: https://sea-auth.dev/docs/drizzle-orm
+- **Category**: ORM Integrations
+- **Package**: `@sea-auth/drizzle`
+- **Exported Symbols**: `drizzleAdapter`, `generateDrizzleSchema`, `mergeDrizzleSchema`
+- **Summary**: Reuse your existing Drizzle db instance with PostgreSQL, MySQL, or SQLite, custom table/field mapping, native transactions, and Drizzle Kit migrations.
+
+### Installation & Schema Generation (`#drizzle-install`)
+
+```bash
+// File: Terminal
+npm install sea-auth @sea-auth/drizzle drizzle-orm
+npx sea-auth generate --orm drizzle --provider postgres --out src/db/auth-schema.ts
+```
+
+The CLI merge-safely appends missing Sea Auth tables into an existing Drizzle schema file without overwriting your application tables.
+
+### Adapter Initialization & Custom Table Mapping (`#drizzle-setup`)
+
+```ts
+// File: src/auth.ts
+import { SeaAuth } from 'sea-auth';
+import { drizzleAdapter } from '@sea-auth/drizzle';
+import { db } from './db';
+import { users, sessions, verificationTokens, accounts } from './db/auth-schema';
+
+export const auth = SeaAuth({
+  secret: process.env.SEA_AUTH_SECRET!,
+  database: drizzleAdapter(db, {
+    provider: 'pg', // 'pg' | 'mysql' | 'sqlite'
+    schema: {
+      users,
+      sessions,
+      verificationTokens,
+      accounts,
+    },
+  }),
+});
+```
+
+> **Migration ownership (Drizzle Kit)**: When using @sea-auth/drizzle, Drizzle Kit owns all database migrations (`drizzle-kit generate` / `drizzle-kit migrate`). Do not run Sea Auth native SQL migrations against Drizzle-managed tables.
+
+---
+
+## Prisma ORM Integration
+
+- **URL**: https://sea-auth.dev/docs/prisma-orm
+- **Category**: ORM Integrations
+- **Package**: `@sea-auth/prisma`
+- **Exported Symbols**: `prismaAdapter`, `generatePrismaSchema`, `mergePrismaSchema`
+- **Summary**: Connect Sea Auth to your existing PrismaClient across PostgreSQL, MySQL, SQLite, and MongoDB with Prisma Migrate ownership.
+
+### Installation & Merge-Safe Schema Generation (`#prisma-install`)
+
+```bash
+// File: Terminal
+npm install sea-auth @sea-auth/prisma @prisma/client
+npx sea-auth generate --orm prisma --provider postgres --out prisma/schema.prisma
+npx prisma migrate dev --name add_sea_auth
+```
+
+Supported Prisma providers include postgres, mysql, sqlite, and mongodb (with `@id @map("_id")` generation). Prisma v5 and v6 are supported via peerDependency `@prisma/client >=5.0.0 <7.0.0`.
+
+### Adapter Initialization & Transactions (`#prisma-setup`)
+
+```ts
+// File: src/auth.ts
+import { PrismaClient } from '@prisma/client';
+import { SeaAuth } from 'sea-auth';
+import { prismaAdapter } from '@sea-auth/prisma';
+
+const prisma = new PrismaClient();
+
+export const auth = SeaAuth({
+  secret: process.env.SEA_AUTH_SECRET!,
+  database: prismaAdapter(prisma, {
+    provider: 'postgresql', // 'postgresql' | 'mysql' | 'sqlite' | 'mongodb'
+  }),
+});
+```
+
+> **Migration ownership (Prisma Migrate)**: Prisma owns schema evolution via `prisma migrate dev` (SQL) or `prisma db push` (MongoDB). Interactive `$transaction` is used automatically for atomic operations.
+
+---
+
+## OAuth 2.0, OIDC & Social Providers
+
+- **URL**: https://sea-auth.dev/docs/oauth-and-providers
+- **Category**: Plugins
+- **Package**: `@sea-auth/oauth`
+- **Exported Symbols**: `oauthPlugin`, `googlePlugin`, `githubPlugin`, `microsoftPlugin`, `facebookPlugin`, `OAuthExtension`, `verifyOidcIdToken`
+- **Summary**: Add Google, GitHub, Microsoft, Facebook, or custom OIDC sign-in with mandatory PKCE S256, callback handling, and account linking/unlinking.
+
+### 1. Server Configuration & Official Providers (`#oauth-setup`)
+
+Register oauthPlugin() alongside official provider plugins (@sea-auth/google, @sea-auth/github, @sea-auth/microsoft, @sea-auth/facebook) or custom OAuthProviderConfig entries. Each provider automatically exposes GET /api/auth/oauth/:provider/authorize and GET /api/auth/oauth/:provider/callback.
+
+```ts
+// File: src/auth-oauth.ts
+import { SeaAuth } from 'sea-auth';
+import { oauthPlugin } from '@sea-auth/oauth';
+import { googlePlugin } from '@sea-auth/google';
+import { githubPlugin } from '@sea-auth/github';
+import { microsoftPlugin } from '@sea-auth/microsoft';
+import { facebookPlugin } from '@sea-auth/facebook';
+
+export const auth = SeaAuth({
+  secret: process.env.SEA_AUTH_SECRET!,
+  database: myAdapter, // Must include the canonical sea_auth_accounts repository
+  trustedOrigins: ['https://app.example.com'],
+  plugins: [
+    oauthPlugin({
+      allowVerifiedEmailAutoLink: true, // Only links existing accounts when both emails are verified
+      stateTtlSeconds: 600,
+    }),
+    googlePlugin({
+      clientId: process.env.GOOGLE_CLIENT_ID!,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+      redirectUri: 'https://app.example.com/api/auth/oauth/google/callback',
+    }),
+    githubPlugin({
+      clientId: process.env.GITHUB_CLIENT_ID!,
+      clientSecret: process.env.GITHUB_CLIENT_SECRET!,
+      redirectUri: 'https://app.example.com/api/auth/oauth/github/callback',
+    }),
+    microsoftPlugin({
+      clientId: process.env.MICROSOFT_CLIENT_ID!,
+      clientSecret: process.env.MICROSOFT_CLIENT_SECRET!,
+      tenantId: 'common',
+      redirectUri: 'https://app.example.com/api/auth/oauth/microsoft/callback',
+    }),
+    facebookPlugin({
+      clientId: process.env.FACEBOOK_CLIENT_ID!,
+      clientSecret: process.env.FACEBOOK_CLIENT_SECRET!,
+      redirectUri: 'https://app.example.com/api/auth/oauth/facebook/callback',
+    }),
+  ],
+});
+```
+
+### 2. Browser Redirect, Account Linking & Unlinking (`#oauth-client-and-account-linking`)
+
+```ts
+// File: src/oauth-usage.ts (Client Redirect & Server Account Management)
+import type { OAuthExtension } from '@sea-auth/oauth';
+import { authClient } from './auth-client';
+import { auth } from './auth-oauth';
+
+// A. In the browser: redirect the user to the PKCE S256 authorization endpoint
+const googleLoginUrl = authClient.oauth.getAuthorizationUrl('google', {
+  redirectTo: '/dashboard',
+});
+// window.location.assign(googleLoginUrl);
+
+// B. On the server: list or unlink linked OAuth accounts for an authenticated user
+const oauth = auth.getExtension<OAuthExtension>('oauth')!;
+
+// List all external accounts linked to a user
+const linkedAccounts = await oauth.listAccounts(currentUserId);
+
+// Explicitly generate an account-linking URL for an already signed-in user
+const linkGoogle = await oauth.createAuthorizationUrl({
+  providerId: 'google',
+  linkUserId: currentUserId,
+  redirectTo: '/settings/accounts',
+});
+
+// Unlink an external provider (safely throws if it is the user's sole sign-in method)
+await oauth.unlinkAccount(currentUserId, 'github', githubAccountId);
+```
+
+### 3. Security Invariants (`#oauth-security-notes`)
+
+- PKCE S256 is mandatory on every authorization flow; single-use hashed state and nonce are bound strictly to providerId to block provider mix-up attacks.
+- OIDC ID tokens are verified asymmetrically using Web Crypto JWKS (RS256/ES256/PS256); alg: "none" is unconditionally rejected.
+- Microsoft (@sea-auth/microsoft) supports tenant configuration, and Facebook (@sea-auth/facebook) signs Graph API calls with HMAC-SHA256 appsecret_proof.
+- Account unlinking rejects requests that would lock a user out without a password or another linked provider.
+
+---
+
+## Magic Link, OTP, Two-Factor & Passkeys
+
+- **URL**: https://sea-auth.dev/docs/passwordless-and-mfa
+- **Category**: Plugins
+- **Package**: `@sea-auth/two-factor`
+- **Exported Symbols**: `magicLinkPlugin`, `otpPlugin`, `emailOtpPlugin`, `phoneOtpPlugin`, `twoFactorPlugin`, `passkeyPlugin`
+- **Summary**: Complete server configuration and client SDK flows for Magic Links, Email/Phone OTP, RFC 6238 TOTP 2FA with backup codes, and WebAuthn Passkeys.
+
+### 1. Magic Link & Email/Phone OTP (Server + Client Flow) (`#magic-link-and-otp`)
+
+```ts
+// File: src/auth-passwordless.ts
+import { magicLinkPlugin } from '@sea-auth/magic-link';
+import { emailOtpPlugin, phoneOtpPlugin } from '@sea-auth/otp';
+import { authClient } from './auth-client';
+
+// Server plugin registration:
+export const passwordlessPlugins = [
+  magicLinkPlugin({
+    expiresInSeconds: 900,
+    sendMagicLink: async ({ email, token, url }) => {
+      await sendEmail({ to: email, subject: 'Sign in to Acme', text: url });
+    },
+  }),
+  emailOtpPlugin({
+    digits: 6,
+    maxAttempts: 5,
+    sendOtp: async ({ target, code }) => {
+      await sendEmail({ to: target, subject: 'Your verification code', text: code });
+    },
+  }),
+  phoneOtpPlugin({
+    digits: 6,
+    sendOtp: async ({ target, code }) => {
+      await sendSms({ to: target, body: `Your security code is ${code}` });
+    },
+  }),
+];
+
+// Client SDK usage:
+// 1. Request & verify Magic Link
+await authClient.magicLink.request({ email: 'ada@example.com', redirectTo: '/dashboard' });
+await authClient.magicLink.verify({ token: tokenFromUrlQuery });
+
+// 2. Request & verify Email or Phone OTP
+await authClient.otp.sendEmail({ email: 'ada@example.com', purpose: 'sign-in' });
+await authClient.otp.verifyEmail({ email: 'ada@example.com', code: '482910', purpose: 'sign-in' });
+```
+
+### 2. Two-Factor Authentication (TOTP Setup, 2-Step Login & Backup Codes) (`#totp-enrollment-and-challenge`)
+
+@sea-auth/two-factor encrypts TOTP secrets at rest with AES-256-GCM derived from SEA_AUTH_SECRET, prevents same-step replay attacks, and issues 10 single-use SHA-256 hashed backup recovery codes upon confirmation.
+
+```ts
+// File: src/two-factor-flow.ts
+import { twoFactorPlugin, type TwoFactorExtension } from '@sea-auth/two-factor';
+import { authClient } from './auth-client';
+import { auth } from './auth';
+
+// Step A (Authenticated User): Initiate TOTP enrollment -> returns { secret, uri } for QR code
+const setupRes = await authClient.twoFactor.setup();
+// Render setupRes.data.uri as QR code in Authenticator app
+
+// Step B: Confirm first 6-digit code -> enables 2FA and returns 10 single-use backupCodes
+const confirmed = await authClient.twoFactor.verifySetup({ code: '123456' });
+// Display confirmed.data.backupCodes (e.g. ["ABCD-EFGH", ...]) for the user to save
+
+// Step C (Login Challenge): Issue a challengeToken on primary password verification,
+// then verify either a 6-digit TOTP code OR a backup recovery code:
+const twoFactor = auth.getExtension<TwoFactorExtension>('two-factor')!;
+const challenge = await twoFactor.createChallenge(userId);
+
+const sessionRes = await authClient.twoFactor.verify({
+  challengeToken: challenge.challengeToken,
+  code: '123456', // Accepts 6-digit TOTP or backup code "ABCD-EFGH"
+});
+```
+
+### 3. Passkeys (WebAuthn / FIDO2 Registration & Sign-In Ceremony) (`#webauthn-passkey-flow`)
+
+@sea-auth/passkey verifies ES256 (-7) and RS256 (-257) Web Crypto signatures, rpIdHash, user presence/verification flags, and monotonic signCount clone detection.
+
+```ts
+// File: src/passkey-flow.ts
+import { passkeyPlugin } from '@sea-auth/passkey';
+import { authClient } from './auth-client';
+
+// Server plugin configuration:
+export const passkey = passkeyPlugin({
+  rpId: 'app.example.com',
+  rpName: 'Acme Cloud',
+  expectedOrigins: ['https://app.example.com'],
+  userVerification: 'preferred',
+});
+
+// Client Registration Ceremony (while signed in):
+// 1. Fetch challenge & PublicKeyCredentialCreationOptions from /api/auth/passkey/register/options
+const regOpts = await authClient.passkey.getRegistrationOptions();
+// 2. Pass options to navigator.credentials.create({ publicKey }) in the browser,
+//    then submit the encoded credential response to /api/auth/passkey/register/verify:
+await authClient.passkey.verifyRegistration({
+  challengeId: regOpts.data?.challengeId,
+  credentialId: encodedCredentialId,
+  publicKeySpki: encodedPublicKeySpki,
+  algorithm: -7, // -7 (ES256) or -257 (RS256)
+  clientDataJSON: encodedClientDataJSON,
+  authenticatorData: encodedAuthenticatorData,
+  deviceName: 'MacBook Touch ID',
+});
+
+// Client Sign-In Ceremony:
+// 1. Fetch assertion challenge from /api/auth/passkey/authenticate/options
+const authOpts = await authClient.passkey.getAuthenticationOptions();
+// 2. Pass to navigator.credentials.get({ publicKey }) and verify to receive a full session cookie:
+await authClient.passkey.verifyAuthentication({
+  challengeId: authOpts.data?.challengeId,
+  credentialId: encodedCredentialId,
+  clientDataJSON: encodedClientDataJSON,
+  authenticatorData: encodedAuthenticatorData,
+  signature: encodedSignature,
+});
+```
+
+---
+
+## Authorization, RBAC & Multi-Tenancy
+
+- **URL**: https://sea-auth.dev/docs/authorization-rbac
+- **Category**: Plugins
+- **Package**: `@sea-auth/rbac`
+- **Exported Symbols**: `createRbac`, `defineAccessControl`, `rbacPlugin`, `DEFAULT_SAAS_ROLES`, `RbacEngine`
+- **Summary**: Use @sea-auth/rbac standalone (zero runtime dependencies) or as a full-stack Sea Auth plugin with DAG role inheritance, ABAC policies, organizations, teams, and invitations.
+
+### 1. Standalone Zero-Dependency RBAC & ABAC Policy Engine (`#standalone-rbac`)
+
+```ts
+// File: src/rbac.ts
+import { createRbac, DEFAULT_SAAS_ROLES, defineAccessControl } from '@sea-auth/rbac';
+
+const ac = defineAccessControl({
+  project: ['create', 'read', 'update', 'delete'],
+  billing: ['read', 'manage'],
+} as const);
+
+export const rbac = createRbac({
+  roles: DEFAULT_SAAS_ROLES,
+  policies: [
+    ac.definePolicy({
+      id: 'owner-can-delete',
+      permissions: ['project:delete'],
+      evaluate: ({ userId, resource }) =>
+        resource?.ownerId === userId ? 'allow' : 'abstain',
+    }),
+  ],
+});
+
+// Bridges cleanly to @sea-auth/seakit requirePermission()
+export const permissionChecker = rbac.toSeakitChecker();
+```
+
+### 2. Multi-Tenant Organizations, Teams & Invitations (Server + Client SDK) (`#rbac-plugin-and-multi-tenancy`)
+
+When registered via rbacPlugin({ engine: rbac }), Sea Auth exposes multi-tenant organization and permission endpoints (/api/auth/rbac/*) that integrate directly with authClient.rbac:
+
+```ts
+// File: src/rbac-multi-tenant.ts
+import { SeaAuth } from 'sea-auth';
+import { rbacPlugin } from '@sea-auth/rbac';
+import { rbac } from './rbac';
+import { authClient } from './auth-client';
+
+export const auth = SeaAuth({
+  secret: process.env.SEA_AUTH_SECRET!,
+  database: myAdapter,
+  plugins: [rbacPlugin({ engine: rbac })],
+});
+
+// Client SDK multi-tenant operations:
+// 1. Create an organization (creator becomes 'owner' automatically)
+const org = await authClient.rbac.createOrganization({
+  name: 'Acme Engineering',
+  slug: 'acme-eng',
+});
+
+// 2. Add or invite members with rank-ceiling enforcement
+await authClient.rbac.addMember({
+  organizationId: 'org_123',
+  userId: 'usr_456',
+  roles: ['admin'],
+});
+
+// 3. Check fine-grained permission for the active user in an organization
+const check = await authClient.rbac.check({
+  organizationId: 'org_123',
+  permission: 'project:delete',
+});
+```
+
+### 3. Multi-Tenant Security Guarantees (`#rbac-guarantees`)
+
+- Circular role inheritance is rejected at initialization via DFS cycle detection.
+- Explicit deny overrides wildcard (*) permissions and policy errors fail closed.
+- Cross-tenant resource and team mismatches are unconditionally denied.
+- Rank ceilings prevent privilege escalation, and the sole organization owner cannot be removed or demoted.
+
+---
+
+## Sea Framework (Seakit)
+
+- **URL**: https://sea-auth.dev/docs/seakit
+- **Category**: Framework Integrations
+- **Package**: `@sea-auth/seakit`
+- **Exported Symbols**: `createSeaAuthHandle`, `createSeaAuthEndpoint`, `requireSession`, `requirePermission`, `SeakitAppLocals`
+- **Summary**: First-class native integration built on @sea/kit and @sea/server/kit with sequence()-composable handles, event.locals hydration, +server.ts endpoints, and RBAC guards.
+
+### 1. Auth Handle Middleware (src/hooks.server.ts) & App.Locals Typing (`#seakit-hooks-middleware`)
+
+createSeaAuthHandle(auth, options) acts as the central Seakit server middleware hook. On every incoming request it resolves the session cookie, populates event.locals.user, event.locals.session, and event.locals.auth, appends sliding-session Set-Cookie headers automatically, and (by default when handleAuthRoutes: true) serves all /api/auth/* endpoints directly.
+
+```ts
+// File: src/hooks.server.ts
+import { sequence } from '@sea/kit/hooks';
+import { createSeaAuthHandle } from '@sea-auth/seakit';
+import { auth } from './lib/server/auth';
+
+export const handle = sequence(
+  createSeaAuthHandle(auth, {
+    // Default true: intercepts auth.config.basePath ('/api/auth/*') automatically.
+    // Set handleAuthRoutes: false if you prefer mounting createSeaAuthEndpoint() in +server.ts.
+    handleAuthRoutes: true,
+    trustProxy: true,
+  })
+);
+```
+
+```ts
+// File: src/app.d.ts (TypeScript Locals Augmentation)
+import type { PublicSession, PublicUser } from 'sea-auth';
+import type { SeaAuthLocalsContext } from '@sea-auth/http';
+
+declare global {
+  namespace App {
+    interface Locals {
+      user: PublicUser | null;
+      session: PublicSession | null;
+      auth: SeaAuthLocalsContext;
+    }
+  }
+}
+
+export {};
+```
+
+### 2. Dedicated +server.ts Endpoint, Protected Loaders & Form Actions (`#seakit-endpoint-and-guards`)
+
+```ts
+// File: src/routes/api/auth/[...all]/+server.ts (Optional Dedicated Route)
+import { createSeaAuthEndpoint } from '@sea-auth/seakit';
+import { auth } from '$lib/server/auth';
+
+export const { GET, POST, PUT, PATCH, DELETE, OPTIONS } = createSeaAuthEndpoint(auth);
+```
+
+```ts
+// File: src/routes/dashboard/+page.server.ts (Loaders & Form Actions)
+import { redirect, error, fail } from '@sea/kit';
+import { requireSession, requirePermission } from '@sea-auth/seakit';
+import { permissionChecker } from '$lib/server/rbac';
+
+export async function load(event) {
+  // Redirects unauthenticated browsers safely (validates redirectTo against trustedOrigins)
+  const { user, session } = requireSession(event, {
+    redirectTo: '/login',
+    redirect,
+  });
+
+  // Enforces granular RBAC permission before rendering page data
+  await requirePermission(event, 'project:read', {
+    check: permissionChecker,
+    error,
+  });
+
+  return { user, sessionId: session.id };
+}
+
+export const actions = {
+  deleteProject: async (event) => {
+    // Returns 403 ActionFailure ({ status: 403, data }) instead of throwing when asActionFailure: true
+    const guard = await requirePermission(event, 'project:delete', {
+      check: permissionChecker,
+      asActionFailure: true,
+      fail,
+    });
+    if ('status' in guard) return guard;
+
+    return { deleted: true, actorId: guard.user.id };
+  },
+};
+```
+
+---
+
+## Hono & Elysia
+
+- **URL**: https://sea-auth.dev/docs/hono-and-elysia
+- **Category**: Framework Integrations
+- **Package**: `@sea-auth/hono`
+- **Exported Symbols**: `createHonoAuthMiddleware`, `createHonoAuthHandler`, `requireHonoAuth`, `SeaAuthHonoVariables`, `createElysiaAuthPlugin`, `createElysiaAuthDerive`, `createElysiaAuthHandler`, `requireElysiaAuth`
+- **Summary**: Web Standard session middleware, context derivation, and open-redirect-safe route guards for Hono and Elysia.
+
+### Hono Middleware, Context Variables & Route Guards (`#hono-setup`)
+
+createHonoAuthMiddleware(auth) resolves the active session on every request, sets c.get("seaAuthUser"), c.get("seaAuthSession"), and c.get("seaAuth"), and appends sliding-session Set-Cookie headers onto the outgoing Response.
+
+```ts
+// File: src/hono-app.ts
+import { Hono } from 'hono';
+import {
+  createHonoAuthHandler,
+  createHonoAuthMiddleware,
+  requireHonoAuth,
+  type SeaAuthHonoVariables,
+} from '@sea-auth/hono';
+import { auth } from './auth';
+
+const app = new Hono<{ Variables: SeaAuthHonoVariables }>();
+
+// 1. Global session resolution middleware
+app.use('*', createHonoAuthMiddleware(auth, { trustProxy: true }));
+
+// 2. Mount all /api/auth/* endpoints
+app.all('/api/auth/*', createHonoAuthHandler(auth));
+
+// 3. Protect API or SSR routes with requireHonoAuth({ redirectTo? })
+app.get('/api/me', requireHonoAuth(), (c) => {
+  return c.json({
+    user: c.get('seaAuthUser'),
+    session: c.get('seaAuthSession'),
+  });
+});
+
+app.get('/dashboard', requireHonoAuth({ redirectTo: '/login' }), (c) => {
+  return c.text(`Welcome ${c.get('seaAuthUser')?.email}`);
+});
+```
+
+### Elysia Plugin, Context Derivation & beforeHandle Guard (`#elysia-setup`)
+
+createElysiaAuthPlugin(auth) mounts /api/auth/* and registers createElysiaAuthDerive(auth) so every route receives { seaAuth, seaAuthUser, seaAuthSession } in its context.
+
+```ts
+// File: src/elysia-app.ts
+import { Elysia } from 'elysia';
+import {
+  createElysiaAuthPlugin,
+  createElysiaAuthDerive,
+  requireElysiaAuth,
+} from '@sea-auth/elysia';
+import { auth } from './auth';
+
+const app = new Elysia()
+  // Option A: Full plugin (mounts /api/auth/* + derives context)
+  .use(createElysiaAuthPlugin(auth, { trustProxy: true }))
+  // Option B: Derive-only middleware if routes are mounted separately:
+  // .derive({ as: 'global' }, createElysiaAuthDerive(auth))
+  .get(
+    '/api/me',
+    ({ seaAuthUser, seaAuthSession }) => ({
+      user: seaAuthUser,
+      sessionId: seaAuthSession?.id,
+    }),
+    {
+      beforeHandle: requireElysiaAuth(),
+    }
+  );
+```
+
+---
+
+## Express & Fastify
+
+- **URL**: https://sea-auth.dev/docs/express-and-fastify
+- **Category**: Framework Integrations
+- **Package**: `@sea-auth/express`
+- **Exported Symbols**: `createExpressAuthMiddleware`, `createExpressAuthHandler`, `requireExpressAuth`, `createFastifyAuthPlugin`, `requireFastifyAuth`
+- **Summary**: Production-tested Express 4/5 middleware and Fastify decorator plugins backed by @sea-auth/http.
+
+### Express 4 & 5 Middleware, Handler & Route Guards (`#express-setup`)
+
+createExpressAuthMiddleware(auth) attaches req.seaAuth = { auth, user, session } on every request and writes sliding-session Set-Cookie headers to res.
+
+```ts
+// File: src/express-server.ts
+import express from 'express';
+import {
+  createExpressAuthHandler,
+  createExpressAuthMiddleware,
+  requireExpressAuth,
+} from '@sea-auth/express';
+import { auth } from './auth';
+
+const app = express();
+
+// 1. Mount Sea Auth REST & plugin endpoints on /api/auth
+app.use('/api/auth', createExpressAuthHandler(auth));
+
+// 2. Global session middleware populates req.seaAuth
+app.use(createExpressAuthMiddleware(auth, { trustProxy: true }));
+
+// 3. Protect API endpoints (401 JSON) or browser pages (302 redirectTo)
+app.get('/api/profile', requireExpressAuth(), (req, res) => {
+  res.json({
+    user: req.seaAuth?.user,
+    sessionId: req.seaAuth?.session?.id,
+  });
+});
+
+app.get('/account', requireExpressAuth({ redirectTo: '/login' }), (req, res) => {
+  res.send(`Logged in as ${req.seaAuth?.user?.email}`);
+});
+```
+
+### Fastify Plugin Decorator, onRequest Hook & preHandler Guard (`#fastify-setup`)
+
+createFastifyAuthPlugin(auth) decorates request.seaAuth, registers an onRequest session resolution hook, and mounts all /api/auth/* routes.
+
+```ts
+// File: src/fastify-server.ts
+import Fastify from 'fastify';
+import { createFastifyAuthPlugin, requireFastifyAuth } from '@sea-auth/fastify';
+import { auth } from './auth';
+
+const fastify = Fastify({ trustProxy: true });
+
+// Registers onRequest middleware hook + /api/auth/* endpoints
+await fastify.register(createFastifyAuthPlugin(auth, { mountRoutes: true }));
+
+fastify.get(
+  '/api/profile',
+  { preHandler: requireFastifyAuth() },
+  async (request) => ({
+    user: request.seaAuth?.user,
+    sessionId: request.seaAuth?.session?.id,
+  })
+);
+```
+
+---
+
+## Next.js, Nuxt & SvelteKit
+
+- **URL**: https://sea-auth.dev/docs/nextjs-nuxt-sveltekit
+- **Category**: Framework Integrations
+- **Package**: `@sea-auth/nextjs`
+- **Exported Symbols**: `createNextRouteHandler`, `getServerSession`, `requireServerSession`, `hasSessionCookie`, `createNuxtAuthHandler`, `createNuxtAuthMiddleware`, `getNuxtSession`, `requireNuxtSession`, `createSvelteKitHandle`, `createSvelteKitAuthEndpoint`, `requireSvelteKitSession`
+- **Summary**: Complete auth middleware, server hooks, App.Locals typing, and DAL session guards for Next.js App Router, Nuxt (Nitro/h3), and SvelteKit.
+
+### Next.js App Router: Route Handler, Edge Middleware & DAL Verification (`#nextjs-app-router`)
+
+In Next.js App Router, Sea Auth follows a two-layer defense-in-depth pattern: use hasSessionCookie(request) in middleware.ts (or proxy.ts) for fast Edge UX redirects, and always call getServerSession() or requireServerSession() inside Server Components, Server Actions, and Route Handlers to verify the real session against your database.
+
+```ts
+// File: 1. app/api/auth/[...all]/route.ts (Auth Endpoints)
+import { createNextRouteHandler } from '@sea-auth/nextjs';
+import { auth } from '@/lib/auth';
+
+export const { GET, POST, PUT, PATCH, DELETE } = createNextRouteHandler(auth);
+```
+
+```ts
+// File: 2. middleware.ts (Edge-Safe Optimistic Cookie Check)
+import { NextResponse, type NextRequest } from 'next/server';
+import { hasSessionCookie } from '@sea-auth/nextjs';
+
+export function middleware(request: NextRequest) {
+  // Optimistic cookie check at the Edge (supports both sea_auth_session and __Host- prefix)
+  const hasCookie = hasSessionCookie(request, 'sea_auth_session');
+
+  if (!hasCookie && request.nextUrl.pathname.startsWith('/dashboard')) {
+    const loginUrl = new URL('/login', request.url);
+    return NextResponse.redirect(loginUrl);
+  }
+
+  return NextResponse.next();
+}
+
+export const config = {
+  matcher: ['/dashboard/:path*'],
+};
+```
+
+```ts
+// File: 3. app/dashboard/page.tsx (DAL-Verified Server Component)
+import { headers } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { requireServerSession } from '@sea-auth/nextjs';
+import { auth } from '@/lib/auth';
+
+export default async function DashboardPage() {
+  // Verifies real session against the database in the DAL (compatible with Next.js 14 & 15+ async headers())
+  const { user, session } = await requireServerSession(auth, headers, {
+    redirectTo: '/login',
+    redirect,
+  });
+
+  return (
+    <div>
+      <h1>Hello {user.email}</h1>
+      <p>Active Session: {session.id}</p>
+    </div>
+  );
+}
+```
+
+### SvelteKit: Server Handle Middleware (src/hooks.server.ts), App.Locals & Guards (`#sveltekit-middleware-and-guards`)
+
+createSvelteKitHandle(auth, options) integrates directly with SvelteKit hooks.server.ts (composable via sequence()). It populates event.locals.user, event.locals.session, and event.locals.auth, appends sliding-session Set-Cookie headers, and intercepts /api/auth/* routes automatically (or set mountRoutes: false to use createSvelteKitAuthEndpoint(auth) in src/routes/api/auth/[...path]/+server.ts).
+
+```ts
+// File: 1. src/hooks.server.ts & src/app.d.ts
+// src/hooks.server.ts
+import { sequence } from '@sveltejs/kit/hooks';
+import { createSvelteKitHandle } from '@sea-auth/sveltekit';
+import { auth } from '$lib/server/auth';
+
+export const handle = sequence(
+  createSvelteKitHandle(auth, {
+    mountRoutes: true, // Set false if using createSvelteKitAuthEndpoint in +server.ts
+    trustProxy: true,
+  })
+);
+
+// src/app.d.ts
+// import type { SvelteKitAppLocals } from '@sea-auth/sveltekit';
+// declare global {
+//   namespace App {
+//     interface Locals extends SvelteKitAppLocals {}
+//   }
+// }
+```
+
+```ts
+// File: 2. src/routes/dashboard/+page.server.ts (Protected Load & Actions)
+import { redirect, error } from '@sveltejs/kit';
+import { requireSvelteKitSession } from '@sea-auth/sveltekit';
+
+export async function load(event) {
+  const { user, session } = requireSvelteKitSession(event, {
+    redirectTo: '/login',
+    redirect,
+    error,
+  });
+
+  return {
+    user,
+    sessionId: session.id,
+  };
+}
+```
+
+### Nuxt (Nitro / h3): Server Middleware, Catch-All Handler & Route Guards (`#nuxt-middleware-and-guards`)
+
+In Nuxt 3, register createNuxtAuthMiddleware(auth) in server/middleware/auth.ts to hydrate event.context.user, event.context.session, and event.context.seaAuth on every Nitro request, mount createNuxtAuthHandler(auth) on server/api/auth/[...all].ts, and protect API routes with requireNuxtSession(event).
+
+```ts
+// File: 1. server/middleware/auth.ts & server/api/auth/[...all].ts
+// server/middleware/auth.ts
+import { createNuxtAuthMiddleware } from '@sea-auth/nuxt';
+import { auth } from '../utils/auth';
+
+export default createNuxtAuthMiddleware(auth, { trustProxy: true });
+
+// server/api/auth/[...all].ts
+// import { createNuxtAuthHandler } from '@sea-auth/nuxt';
+// import { auth } from '../../utils/auth';
+// export default createNuxtAuthHandler(auth);
+```
+
+```ts
+// File: 2. server/api/profile.get.ts (Protected Nitro Endpoint)
+import { getNuxtSession, requireNuxtSession } from '@sea-auth/nuxt';
+
+export default defineEventHandler((event) => {
+  // Enforces authenticated session (throws 401 NuxtAuthHttpError or 302 redirect when redirectTo is set)
+  const { user, session } = requireNuxtSession(event);
+
+  // Or inspect without throwing on public endpoints via getNuxtSession(event)
+  return {
+    user,
+    sessionId: session.id,
+  };
+});
+```
+
+---
+
+## ForgeJS & Zee
+
+- **URL**: https://sea-auth.dev/docs/forgejs-and-zee
+- **Category**: Framework Integrations
+- **Package**: `@sea-auth/forge-fr`
+- **Exported Symbols**: `mountForgeAuth`, `createForgeAuthHandler`, `createForgeAuthMiddleware`, `createForgeAuthPlugin`, `createForgeSeaAuthStrategy`, `requireForgeAuth`, `requireForgeRole`, `requireForgePermission`, `zeeSeaAuth`, `createZeeAuthHandler`, `createZeeAuthDerive`, `requireZeeAuth`, `requireZeeRole`, `requireZeePermission`
+- **Summary**: Official Web Standard framework integrations for ForgeJS (@sea-auth/forge-fr) and Zee (@sea-auth/zee) with single-pass session resolution, native error mapping, and RBAC guards.
+
+### ForgeJS (@sea-auth/forge-fr) — Overview & Compatibility (`#forgejs-overview-and-compat`)
+
+@sea-auth/forge-fr connects Sea Auth to ForgeJS (@forge-fr/core, @forge-fr/http, @forge-fr/auth, and @forge-fr/authorization v1.0.x). It populates typed ForgeContext keys (SeaAuthUserKey, SeaAuthSessionKey, SeaAuthKey) and bridges directly into ForgeJS AuthIdentityKey so native @forge-fr/authorization middleware works out of the box.
+
+| Package | Supported Peer Versions | SSR Support |
+| --- | --- | --- |
+| @sea-auth/forge-fr | @forge-fr/core ^1.0.0 · @forge-fr/http ^1.0.0 · @forge-fr/auth ^1.0.0 (optional) | Backend HTTP/WS framework (no built-in SSR renderer) |
+| @sea-auth/zee | @zee-js/zee ^0.1.0 · @zee-js/auth ^0.1.0 (optional) | Backend HTTP/WS framework (no built-in SSR renderer) |
+
+### ForgeJS Installation, Mounting & Guards (`#forgejs-quickstart`)
+
+```bash
+// File: Terminal
+npm install sea-auth @sea-auth/http @sea-auth/forge-fr @forge-fr/core @forge-fr/http @forge-fr/auth
+```
+
+```ts
+// File: src/forge-app.ts
+import { createHttpApp } from '@forge-fr/http';
+import {
+  mountForgeAuth,
+  getForgeUser,
+  getForgeSession,
+  requireForgeAuth,
+  requireForgeRole,
+  requireForgePermission,
+} from '@sea-auth/forge-fr';
+import { auth } from './auth';
+
+const app = createHttpApp();
+
+// Mounts /api/auth and /api/auth/*path + attaches single-pass session middleware
+mountForgeAuth(app, auth, { basePath: '/api/auth' });
+
+app.get('/api/me', async (ctx) => ({
+  authenticated: getForgeUser(ctx) !== null,
+  user: getForgeUser(ctx),
+  sessionId: getForgeSession(ctx)?.id ?? null,
+}));
+
+app.get('/api/protected', requireForgeAuth(auth), async (ctx) => {
+  const user = getForgeUser(ctx)!;
+  return { userId: user.id, email: user.email };
+});
+
+app.get(
+  '/api/admin/audit',
+  requireForgeRole(auth, 'admin'),
+  requireForgePermission(auth, 'users:write'),
+  async () => ({ ok: true })
+);
+```
+
+### Zee (@sea-auth/zee) — Installation, Plugin & Route Macros (`#zee-quickstart`)
+
+@sea-auth/zee integrates Sea Auth with Zee (@zee-js/zee and @zee-js/auth v0.1.x) using a native definePlugin-compatible plugin that registers global .derive() context properties (ctx.user, ctx.session, ctx.auth), lifecycle hooks (.onStart() / .onStop()), and declarative route macros ({ auth, roles, permissions }).
+
+```bash
+// File: Terminal
+npm install sea-auth @sea-auth/http @sea-auth/zee @zee-js/zee @zee-js/auth
+```
+
+```ts
+// File: src/zee-app.ts
+import { Zee } from '@zee-js/zee';
+import {
+  zeeSeaAuth,
+  requireZeeAuth,
+  requireZeeRole,
+  requireZeePermission,
+} from '@sea-auth/zee';
+import { auth } from './auth';
+
+const app = new Zee()
+  .use(
+    zeeSeaAuth(auth, {
+      basePath: '/api/auth',
+      manageLifecycle: true,
+    })
+  )
+  .get('/api/me', (ctx) => ({
+    authenticated: ctx.auth.isAuthenticated,
+    user: ctx.user,
+    sessionId: ctx.session?.id ?? null,
+  }))
+  .get(
+    '/api/protected',
+    (ctx) => ({ userId: ctx.user!.id }),
+    { beforeHandle: [requireZeeAuth(auth)] }
+  )
+  .get(
+    '/api/admin/metrics',
+    (ctx) => ({ roles: ctx.user?.roles ?? [] }),
+    { roles: ['admin'], permissions: ['metrics:read'] }
+  );
+```
+
+> **Single-pass session resolution & troubleshooting**: Both @sea-auth/forge-fr and @sea-auth/zee cache session resolution per Web Standard Request in a WeakMap, guaranteeing at most 1 database session query even when chaining multiple role and permission guards. Ensure requests from browser clients include Origin headers listed in trustedOrigins for mutating POST/PATCH/DELETE endpoints.
+
+---
+
+## Security Architecture & Best Practices
+
+- **URL**: https://sea-auth.dev/docs/security-guide
+- **Category**: Security Guide
+- **Package**: `sea-auth`
+- **Exported Symbols**: `hashPassword`, `verifyPassword`, `validateRequestOrigin`, `validateRedirectUrl`, `redactConfig`
+- **Summary**: Accurate technical overview of Sea Auth’s implemented security controls: Argon2id, hashed server-side sessions, CSRF/Origin checks, rate limiting, and production deployment.
+
+### Implemented Security Controls (`#implemented-controls`)
+
+| Control | Implemented Mechanism |
+| --- | --- |
+| Password Hashing | Argon2id via @noble/hashes with per-password random salt, PHC string format, and automatic rehash on parameter upgrades. |
+| Session Storage | 256-bit CSPRNG opaque tokens stored exclusively as SHA-256 verifiers; sliding + absolute expiration and atomic rotation. |
+| CSRF Defense | Origin & Sec-Fetch-Site validation against trustedOrigins; Origin: null is blocked on mutating routes; HttpOnly + SameSite cookies. |
+| Open Redirect Guard | validateRedirectUrl() allows relative paths or origins listed explicitly in trustedOrigins; blocks protocol-relative // and javascript: URLs. |
+| Brute-Force & Rate Limiting | Sliding rate-limit windows + (email, ip) brute-force cooldown; supports distributed Redis via @sea-auth/redis. |
+| Anti-Enumeration | Forgot password, email verification request, and magic link endpoints return uniform accepted responses. |
+| OAuth & MFA | Mandatory PKCE S256, Web Crypto JWKS verification, AES-256-GCM encrypted TOTP secrets, and WebAuthn signCount clone detection. |
+
+### Production Deployment Checklist (`#production-checklist`)
+
+- Store SEA_AUTH_SECRET (>= 32 bytes random) exclusively in server-side environment variables or a secret manager; never prefix with VITE_ or NEXT_PUBLIC_.
+- Set APP_URL and trustedOrigins to exact https:// production origins.
+- Enable trustProxy on @sea-auth/http only when deployed behind a trusted reverse proxy that strips client-supplied X-Forwarded-For headers.
+- Run `npx sea-auth doctor` in CI/CD before deployment to catch weak secrets, missing HTTPS, or leaked browser env prefixes.
+
+---
+
+## Client SDK (@sea-auth/client)
+
+- **URL**: https://sea-auth.dev/docs/client-sdk
+- **Category**: Client SDK & CLI
+- **Package**: `@sea-auth/client`
+- **Exported Symbols**: `createAuthClient`, `createClientPlugin`, `unwrapResult`, `SeaAuthClientError`
+- **Summary**: Zero-dependency, cookie-first, SSR-safe Fetch client SDK with reactive session state and full plugin support.
+
+### Cookie-First & SSR-Safe by Default (`#client-overview`)
+
+@sea-auth/client has zero runtime dependencies and uses Web Standard Fetch. It defaults to credentials: "include", sends X-Requested-With: SeaAuthClient, and never stores session tokens in localStorage or sessionStorage.
+
+```ts
+// File: src/lib/auth-client.ts
+import { createAuthClient, unwrapResult } from '@sea-auth/client';
+
+export const authClient = createAuthClient({
+  basePath: '/api/auth',
+});
+
+// Ergonomic { data, error } result tuple
+const { data, error } = await authClient.signIn({
+  email: 'ada@example.com',
+  password: 'CorrectHorseBatteryStaple!2026',
+});
+
+// Or unwrap directly when you prefer exception flow
+const session = unwrapResult(await authClient.getSession());
+
+// Framework-agnostic reactive session store (React useSyncExternalStore, Svelte, Vue)
+const unsubscribe = authClient.session.subscribe((snapshot) => {
+  console.log(snapshot.status, snapshot.user?.email);
+});
+```
+
+### SSR Cookie Forwarding, React Hook & Mobile Bearer Mode (`#client-ssr`)
+
+```ts
+// File: src/lib/use-session.ts (React useSyncExternalStore & SSR Client)
+import { useSyncExternalStore } from 'react';
+import { createAuthClient, createClientPlugin } from '@sea-auth/client';
+
+export const authClient = createAuthClient({
+  basePath: '/api/auth',
+});
+
+// 1. React 18/19 hook using the built-in reactive session store
+export function useSeaAuthSession() {
+  return useSyncExternalStore(
+    authClient.session.subscribe,
+    authClient.session.getSnapshot,
+    authClient.session.getSnapshot
+  );
+}
+
+// 2. Optional Bearer Token mode for Mobile (React Native) / CLI clients
+// (Requires session: { allowBearerToken: true } on the SeaAuth server config)
+// authClient.setBearerToken(signedInToken);
+
+// 3. SSR request-scoped client with automatic cookie forwarding & custom plugin
+const pingPlugin = createClientPlugin({
+  id: 'diagnostics',
+  create: (transport) => ({
+    health: () => transport.request<{ readonly ok: boolean }>('GET', '/health'),
+  }),
+});
+
+export function createSsrClient(request: Request, customFetch = fetch) {
+  return createAuthClient({
+    baseURL: new URL(request.url).origin,
+    fetch: customFetch,
+    headers: () => {
+      const cookie = request.headers.get('cookie');
+      return cookie ? { cookie } : {};
+    },
+    plugins: [pingPlugin],
+  });
+}
+```
+
+| Client Namespace | Available Methods |
+| --- | --- |
+| Core Auth | signUp, signIn, signOut, getSession, refreshSession, listSessions, revokeSession, revokeAllSessions, health |
+| Account & Password | updateAccount, deleteAccount, changePassword, forgotPassword, resetPassword, requestEmailVerification, verifyEmail |
+| authClient.oauth | getAuthorizationUrl(provider, { redirectTo? }) |
+| authClient.magicLink | request({ email, redirectTo? }), verify({ token }) |
+| authClient.otp | sendEmail, verifyEmail, sendPhone, verifyPhone |
+| authClient.twoFactor | setup(), verifySetup({ code }), verify({ challengeToken, code }), disable({ code }) |
+| authClient.passkey | getRegistrationOptions(), verifyRegistration(input), getAuthenticationOptions(input?), verifyAuthentication(input), list() |
+| authClient.rbac | listOrganizations(), createOrganization(input), check(input), addMember(input), acceptInvitation({ token }) |
+
+---
+
+## Developer CLI (@sea-auth/cli)
+
+- **URL**: https://sea-auth.dev/docs/cli
+- **Category**: Client SDK & CLI
+- **Package**: `@sea-auth/cli`
+- **Exported Symbols**: `runCli`, `runInitCommand`, `runGenerateCommand`, `runMigrateCommand`, `runDoctorCommand`, `runInfoCommand`
+- **Summary**: Use sea-auth init, generate, migrate, doctor, and info with strict path confinement and unconditional secret redaction.
+
+### Implemented Commands (`#cli-commands`)
+
+| Command | Purpose |
+| --- | --- |
+| sea-auth init | Scaffolds src/auth.ts, src/auth-client.ts, and secret-free .env.example for your chosen framework, DB, and plugins. |
+| sea-auth generate | Merge-safely generates Drizzle ORM or Prisma ORM schemas without overwriting custom user models. |
+| sea-auth migrate | Exports deterministic SQL migration bundles (PostgreSQL, MySQL, SQLite) or runs live SQLite up/down/status migrations. |
+| sea-auth doctor | Audits Node version, installed packages, SEA_AUTH_SECRET entropy, browser secret leaks, HTTPS, and .gitignore (redacted). |
+| sea-auth info | Prints workspace versions, detected stack, and strictly redacted environment variables (supports --json). |
+
+```bash
+// File: Terminal
+npx sea-auth init --framework seakit --db postgres --plugins oauth,rbac
+npx sea-auth generate --orm drizzle --provider postgres --out src/db/auth-schema.ts
+npx sea-auth migrate --sqlite ./data/auth.db --action up
+npx sea-auth doctor
+npx sea-auth info --json
+```
+
+---
+
+## API & Error Reference
+
+- **URL**: https://sea-auth.dev/docs/api-reference
+- **Category**: Reference
+- **Package**: `sea-auth`
+- **Exported Symbols**: `SeaAuth`, `SeaAuthEngine`, `CoreAuthService`, `SessionManager`, `defineConfig`, `resolveConfig`, `redactConfig`, `parseDurationToSeconds`, `OWASP_ARGON2ID_DEFAULTS`, `OWASP_ARGON2ID_MINIMUMS`, `createArgon2idHasher`, `Argon2idPasswordHasher`, `validatePasswordPolicy`, `createMemoryAdapter`, `BruteForceGuard`, `MemoryRateLimitStore`, `SeaAuthError`, `isSeaAuthError`, `toSeaAuthError`, `ERROR_CATALOG`, `createAuthHandler`, `createNodeAuthHandler`, `resolveRequestAuth`, `extractClientIp`, `appendSetCookieToResponse`, `applyAuthSecurityHeaders`, `createSeaAuthHandle`, `createSeaAuthEndpoint`, `requireSession`, `requirePermission`, `SeakitAuthHttpError`, `SeakitAuthRedirect`, `createSvelteKitHandle`, `createSvelteKitAuthEndpoint`, `requireSvelteKitSession`, `SvelteKitAuthHttpError`, `SvelteKitAuthRedirect`, `createNextRouteHandler`, `getServerSession`, `requireServerSession`, `hasSessionCookie`, `NextAuthUnauthorizedError`, `NextAuthRedirectError`, `createNuxtAuthHandler`, `createNuxtAuthMiddleware`, `getNuxtSession`, `requireNuxtSession`, `NuxtAuthHttpError`, `NuxtAuthRedirectError`, `createHonoAuthMiddleware`, `createHonoAuthHandler`, `requireHonoAuth`, `createElysiaAuthPlugin`, `createElysiaAuthDerive`, `createElysiaAuthHandler`, `requireElysiaAuth`, `createExpressAuthMiddleware`, `createExpressAuthHandler`, `requireExpressAuth`, `createFastifyAuthPlugin`, `requireFastifyAuth`, `createForgeAuthPlugin`, `createForgeAuthMiddleware`, `createForgeAuthHandler`, `createForgeSeaAuthStrategy`, `mountForgeAuth`, `getSeaAuth`, `getSeaUser`, `getSeaSession`, `getForgeIdentity`, `requireForgeAuth`, `requireForgeGuest`, `requireForgeRoles`, `requireForgePermissions`, `ForgeAuthError`, `ForgeUnauthorizedError`, `ForgeForbiddenError`, `createZeeAuthPlugin`, `createZeeAuthDerive`, `createZeeAuthHandler`, `getZeeAuth`, `getZeeUser`, `getZeeSession`, `requireZeeAuth`, `requireZeeGuest`, `requireZeeRoles`, `requireZeePermissions`, `ZeeAuthError`, `ZeeUnauthorizedError`, `ZeeForbiddenError`, `drizzleAdapter`, `prismaAdapter`, `createRbac`, `createAuthClient`
+- **Summary**: Complete verified public exports across sea-auth Core, SeaAuthEngine programmatic server methods, advanced SeaAuthConfig hooks, @sea-auth/http, all 10 framework integrations, and error/redirect classes.
+
+### Core HTTP Endpoints (@sea-auth/http) (`#http-endpoints`)
+
+| Method & Path | Operation |
+| --- | --- |
+| GET /api/auth/health | Non-sensitive engine state and version status. |
+| POST /api/auth/sign-up | Register user with Argon2id password hash and issue session cookie. |
+| POST /api/auth/sign-in | Verify credentials and issue server-side session cookie. |
+| POST /api/auth/sign-out | Revoke current session and emit Clear-Cookie header. |
+| GET /api/auth/session | Resolve current verified session and user (sliding refresh). |
+| POST /api/auth/session/refresh | Refresh or rotate active session token. |
+| GET /api/auth/sessions | List all active sessions for the authenticated user. |
+| DELETE /api/auth/sessions/:id | Revoke a single owned session by ID. |
+| POST /api/auth/sessions/revoke-all | Revoke all sessions (optional exceptCurrent: true). |
+| POST /api/auth/password/change | Change password with current password verification & rotation. |
+| POST /api/auth/password/forgot | Trigger anti-enumeration password reset token issuance. |
+| POST /api/auth/password/reset | Consume single-use hashed reset token and set new password. |
+| POST /api/auth/email/verify/request | Request email verification token. |
+| POST /api/auth/email/verify | Verify email with single-use hashed token. |
+| PATCH /api/auth/account | Update authenticated user profile name and metadata. |
+| POST /api/auth/account/delete (or DELETE /api/auth/account) | Permanently delete account after re-verifying password. |
+
+### Official Plugin HTTP Endpoints (`#plugin-http-endpoints`)
+
+| Plugin | Method & Path (relative to basePath) | Operation |
+| --- | --- | --- |
+| @sea-auth/oauth | GET /oauth/:provider/authorize | Generate PKCE S256 + state/nonce and redirect (302) to OAuth provider. |
+| @sea-auth/oauth | GET /oauth/:provider/callback | Verify state, exchange code, verify OIDC JWKS, link user, and issue session cookie. |
+| @sea-auth/magic-link | POST /magic-link/request · POST /magic-link/verify | Issue anti-enumeration magic link and exchange single-use token for session. |
+| @sea-auth/otp | POST /otp/email/send · POST /otp/email/verify | Send and verify 6–8 digit Email OTP with attempt lockout. |
+| @sea-auth/otp | POST /otp/phone/send · POST /otp/phone/verify | Send and verify 6–8 digit Phone/SMS OTP with cooldown. |
+| @sea-auth/two-factor | POST /two-factor/setup · POST /two-factor/verify-setup | Enroll AES-256-GCM encrypted TOTP secret and issue 10 hashed backup codes. |
+| @sea-auth/two-factor | POST /two-factor/verify · POST /two-factor/disable | Verify TOTP or backup code challenge and disable 2FA with code verification. |
+| @sea-auth/passkey | POST /passkey/register/options · POST /passkey/register/verify | Generate and verify WebAuthn registration ceremony (ES256 / RS256). |
+| @sea-auth/passkey | POST /passkey/authenticate/options · POST /passkey/authenticate/verify | Generate and verify WebAuthn assertion ceremony with signCount clone detection. |
+| @sea-auth/passkey | GET /passkey/list | List registered passkey credentials for the authenticated user. |
+| @sea-auth/rbac | GET /rbac/organizations · POST /rbac/organizations | List user organizations or create a new multi-tenant organization. |
+| @sea-auth/rbac | POST /rbac/organizations/members · POST /rbac/invitations/accept · POST /rbac/check | Add members, accept organization invitations, and evaluate RBAC/ABAC permissions. |
+
+### SeaAuthEngine Programmatic Server API & Types (`#engine-server-api`)
+
+In addition to HTTP routes, the SeaAuthEngine instance returned by SeaAuth(config) exposes a strongly typed programmatic server API for Server Actions, loaders, CLI scripts, background jobs, and custom middleware.
+
+| Method / Property | Input Type | Return Type | Description |
+| --- | --- | --- | --- |
+| auth.init() | void | Promise<void> | Idempotently initializes database connection and plugin dependency graph. |
+| auth.destroy() | void | Promise<void> | Gracefully shuts down plugins (LIFO), disconnects database, and clears event listeners. |
+| auth.state | — (getter) | EngineState | Current lifecycle state: "created" \| "initializing" \| "ready" \| "shutting_down" \| "closed". |
+| auth.passwordHasher | — (getter) | PasswordHasher | Active password hasher instance (Argon2id by default or custom password.hasher). |
+| auth.signUp(input) | SignUpInput | Promise<SignUpResult> | Registers user ({ email, password, name?, metadata?, headers?, ipAddress?, userAgent? }) and returns { user, session, token?, setCookie?, requiresEmailVerification }. |
+| auth.signIn(input) | SignInInput | Promise<SignInResult> | Verifies credentials ({ email, password, headers?, ipAddress?, userAgent? }) with Argon2id + lockout guard and returns { user, session, token, setCookie, passwordRehashed }. |
+| auth.signOut(input) | SessionLookupInput | Promise<SignOutResult> | Revokes the session resolved from { headers?, sessionToken? } and returns { revoked, clearCookie }. |
+| auth.getSession(input) | SessionLookupInput | Promise<ValidatedSessionResult \| null> | Validates session from { headers?, sessionToken? } with sliding refresh; returns { session, user, refreshed, setCookie? } or null. |
+| auth.getUser(input) | SessionLookupInput | Promise<PublicUser \| null> | Convenience helper returning the authenticated PublicUser or null. |
+| auth.refreshSession(input) | RefreshSessionInput | Promise<RefreshedSessionResult> | Refreshes session expiry and optionally rotates token when rotateToken: true; returns { session, user, rotated, token?, setCookie }. |
+| auth.listSessions(input) | SessionLookupInput | Promise<readonly PublicSession[]> | Lists all active non-expired device sessions belonging to the authenticated user. |
+| auth.revokeSession(input) | RevokeSessionInput | Promise<boolean> | Revokes a specific session ({ sessionId, headers?, sessionToken? }) owned by the current user. |
+| auth.revokeAllSessions(input) | RevokeAllSessionsInput | Promise<number> | Revokes all sessions for the current user (pass exceptCurrent: true to keep current device signed in). |
+| auth.changePassword(input) | ChangePasswordInput | Promise<ChangePasswordResult> | Verifies currentPassword, hashes newPassword, rotates session, and revokes other sessions (revokeOtherSessions?: boolean). |
+| auth.requestPasswordReset(input) | RequestPasswordResetInput | Promise<RequestPasswordResetResult> | Issues single-use hashed reset token and triggers email.sendPasswordResetEmail; always returns { accepted: true }. |
+| auth.resetPassword(input) | ResetPasswordInput | Promise<ResetPasswordResult> | Consumes single-use token ({ token, newPassword }), sets new password, and revokes all existing sessions. |
+| auth.requestEmailVerification(input) | RequestEmailVerificationInput | Promise<{ readonly accepted: true }> | Issues single-use email verification token and triggers email.sendVerificationEmail. |
+| auth.verifyEmail(input) | VerifyEmailInput | Promise<VerifyEmailResult> | Consumes verification token ({ token }) and marks user emailVerified: true. |
+| auth.updateAccount(input) | UpdateAccountInput | Promise<PublicUser> | Updates authenticated user name and sanitized metadata ({ name?, metadata?, headers?, sessionToken? }). |
+| auth.deleteAccount(input) | DeleteAccountInput | Promise<DeleteAccountResult> | Re-verifies currentPassword, cascades user deletion, and returns { deleted: true, clearCookie }. |
+| auth.getExtension<T>(pluginId) | string | T \| undefined | Retrieves a typed server extension registered by a plugin (e.g., "oauth", "two-factor", "passkey", "rbac"). |
+| auth.getRoutes() / auth.matchRoute(method, pathname) | HttpMethod, string | readonly RegisteredPluginRoute[] / RegisteredPluginRoute \| undefined | Inspects or matches registered plugin HTTP route definitions. |
+| auth.getDiagnostics() | void | SeaAuthDiagnostics | Returns secret-redacted config, engine state, registered plugins, routes, and event listener count. |
+
+```ts
+// File: src/server/programmatic-auth.ts (Direct SeaAuthEngine Server Usage)
+import {
+  SeaAuth,
+  type SignInInput,
+  type ValidatedSessionResult,
+  type SeaAuthDiagnostics,
+} from 'sea-auth';
+import { auth } from './auth';
+
+export async function handleServerSideSignIn(request: Request, credentials: SignInInput) {
+  await auth.init();
+
+  // 1. Direct programmatic sign-in with request context
+  const result = await auth.signIn({
+    email: credentials.email,
+    password: credentials.password,
+    headers: request.headers,
+  });
+
+  // 2. Programmatic session resolution from Web Standard Headers or raw token
+  const current: ValidatedSessionResult | null = await auth.getSession({
+    headers: request.headers,
+  });
+
+  // 3. Revoke all other devices while keeping the active session
+  const revokedCount: number = await auth.revokeAllSessions({
+    headers: request.headers,
+    exceptCurrent: true,
+  });
+
+  // 4. Safe, secret-redacted diagnostics for admin health checks
+  const diagnostics: SeaAuthDiagnostics = auth.getDiagnostics();
+
+  return {
+    user: current?.user ?? result.user,
+    setCookieHeader: result.setCookie,
+    revokedCount,
+    engineState: diagnostics.state,
+  };
+}
+```
+
+### Advanced SeaAuthConfig Properties & Custom Hooks (`#advanced-config-hooks`)
+
+Beyond standard session and cookie settings, SeaAuthConfig supports custom cryptographic hashers, OWASP Argon2id parameter tuning, custom password validators, distributed rate-limit stores, and fine-grained security guards.
+
+| Config Path / Helper | Type Signature | Default / Constraint | Purpose |
+| --- | --- | --- | --- |
+| password.argon2id | Argon2idConfig ({ memoryCost?, timeCost?, parallelism?, hashLength? }) | OWASP_ARGON2ID_DEFAULTS (19456 KiB, timeCost: 2, parallelism: 1, 32B) | Tunes Argon2id parameters; enforced against OWASP_ARGON2ID_MINIMUMS (memoryCost >= 12288 KiB, timeCost >= 2). |
+| password.rehashOnSignIn | boolean | true | Automatically upgrades existing password hashes on sign-in when Argon2id parameters are increased. |
+| password.hasher | PasswordHasher ({ hash(password), verify(password, hash), needsRehash?(hash) }) | Argon2idPasswordHasher | Overrides password hashing implementation (e.g., native @node-rs/argon2 or Bun.password). |
+| emailAndPassword.customPasswordValidator | (password: string) => MaybePromise<string \| void> | undefined | Custom async/sync password policy hook; return an error string to reject or undefined/void to accept. |
+| emailAndPassword.passwordMaxAge | DurationInput (e.g. "90d") | undefined | Optional maximum password age before requiring rotation. |
+| emailAndPassword.autoSignInAfterSignUp | boolean | true (when requireEmailVerification is false) | Controls whether signUp() immediately issues an active session cookie. |
+| session.hashVerifier | boolean | true | Stores only SHA-256 token verifiers in database storage so raw session tokens are never persisted. |
+| cookie.partitioned | boolean | false | Appends the CHIPS Partitioned attribute to session cookies for cross-site embedded contexts. |
+| rateLimit.store | RateLimitStore | new MemoryRateLimitStore() | Pluggable rate-limit and brute-force counter backend (use createRedisRateLimitStore from @sea-auth/redis in multi-node clusters). |
+| rateLimit.lockout | Partial<LockoutPolicy> ({ maxAttempts?, windowSeconds?, lockoutSeconds? }) | { maxAttempts: 5, windowSeconds: 900, lockoutSeconds: 900 } | Per-(email, ip) brute-force account cooldown thresholds. |
+| security.csrfProtection | boolean | true | Enforces CSRF / Sec-Fetch-Site and custom header verification on mutating requests. |
+| security.checkOrigin | boolean | true | Validates request Origin header against trustedOrigins on mutating requests. |
+| security.timingMitigation | boolean | true | Performs dummy Argon2id verification when an email is not found to prevent timing enumeration. |
+| logger | SeaAuthLogger ({ debug, info, warn, error }) | NOOP_LOGGER | Structured logger hook receiving lifecycle, plugin, and listener diagnostic events. |
+| defineConfig / resolveConfig / redactConfig | Helper functions | Exported from "sea-auth" | Type-checks config, resolves defaults, or produces a secret-redacted RedactedSeaAuthConfig snapshot. |
+| parseDurationToSeconds(input, bounds?) | (DurationInput, ParseDurationBounds?) => number | Max 365d (MAX_DURATION_SECONDS) | Parses duration strings ("15m", "24h", "7d", "30d") or numbers into validated seconds. |
+
+```ts
+// File: src/lib/advanced-auth-config.ts (Custom Password Validator, Hasher & Redis Rate Limit Store)
+import {
+  SeaAuth,
+  defineConfig,
+  createArgon2idHasher,
+  OWASP_ARGON2ID_DEFAULTS,
+  parseDurationToSeconds,
+  type PasswordHasher,
+  type SeaAuthLogger,
+} from 'sea-auth';
+import { createRedisRateLimitStore } from '@sea-auth/redis';
+
+const customHasher: PasswordHasher = createArgon2idHasher({
+  ...OWASP_ARGON2ID_DEFAULTS,
+  memoryCost: 32768, // 32 MiB
+  timeCost: 3,
+});
+
+const structuredLogger: SeaAuthLogger = {
+  debug: (msg, meta) => console.debug('[sea-auth]', msg, meta),
+  info: (msg, meta) => console.info('[sea-auth]', msg, meta),
+  warn: (msg, meta) => console.warn('[sea-auth]', msg, meta),
+  error: (msg, meta) => console.error('[sea-auth]', msg, meta),
+};
+
+export const auth = SeaAuth(
+  defineConfig({
+    secret: process.env.SEA_AUTH_SECRET,
+    trustedOrigins: ['https://app.example.com'],
+    password: {
+      hasher: customHasher,
+      rehashOnSignIn: true,
+    },
+    emailAndPassword: {
+      minPasswordLength: 12,
+      customPasswordValidator: async (password) => {
+        if (password.toLowerCase().includes('companyname')) {
+          return 'Password must not contain the organization name.';
+        }
+      },
+    },
+    rateLimit: {
+      enabled: true,
+      window: '1m',
+      maxRequests: 60,
+      store: createRedisRateLimitStore({ client: redisClient }),
+      lockout: {
+        maxAttempts: 5,
+        windowSeconds: parseDurationToSeconds('15m'),
+        lockoutSeconds: parseDurationToSeconds('15m'),
+      },
+    },
+    security: {
+      csrfProtection: true,
+      checkOrigin: true,
+      timingMitigation: true,
+    },
+    logger: structuredLogger,
+  })
+);
+```
+
+### @sea-auth/http & Official Framework Integration Exports (`#framework-integration-exports`)
+
+All 10 official framework integrations build upon @sea-auth/http and accept AuthHandlerOptions ({ basePath?: string, trustProxy?: boolean, onError?: (error, request) => void }).
+
+| Package | Exported Handlers & Middleware | Session / Context Resolvers & Route Guards |
+| --- | --- | --- |
+| @sea-auth/http | createAuthHandler(auth, options?), createNodeAuthHandler(auth, options?) | resolveRequestAuth(auth, request, options?), extractClientIp(request, trustProxy?), isAuthBasePath(pathname, basePath), appendSetCookieToResponse(res, cookie), applyAuthSecurityHeaders(headers), toWebRequest(req), writeWebResponse(res, webRes) |
+| @sea-auth/seakit | createSeaAuthHandle(auth, options?), createSeaAuthEndpoint(auth, options?) | requireSession(event, options?), requirePermission(event, engine, check, options?) |
+| @sea-auth/sveltekit | createSvelteKitHandle(auth, options?), createSvelteKitAuthEndpoint(auth, options?) | requireSvelteKitSession(event, options?) |
+| @sea-auth/nextjs | createNextRouteHandler(auth, options?) | getServerSession(auth, headersSource), requireServerSession(auth, headersSource, options?), hasSessionCookie(request, cookieName?) |
+| @sea-auth/nuxt | createNuxtAuthHandler(auth, options?), createNuxtAuthMiddleware(auth, options?) | getNuxtSession(event), requireNuxtSession(event, options?) |
+| @sea-auth/hono | createHonoAuthMiddleware(auth, options?), createHonoAuthHandler(auth, options?) | requireHonoAuth(options?) |
+| @sea-auth/elysia | createElysiaAuthPlugin(auth, options?), createElysiaAuthDerive(auth, options?), createElysiaAuthHandler(auth, options?) | requireElysiaAuth(options?) |
+| @sea-auth/express | createExpressAuthMiddleware(auth, options?), createExpressAuthHandler(auth, options?) | requireExpressAuth(options?) |
+| @sea-auth/fastify | createFastifyAuthPlugin(auth, options?) | requireFastifyAuth(options?) |
+| @sea-auth/forge-fr | createForgeAuthPlugin(auth, options?), createForgeAuthMiddleware(auth, options?), createForgeAuthHandler(auth, options?), mountForgeAuth(app, auth, options?), forgeAuth, createForgeSeaAuthStrategy(auth, options?) | getSeaAuth(ctx), getSeaUser(ctx), getSeaSession(ctx), getForgeIdentity(ctx), requireSeaAuth(ctx), requireForgeAuth(options?), requireForgeGuest(options?), requireForgeRoles(roles, options?), requireForgeRole, requireForgePermissions(perms, options?), requireForgePermission, SeaAuthContextKey, SeaAuthUserKey, SeaAuthSessionKey, ForgeAuthIdentityKey, SeaAuthForgeTokens |
+| @sea-auth/zee | createZeeAuthPlugin(auth, options?), zeeSeaAuth, zeeAuth, createZeeAuthDerive(auth, options?), createZeeAuthHandler(auth, options?) | resolveZeeAuth(auth, ctx, options?), getZeeAuth(ctx), getZeeUser(ctx), getZeeSession(ctx), enrichZeeUser(user), requireZeeAuth(options?), requireZeeGuest(options?), requireZeeRoles(roles, options?), requireZeeRole, requireZeePermissions(perms, options?), requireZeePermission |
+
+```ts
+// File: src/server/custom-http-bridge.ts (Using @sea-auth/http Primitives & AuthHandlerOptions)
+import { createServer } from 'node:http';
+import {
+  createAuthHandler,
+  createNodeAuthHandler,
+  resolveRequestAuth,
+  appendSetCookieToResponse,
+  type AuthHandlerOptions,
+} from '@sea-auth/http';
+import { auth } from './auth';
+
+const handlerOptions: AuthHandlerOptions = {
+  basePath: '/api/auth',
+  trustProxy: true,
+  onError: (error, request) => {
+    console.error('[auth-handler-error]', request.method, request.url, error);
+  },
+};
+
+// 1. Web Standard Fetch handler (Cloudflare Workers, Bun, Deno, Edge)
+export const webFetchHandler = createAuthHandler(auth, handlerOptions);
+
+// 2. Manual session resolution in custom Fetch middleware
+export async function customFetchMiddleware(request: Request): Promise<Response> {
+  const resolved = await resolveRequestAuth(auth, request, handlerOptions);
+  if (!resolved.user) {
+    return Response.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+  const response = Response.json({ userId: resolved.user.id });
+  return resolved.setCookie
+    ? appendSetCookieToResponse(response, resolved.setCookie)
+    : response;
+}
+
+// 3. Node.js http.IncomingMessage / http.ServerResponse bridge
+const nodeAuthHandler = createNodeAuthHandler(auth, handlerOptions);
+export const nodeServer = createServer(async (req, res) => {
+  if (req.url?.startsWith('/api/auth')) {
+    await nodeAuthHandler(req, res);
+    return;
+  }
+  res.writeHead(200, { 'content-type': 'application/json' });
+  res.end(JSON.stringify({ ok: true }));
+});
+```
+
+### Framework Error & Redirect Classes Reference (`#framework-error-classes`)
+
+Route guards in each framework adapter throw typed HTTP error or redirect classes when a session is missing, a guest-only route is accessed by an authenticated user, or an RBAC role/permission check fails.
+
+| Package | Class / Utility | Properties & Methods | When Thrown / Usage |
+| --- | --- | --- | --- |
+| sea-auth | SeaAuthError (and subclasses SeaAuthAuthenticationError, SeaAuthAuthorizationError, SeaAuthValidationError, SeaAuthSecurityError, SeaAuthConfigError, SeaAuthPluginError, SeaAuthDatabaseError) | code: SeaAuthErrorCode, status: number, category: SeaAuthErrorCategory, publicMessage: string, toPublicJSON(): PublicErrorPayload | Thrown by core engine operations; inspect safely with isSeaAuthError(err) or normalize unknown errors via toSeaAuthError(err). |
+| @sea-auth/seakit | SeakitAuthHttpError / SeakitAuthRedirect | status: number, body: { message, code } / status: 301\|302\|303\|307\|308, location: string | Thrown by requireSession() and requirePermission() in Seakit loaders/actions. |
+| @sea-auth/sveltekit | SvelteKitAuthHttpError / SvelteKitAuthRedirect | status: number, body: { message, code } / status: 302\|303\|307, location: string | Thrown by requireSvelteKitSession() when unauthenticated or when redirectTo is configured. |
+| @sea-auth/nextjs | NextAuthUnauthorizedError / NextAuthRedirectError | status: 401, code: "AUTH_SESSION_NOT_FOUND" / status: 307, location: string | Thrown by requireServerSession() in Next.js App Router Server Components or Server Actions. |
+| @sea-auth/nuxt | NuxtAuthHttpError / NuxtAuthRedirectError | statusCode: number, statusMessage: string, data: { code } / statusCode: 302, location: string | Thrown by requireNuxtSession() in Nuxt Nitro / H3 event handlers. |
+| @sea-auth/forge-fr | ForgeAuthError / ForgeUnauthorizedError / ForgeForbiddenError | status: number, code: string, headers?: Record<string, string>, toResponse(): Response | Thrown by requireSeaAuth(), requireForgeAuth(), requireForgeGuest(), requireForgeRoles(), and requireForgePermissions(). |
+| @sea-auth/zee | ZeeAuthError / ZeeUnauthorizedError / ZeeForbiddenError | status: number, code: string, headers?: Record<string, string>, toResponse(): Response | Thrown by requireZeeAuth(), requireZeeGuest(), requireZeeRoles(), and requireZeePermissions(). |
+
+```ts
+// File: src/server/error-handling.ts (Handling Core & Framework Auth Errors)
+import { isSeaAuthError, toSeaAuthError, ERROR_CATALOG } from 'sea-auth';
+import { ForgeAuthError } from '@sea-auth/forge-fr';
+import { ZeeAuthError } from '@sea-auth/zee';
+
+export function toSafeAuthResponse(err: unknown): Response {
+  // 1. ForgeJS / Zee guard errors carry built-in Web Standard Response serializers
+  if (err instanceof ForgeAuthError || err instanceof ZeeAuthError) {
+    return err.toResponse();
+  }
+
+  // 2. Core SeaAuthError instances expose OWASP-safe public payloads
+  if (isSeaAuthError(err)) {
+    const descriptor = ERROR_CATALOG[err.code];
+    return Response.json(err.toPublicJSON(), {
+      status: descriptor.status,
+    });
+  }
+
+  // 3. Normalize unexpected exceptions without leaking stack traces
+  const fallback = toSeaAuthError(err);
+  return Response.json(fallback.toPublicJSON(), {
+    status: fallback.status,
+  });
+}
+```
+
+### Common SeaAuthError Codes (`#error-codes`)
+
+| Code | HTTP Status | Meaning |
+| --- | --- | --- |
+| AUTH_INVALID_CREDENTIALS | 401 | Email or password verification failed. |
+| AUTH_SESSION_NOT_FOUND | 401 | No active verified session found on request. |
+| AUTH_SESSION_EXPIRED / AUTH_SESSION_REVOKED | 401 | Session exceeded sliding/absolute lifetime or was explicitly revoked. |
+| AUTH_EMAIL_ALREADY_EXISTS / AUTH_EMAIL_NOT_VERIFIED | 409 / 403 | Duplicate registration attempt or sign-in before required email verification. |
+| AUTH_TOKEN_INVALID / AUTH_TOKEN_EXPIRED / AUTH_TOKEN_REPLAYED | 400 / 401 | Verification, reset, TOTP, or WebAuthn token invalid, expired, or replayed. |
+| AUTHZ_FORBIDDEN / AUTHZ_INSUFFICIENT_PERMISSION / AUTHZ_TENANT_MISMATCH | 403 | Authenticated user lacks required RBAC role, permission, or organization membership. |
+| VALIDATION_FAILED / VALIDATION_INVALID_EMAIL / VALIDATION_WEAK_PASSWORD | 400 | Malformed JSON, invalid email format, or password failed policy/custom validator. |
+| SECURITY_ORIGIN_NOT_TRUSTED / SECURITY_CSRF_FAILED | 403 | Mutating request Origin not in trustedOrigins or invalid OAuth/WebAuthn state. |
+| SECURITY_OPEN_REDIRECT_BLOCKED | 400 | Redirect target outside trustedOrigins. |
+| SECURITY_RATE_LIMITED / SECURITY_ACCOUNT_LOCKED | 429 / 423 | Request rate limit or per-(email, ip) brute-force lockout threshold exceeded. |
+| CONFIG_INVALID / CONFIG_SECRET_REQUIRED / CONFIG_SECRET_WEAK / CONFIG_COOKIE_INVALID | 500 | Invalid Sea Auth configuration, weak secret entropy, or invalid __Host- cookie flags. |
+| ENGINE_NOT_INITIALIZED / ENGINE_ALREADY_CLOSED | 503 | Operation called on an uninitialized or already closed SeaAuthEngine instance. |
+
+---
+
+## Compatibility, Troubleshooting & FAQ
+
+- **URL**: https://sea-auth.dev/docs/compatibility-and-faq
+- **Category**: Resources
+- **Exported Symbols**: `SEA_AUTH_VERSION`
+- **Summary**: Verified package status matrix, practical troubleshooting for CORS/cookies/reverse proxies, and frequently asked architectural questions.
+
+### Verified Compatibility Matrix (v0.1.0 — Phase 1–8 Complete) (`#compatibility-matrix`)
+
+| Category | Implemented & Verified | Future Roadmap |
+| --- | --- | --- |
+| Runtimes | Node.js >= 20 (CI matrix 20.x & 22.x), Web Standard Fetch/Crypto (Edge/Browser for @sea-auth/client & @sea-auth/rbac) | Expanded automated Deno deploy starters |
+| Databases | PostgreSQL, MySQL/MariaDB, SQLite, MongoDB, Redis (hybrid & rate limit) | Additional community adapters |
+| ORMs | Drizzle ORM (PG/MySQL/SQLite), Prisma ORM v5/v6 (PG/MySQL/SQLite/MongoDB) | Prisma v7 evaluation when stable |
+| Frameworks | Seakit, Hono, Express 4/5, Fastify, Elysia, Next.js App Router, Nuxt, SvelteKit, ForgeJS (@forge-fr), Zee (@zee-js) | Additional framework starters |
+| Plugins & Security | OAuth/OIDC, Google, GitHub, Microsoft, Facebook, Magic Link, Email/Phone OTP, TOTP 2FA, Passkeys, RBAC, Full OWASP Adversarial Suite | Enterprise SAML / SCIM |
+
+### Troubleshooting Common Setup Issues (`#troubleshooting-guide`)
+
+| Symptom / Error | Root Cause | Resolution |
+| --- | --- | --- |
+| 403 SECURITY_ORIGIN_MISMATCH on POST /sign-in | Browser sent an Origin header (e.g. http://localhost:5173) not listed in auth.config.trustedOrigins. | Add your exact frontend origin (e.g. trustedOrigins: ["http://localhost:5173", "https://app.example.com"]) without trailing paths. |
+| Session cookie not saved in browser during local dev | cookie.secure is true on plain http://localhost or credentials: "include" was omitted. | Use @sea-auth/client (which sets credentials: "include" by default) and keep cookie.secure false on http://localhost (default in development mode). |
+| Rate limiter shares one IP bucket for all users behind Nginx/Cloudflare | trustProxy was not enabled on the framework adapter. | Pass { trustProxy: true } to your framework handler/middleware only when deployed behind a reverse proxy that overwrites X-Forwarded-For. |
+| CONFIG_COOKIE_INVALID when enabling useHostPrefix: true | __Host- cookies require HTTPS (secure: true), path: "/", and no domain attribute. | Enable useHostPrefix: true only in production HTTPS or set secure: true and omit cookie.domain. |
+| 400 SECURITY_OPEN_REDIRECT_BLOCKED on require*Auth({ redirectTo }) | redirectTo points to an external domain not listed in trustedOrigins or starts with //. | Use a relative path such as "/login" or add the target origin explicitly to trustedOrigins. |
+
+### Frequently Asked Questions (`#faq`)
+
+- Why server-side sessions instead of JWTs in localStorage? Server-side hashed sessions allow instant revocation across devices and prevent JavaScript XSS exfiltration of HttpOnly cookies.
+- Can I use Sea Auth with mobile apps (React Native / iOS / Android) or CLI tools that cannot use cookies? Yes. Set session: { allowBearerToken: true } in SeaAuthConfig and call authClient.setBearerToken(token) on the client.
+- Can I use @sea-auth/rbac without sea-auth Core? Yes. @sea-auth/rbac has zero runtime dependencies and works completely standalone or via rbacPlugin().
+- Who manages database migrations with Drizzle or Prisma? Your ORM owns migrations (Drizzle Kit or Prisma Migrate). Sea Auth never runs competing SQL migrations on ORM-managed tables.
+
+---
+
+## GitHub Sync, Package Release, Contributing & Policy
+
+- **URL**: https://sea-auth.dev/docs/contributing-and-policy
+- **Category**: Resources
+- **Summary**: Official open-source repository (https://github.com/sea-fr/sea-auth), 4-tier topological npm & GitHub Packages release pipeline, contributing guidelines, and MIT license.
+
+### Official Open-Source GitHub Repository (`#repository-metadata-note`)
+
+> **Official Public Repository: https://github.com/sea-fr/sea-auth**: All 32 Sea Auth packages and documentation are published under the MIT License at https://github.com/sea-fr/sea-auth. The repository contains the complete package monorepo, test suites, architecture guides, and automated publishing workflows.
+
+| Property | Details |
+| --- | --- |
+| Repository URL | https://github.com/sea-fr/sea-auth |
+| License | MIT License (permissive open-source) |
+| Workspace Packages (32) | Core engine, database adapters & ORMs, auth plugins, framework integrations, client SDK, and CLI |
+| Documentation & AI Endpoints | Architecture guides, API reference, interactive benchmarks, and AI agent discovery (/llm.txt, /llm-full.txt) |
+| CI/CD & Governance | GitHub Actions CI, Vitest test suites, OWASP security validations, CONTRIBUTING.md, and SECURITY.md |
+
+### Automated CI/CD & Topological npm / GitHub Packages Release Pipeline (`#github-sync-and-npm-publish`)
+
+Releases are published directly through GitHub Actions in https://github.com/sea-fr/sea-auth via .github/workflows/publish-packages.yml. To prevent broken dependency chains on npm or GitHub Packages, all 32 workspace packages are built, type-checked, tested, and published in 4 strict topological tiers with provenance attestation.
+
+| Publish Tier | Architectural Layer | Workspace Packages |
+| --- | --- | --- |
+| Tier 1 | Core Engine (1) | `sea-auth` |
+| Tier 2 | Core Bridges, Standalone RBAC & Client SDK (4) | `@sea-auth/adapters`, `@sea-auth/http`, `@sea-auth/rbac`, `@sea-auth/client` |
+| Tier 3 | Native Database Drivers, ORMs & Core Auth Plugins (12) | `@sea-auth/sqlite`, `@sea-auth/postgres`, `@sea-auth/mysql`, `@sea-auth/mongodb`, `@sea-auth/redis`, `@sea-auth/drizzle`, `@sea-auth/prisma`, `@sea-auth/oauth`, `@sea-auth/magic-link`, `@sea-auth/otp`, `@sea-auth/two-factor`, `@sea-auth/passkey` |
+| Tier 4 | OAuth Providers, 10 Framework Integrations & CLI (15) | `@sea-auth/google`, `@sea-auth/github`, `@sea-auth/microsoft`, `@sea-auth/facebook`, `@sea-auth/seakit`, `@sea-auth/sveltekit`, `@sea-auth/nextjs`, `@sea-auth/nuxt`, `@sea-auth/hono`, `@sea-auth/elysia`, `@sea-auth/express`, `@sea-auth/fastify`, `@sea-auth/forge-fr`, `@sea-auth/zee`, `@sea-auth/cli` |
+
+```bash
+// File: Build, Verify, Push to GitHub & Publish Packages
+# 1. Verify all 32 packages & run release checks locally
+npm run build:packages && npm run release:check
+npm run release:publish:dry-run
+
+# 2. Push commits to the official GitHub repository
+git remote add origin https://github.com/sea-fr/sea-auth.git
+git push -u origin main
+
+# 3. Create a version tag to trigger npm & GitHub Packages automated publication
+git tag v0.1.0
+git push origin main --tags
+```
+
+### Contributing & Documentation Guidelines (`#contributing`)
+
+- Every API documented in the portal must match real TypeScript exports in packages/ and pass compile-time snippet verification (`npm run test`).
+- Run `npm run build:packages && npm run lint && npm run test && npm run release:check` before opening a pull request on `https://github.com/sea-fr/sea-auth`.
+- See `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, and `docs/GITHUB_SYNC_AND_NPM_PUBLISH_PLAN.md` in the repository root for complete contribution and release instructions.
+
+### Security Policy & MIT License (`#security-policy-and-license`)
+
+Sea Auth is licensed under the MIT License (`LICENSE`). Please report suspected security vulnerabilities privately via GitHub Security Advisories at `https://github.com/sea-fr/sea-auth/security/advisories/new` or `SECURITY.md` rather than opening public issues with exploit payloads.

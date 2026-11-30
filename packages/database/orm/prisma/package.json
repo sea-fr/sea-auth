@@ -1,0 +1,49 @@
+{
+  "name": "@sea-auth/prisma",
+  "version": "0.1.0",
+  "description": "Official Prisma ORM database adapter for Sea Auth (PostgreSQL, MySQL, SQLite, MongoDB).",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "node ../../../../scripts/build-package.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@sea-auth/adapters": "0.1.0"
+  },
+  "peerDependencies": {
+    "@prisma/client": ">=5.0.0 <7.0.0",
+    "sea-auth": "0.1.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sea-fr/sea-auth.git",
+    "directory": "packages/database/orm/prisma"
+  },
+  "homepage": "https://github.com/sea-fr/sea-auth/tree/main/packages/database/orm/prisma#readme",
+  "bugs": {
+    "url": "https://github.com/sea-fr/sea-auth/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

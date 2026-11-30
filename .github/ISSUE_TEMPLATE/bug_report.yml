@@ -1,0 +1,41 @@
+name: Bug Report
+description: Report a bug in sea-auth or any @sea-auth/* package
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for taking the time to report an issue in **Sea Auth** (`https://github.com/sea-fr/sea-auth`).
+        > **Security Note:** If you are reporting a security vulnerability, please **do not** open a public issue. Follow our [Security Policy](https://github.com/sea-fr/sea-auth/blob/main/SECURITY.md) instead.
+  - type: input
+    id: package
+    attributes:
+      label: Affected Package(s)
+      description: Which Sea Auth package and version are you using?
+      placeholder: "e.g. sea-auth@0.1.0, @sea-auth/seakit@0.1.0, @sea-auth/drizzle@0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: runtime
+    attributes:
+      label: Runtime & Environment
+      description: Node.js, Bun, Deno, Cloudflare Workers, or Browser version and OS
+      placeholder: "e.g. Node.js v22.4.0 on Ubuntu 24.04"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal Reproduction
+      description: Provide a minimal TypeScript snippet or steps to reproduce the issue.
+      render: typescript
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs. Actual Behavior
+      description: What did you expect to happen, and what actually happened (include error codes if any)?
+    validations:
+      required: true
