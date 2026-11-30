@@ -43,6 +43,8 @@ describe('Phase 8 — Open Source Release, Dual-Repo Sync & Multi-Registry Publi
       expect(existsSync(resolve(stageDir, 'docs/GITHUB_SYNC_AND_NPM_PUBLISH_PLAN.md'))).toBe(true);
       expect(existsSync(resolve(stageDir, 'llm.txt'))).toBe(true);
       expect(existsSync(resolve(stageDir, 'llm-full.txt'))).toBe(true);
+      expect(existsSync(resolve(stageDir, 'tests/shared-dal-contract.ts'))).toBe(true);
+      expect(existsSync(resolve(stageDir, 'tests/database-contract.test.ts'))).toBe(true);
       expect(existsSync(resolve(stageDir, '.github/workflows/ci.yml'))).toBe(true);
       expect(existsSync(resolve(stageDir, '.github/workflows/publish-packages.yml'))).toBe(true);
     } finally {
