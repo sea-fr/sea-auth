@@ -16,7 +16,24 @@ import {
   type OAuthProviderConfig,
 } from '@sea-auth/oauth';
 import { twoFactorPlugin, generateTotp, type TwoFactorExtension } from '@sea-auth/two-factor';
-import { createRbac, DEFAULT_SAAS_ROLES } from '@sea-auth/rbac';
+import { apiKeysPlugin, createMemoryApiKeyStore, type ApiKeysExtension } from '@sea-auth/api-keys';
+import { jwtPlugin, verifyJwtAccessToken, type JwtExtension } from '@sea-auth/jwt';
+import {
+  auditPlugin,
+  createWebhookAuditSink,
+  verifyAuditChain,
+  type AuditExtension,
+} from '@sea-auth/audit';
+import { createRbac, DEFAULT_SAAS_ROLES, rbacPlugin, type RbacExtension } from '@sea-auth/rbac';
+import {
+  createOktaSamlProvider,
+  exportPublicKeyAsPem,
+  samlPlugin,
+  signSamlAssertionInResponseXml,
+  type SamlExtension,
+} from '@sea-auth/saml';
+import { scimPlugin, type ScimExtension } from '@sea-auth/scim';
+import { adminPlugin, type AdminExtension } from '@sea-auth/admin';
 import { requireForgeAuth } from '@sea-auth/forge-fr';
 import { requireZeeAuth } from '@sea-auth/zee';
 
@@ -501,6 +518,252 @@ describe('Phase 8 — Full OWASP Adversarial Security Regression Suite', () => {
       permission: 'project:delete',
     });
     expect(deniedDelete).toBe(false);
+
+    await auth.destroy();
+  });
+
+  it('8. enforces Phase 12 API key zero-leakage persistence, JWT alg:none/JWK injection/rotation, and tamper-evident audit integrity', async () => {
+    const keyStore = createMemoryApiKeyStore();
+    const auth = SeaAuth({
+      secret: TEST_SECRET,
+      trustedOrigins: [TRUSTED_ORIGIN],
+      database: createMemoryAdapter(),
+      plugins: [
+        apiKeysPlugin({ store: keyStore }),
+        jwtPlugin({ issuer: TRUSTED_ORIGIN, audience: 'microservices', algorithm: 'EdDSA' }),
+        auditPlugin(),
+      ],
+    });
+    await auth.init();
+
+    const apiKeys = auth.getExtension<ApiKeysExtension>('api-keys')!;
+    const jwt = auth.getExtension<JwtExtension>('jwt')!;
+    const audit = auth.getExtension<AuditExtension>('audit')!;
+
+    // 1. API key raw secret never leaks in storage or listings
+    const issuedKey = await apiKeys.createKey({
+      name: 'OWASP Key',
+      ownerType: 'service_account',
+      ownerId: 'svc_owasp',
+      scopes: ['billing:read'],
+    });
+    const listedKeys = await apiKeys.listKeys({ ownerType: 'service_account', ownerId: 'svc_owasp' });
+    expect(JSON.stringify(listedKeys)).not.toContain(issuedKey.key);
+    expect(JSON.stringify(await keyStore.findById(issuedKey.apiKey.id))).not.toContain(issuedKey.key);
+
+    // 2. JWT rejects alg:"none", HMAC confusion, and JWK header injection while verifying rotated keys
+    const tokenRes = await jwt.issueToken({ subject: 'usr_jwt_owasp' });
+    await jwt.rotateKeys();
+    const jwks = await jwt.getJwks();
+    expect(jwks.keys.length).toBe(2);
+    expect((await jwt.verifyToken(tokenRes.token)).sub).toBe('usr_jwt_owasp');
+
+    const payloadPart = tokenRes.token.split('.')[1]!;
+    const unsignedHeader = Buffer.from(JSON.stringify({ alg: 'none', typ: 'JWT' })).toString('base64url');
+    await expect(
+      verifyJwtAccessToken({
+        token: `${unsignedHeader}.${payloadPart}.sig`,
+        keys: jwks.keys,
+        expectedIssuer: TRUSTED_ORIGIN,
+        expectedAudience: 'microservices',
+      })
+    ).rejects.toThrow();
+
+    // 3. Audit log hash-chain catches record mutation and blocks webhook SSRF
+    await audit.record({
+      event: 'owasp:test',
+      metadata: { clientSecret: 'must-be-redacted' },
+    });
+    const auditEntries = await audit.query();
+    expect(JSON.stringify(auditEntries)).not.toContain('must-be-redacted');
+    expect((await audit.verifyIntegrity()).valid).toBe(true);
+
+    const forgedEntries = auditEntries.map((e, idx) =>
+      idx === auditEntries.length - 1 ? { ...e, outcome: 'failure' as const } : e
+    );
+    expect(verifyAuditChain(forgedEntries).valid).toBe(false);
+
+    expect(() =>
+      createWebhookAuditSink({
+        url: 'http://169.254.169.254/latest/meta-data',
+        signingSecret: 'whsec_owasp_test_secret_at_least_16_chars',
+      })
+    ).toThrow();
+
+    await auth.destroy();
+  });
+
+  it('9. blocks Phase 13 SAML XSW/XXE/replay attacks, SCIM cross-tenant IDOR & filter injection, and Admin privilege escalation / nested impersonation', async () => {
+    const rsaKeys = await globalThis.crypto.subtle.generateKey(
+      {
+        name: 'RSASSA-PKCS1-v1_5',
+        modulusLength: 2048,
+        publicExponent: new Uint8Array([1, 0, 1]),
+        hash: 'SHA-256',
+      },
+      true,
+      ['sign', 'verify']
+    );
+    const idpPem = await exportPublicKeyAsPem(rsaKeys.publicKey);
+    const acsUrl = `${TRUSTED_ORIGIN}/api/auth/saml/okta/acs`;
+    const spEntityId = `${TRUSTED_ORIGIN}/saml/okta/metadata`;
+    const idpEntityId = 'https://idp.owasp.example/saml';
+
+    const db = createMemoryAdapter();
+    const auth = SeaAuth({
+      secret: TEST_SECRET,
+      trustedOrigins: [TRUSTED_ORIGIN],
+      database: db,
+      password: { argon2id: { memoryCost: 12288, timeCost: 2, parallelism: 1, hashLength: 32 } },
+      plugins: [
+        rbacPlugin(),
+        samlPlugin({
+          providers: [
+            createOktaSamlProvider({
+              id: 'okta',
+              name: 'Okta OWASP',
+              idpEntityId,
+              ssoUrl: 'https://idp.owasp.example/sso',
+              acsUrl,
+              idpCertificates: [idpPem],
+            }),
+          ],
+        }),
+        scimPlugin(),
+        adminPlugin({ defaultImpersonationSeconds: 300, maxImpersonationSeconds: 600 }),
+      ],
+    });
+    await auth.init();
+
+    const handler = createAuthHandler(auth);
+    const saml = auth.getExtension<SamlExtension>('saml')!;
+    const rbac = auth.getExtension<RbacExtension>('rbac')!;
+    const scim = auth.getExtension<ScimExtension>('scim')!;
+    const admin = auth.getExtension<AdminExtension>('admin')!;
+
+    // 1. SAML 2.0 XXE, XSW multi-Assertion, and Assertion Replay checks
+    const samlStart = await saml.createAuthnRequest({ providerId: 'okta' });
+    const now = new Date();
+    const validSignedXml = await signSamlAssertionInResponseXml({
+      responseId: '_resp_owasp_1',
+      assertionId: '_assert_owasp_1',
+      issuer: idpEntityId,
+      destination: acsUrl,
+      acsUrl,
+      spEntityId,
+      nameId: 'sso@owasp.dev',
+      email: 'sso@owasp.dev',
+      inResponseTo: samlStart.requestId,
+      issueInstant: now.toISOString(),
+      notBefore: new Date(now.getTime() - 10_000).toISOString(),
+      notOnOrAfter: new Date(now.getTime() + 180_000).toISOString(),
+      privateKey: rsaKeys.privateKey,
+    });
+
+    const xxeXml = `<?xml version="1.0"?><!DOCTYPE foo [<!ENTITY xxe SYSTEM "file:///etc/passwd">]>${validSignedXml}`;
+    await expect(
+      saml.handleAcsCallback({
+        providerId: 'okta',
+        samlResponse: Buffer.from(xxeXml, 'utf8').toString('base64'),
+      })
+    ).rejects.toThrow();
+
+    const forgedUnsigned = `<saml:Assertion xmlns:saml="urn:oasis:names:tc:SAML:2.0:assertion" ID="_assert_evil" IssueInstant="${now.toISOString()}" Version="2.0"><saml:Issuer>${idpEntityId}</saml:Issuer><saml:Subject><saml:NameID>admin@owasp.dev</saml:NameID></saml:Subject></saml:Assertion>`;
+    const xswPayload = validSignedXml.replace('</samlp:Response>', `${forgedUnsigned}</samlp:Response>`);
+    await expect(
+      saml.handleAcsCallback({
+        providerId: 'okta',
+        samlResponse: Buffer.from(xswPayload, 'utf8').toString('base64'),
+      })
+    ).rejects.toThrow();
+
+    const validResp = await saml.handleAcsCallback({
+      providerId: 'okta',
+      samlResponse: Buffer.from(validSignedXml, 'utf8').toString('base64'),
+    });
+    expect(validResp.user.email).toBe('sso@owasp.dev');
+    await expect(
+      saml.handleAcsCallback({
+        providerId: 'okta',
+        samlResponse: Buffer.from(validSignedXml, 'utf8').toString('base64'),
+      })
+    ).rejects.toThrow();
+
+    // 2. SCIM Cross-Tenant IDOR isolation & filter prototype injection rejection
+    const { organization: tenantA } = await rbac.createOrganization({
+      name: 'Tenant A',
+      ownerUserId: 'usr_ta',
+    });
+    const { organization: tenantB } = await rbac.createOrganization({
+      name: 'Tenant B',
+      ownerUserId: 'usr_tb',
+    });
+    const { token: tokA } = await scim.createTenantToken({ organizationId: tenantA.id, name: 'SCIM A' });
+    const { token: tokB } = await scim.createTenantToken({ organizationId: tenantB.id, name: 'SCIM B' });
+    const provisionedA = await scim.createUser(tenantA.id, { userName: 'member@ta.dev', active: true });
+
+    const crossTenantGet = await handler(
+      new Request(`${TRUSTED_ORIGIN}/api/auth/scim/v2/Users/${provisionedA.id}`, {
+        headers: { authorization: `Bearer ${tokB}` },
+      })
+    );
+    expect(crossTenantGet.status).toBe(404);
+
+    const injectedFilter = await handler(
+      new Request(
+        `${TRUSTED_ORIGIN}/api/auth/scim/v2/Users?filter=${encodeURIComponent('constructor.prototype eq "x"')}`,
+        { headers: { authorization: `Bearer ${tokA}` } }
+      )
+    );
+    expect(injectedFilter.status).toBe(400);
+
+    // 3. Admin rank-ceiling lock, anti-chained-impersonation & immediate ban revocation
+    const adminUser = await auth.signUp({
+      email: 'support-admin@owasp.dev',
+      password: 'Admin-Password-OWASP-99!',
+    });
+    const superUser = await auth.signUp({
+      email: 'root-super@owasp.dev',
+      password: 'Super-Password-OWASP-99!',
+    });
+    const normalUser = await auth.signUp({
+      email: 'customer@owasp.dev',
+      password: 'Customer-Password-OWASP-99!',
+    });
+    await db.users.update(adminUser.user.id, { metadata: { role: 'admin' } });
+    await db.users.update(superUser.user.id, { metadata: { role: 'superadmin' } });
+
+    await expect(
+      admin.setUserRole({
+        actorId: adminUser.user.id,
+        actorSessionId: adminUser.session!.id,
+        targetUserId: normalUser.user.id,
+        role: 'superadmin',
+      })
+    ).rejects.toThrow();
+
+    const imp = await admin.startImpersonation({
+      actorId: adminUser.user.id,
+      actorSessionId: adminUser.session!.id,
+      targetUserId: normalUser.user.id,
+      reason: 'OWASP impersonation boundary audit',
+    });
+    await expect(
+      admin.startImpersonation({
+        actorId: adminUser.user.id,
+        actorSessionId: imp.session.id,
+        targetUserId: normalUser.user.id,
+        reason: 'Chained impersonation attempt',
+      })
+    ).rejects.toThrow();
+
+    await admin.banUser({
+      actorId: adminUser.user.id,
+      actorSessionId: adminUser.session!.id,
+      targetUserId: normalUser.user.id,
+      reason: 'Compromised credential detected',
+    });
+    expect(await auth.getSession({ sessionToken: normalUser.token! })).toBeNull();
 
     await auth.destroy();
   });

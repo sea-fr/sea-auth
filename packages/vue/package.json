@@ -1,0 +1,53 @@
+{
+  "name": "@sea-auth/vue",
+  "version": "0.1.0",
+  "description": "Official Vue 3 & Nuxt composables, reactive state refs, and plugin installer for @sea-auth/client.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node ../../scripts/build-package.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@sea-auth/client": "0.1.0"
+  },
+  "peerDependencies": {
+    "vue": ">=3.3.0"
+  },
+  "peerDependenciesMeta": {
+    "vue": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sea-fr/sea-auth.git",
+    "directory": "packages/vue"
+  },
+  "homepage": "https://github.com/sea-fr/sea-auth/tree/main/packages/vue#readme",
+  "bugs": {
+    "url": "https://github.com/sea-fr/sea-auth/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

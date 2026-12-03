@@ -2,7 +2,7 @@
 
 <p align="center">
   <strong>Authentication Made Simple, Security Made Powerful.</strong><br />
-  A modular, lightweight, type-safe, framework-agnostic TypeScript authentication &amp; multi-tenant RBAC framework across <strong>32 workspace packages</strong> with secure-by-default primitives, native database drivers, ORM bridges, 10 framework integrations, and zero non-audited dependencies.
+  A modular, lightweight, type-safe, framework-agnostic TypeScript authentication, multi-tenant RBAC, enterprise B2B SSO/SCIM, and frontend UI kit framework across <strong>45 workspace packages</strong> with secure-by-default primitives, Edge &amp; serverless database drivers, ORM bridges, 10 server framework integrations, API keys/JWT/Audit/SAML/SCIM/Admin plugins, and reactive UI bindings.
 </p>
 
 <p align="center">
@@ -14,27 +14,28 @@
   <a href="https://github.com/sea-fr/sea-auth/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT" /></a>
   <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-Strict-blue.svg" alt="TypeScript Strict" /></a>
   <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/node-%3E%3D20.0.0-brightgreen.svg" alt="Node >= 20.0.0" /></a>
-  <a href="https://github.com/sea-fr/sea-auth"><img src="https://img.shields.io/badge/packages-32%20workspace%20pkgs-176B87.svg" alt="32 Workspace Packages" /></a>
-  <a href="https://github.com/sea-fr/sea-auth/actions"><img src="https://img.shields.io/badge/tests-166%20passed%20%2F%2040%20suites-success.svg" alt="Tests: 166 Passing" /></a>
-  <a href="https://owasp.org/www-project-application-security-verification-standard/"><img src="https://img.shields.io/badge/security-OWASP%20ASVS%20v4.0%20Aligned-darkgreen.svg" alt="OWASP ASVS Aligned" /></a>
+  <a href="https://github.com/sea-fr/sea-auth"><img src="https://img.shields.io/badge/packages-45%20workspace%20pkgs-176B87.svg" alt="45 Workspace Packages" /></a>
+  <a href="https://github.com/sea-fr/sea-auth/actions"><img src="https://img.shields.io/badge/security-Edge%20%26%20OWASP%20ASVS%20v4.0-darkgreen.svg" alt="Edge & OWASP ASVS Aligned" /></a>
 </p>
 
 ---
 
 ## Highlights
 
-- 🔒 **Secure by Default**: OWASP-aligned Argon2id password hashing (`@noble/hashes`), 256-bit cryptographically secure session tokens, SHA-256 hashed database storage, constant-time comparisons (`timingSafeEqual`), strict `Origin`/`Referer` CSRF protection, and automated secret redaction.
+- 🔒 **Secure by Default**: OWASP-aligned Argon2id password hashing (`@noble/hashes`), 256-bit cryptographically secure session tokens, SHA-256 hashed database storage, constant-time comparisons (`constantTimeEqual`), strict `Origin`/`Referer` CSRF protection, and automated secret redaction.
+- 🌐 **100% Web Standard Edge Ready**: Core engine, HTTP router, OAuth/OIDC, SAML 2.0, SCIM 2.0, Admin, API Keys, JWT/JWKS, Audit Logs, Hono, Seakit, Cloudflare D1, Turso libSQL, and Upstash Redis REST run natively across **25 Edge-compatible packages** in **Cloudflare Workers**, **Vercel Edge**, **Deno**, **Bun**, and **Node.js >= 20**.
+- 🎨 **Reactive Frontend Hooks & Accessible UI Kit**: First-class client bindings for **React 19** (`@sea-auth/react`), **Svelte 5** (`@sea-auth/svelte`), and **Vue 3** (`@sea-auth/vue`), plus WCAG AA Tailwind & headless components (`@sea-auth/ui`).
 - 🧩 **Deterministic Plugin DAG**: Micro-kernel architecture with cycle-checked dependency resolution, semantic version constraints, isolated request hooks (`onRequest`, `onBeforeAction`, `onAfterAction`), and LIFO teardown.
-- 🗄️ **Database & ORM Agnostic**: Official adapters for **SQLite**, **PostgreSQL**, **MySQL**, **MongoDB**, and **Redis**, alongside native schema generators and adapters for **Drizzle ORM** and **Prisma**.
+- 🗄️ **Database & ORM Agnostic**: Official adapters for **SQLite**, **PostgreSQL**, **MySQL**, **MongoDB**, **Redis**, **Cloudflare D1**, **Turso / libSQL**, and **Upstash Redis REST**, alongside native schema generators and adapters for **Drizzle ORM** and **Prisma**.
 - ⚡ **10 First-Class Framework Integrations**: Native adapters and route guards for **Seakit** (`@sea/kit`), **Next.js** (App Router, Server Actions & DAL), **Nuxt** (Nitro/h3), **SvelteKit**, **Hono**, **Elysia**, **Express**, **Fastify**, **Forge**, and **Zee**.
 - 🛡️ **Role-Based & Attribute Access Control (RBAC/ABAC)**: Standalone authorization engine (`@sea-auth/rbac`) supporting hierarchical roles, wildcard permissions, dynamic context-aware ABAC policies, and multi-tenant organizations, teams, and invitations.
-- 🔑 **Multi-Factor & Passwordless Plugins**: OAuth 2.0 / OIDC (**Google**, **GitHub**, **Microsoft**, **Facebook**), **Magic Links**, **Email/SMS OTP**, **RFC 6238 TOTP** two-factor authentication with encrypted backup codes, and **FIDO2/WebAuthn Passkeys**.
+- 🔑 **Enterprise SSO, Provisioning, MFA & M2M Security**: **SAML 2.0** (`@sea-auth/saml`) with Exclusive C14N & XSW defenses, **SCIM 2.0** (`@sea-auth/scim`) synced with RBAC Teams, **Audited Admin & Impersonation** (`@sea-auth/admin`), OAuth 2.0 / OIDC, Magic Links, OTP, TOTP, WebAuthn Passkeys, Scoped API Keys, Stateless EdDSA/ES256 JWT + JWKS, and Hash-Chained Security Audit Logs.
 - 🤖 **AI-Agent Ready**: Standardized plain-text discovery endpoints (`/llm.txt` and `/llm-full.txt`) both in-repo and live at [sea-auth.pages.dev](https://sea-auth.pages.dev/llm.txt) for AI coding tools and LLM workflows.
 - 🚀 **Zero Dependency Bloat**: Core engine relies strictly on audited, pure-TypeScript cryptography (`@noble/hashes`) and Web Standard APIs (`Request`, `Response`, `Headers`, `crypto`).
 
 ---
 
-## 32 Monorepo Packages (4 Topological Tiers)
+## 45 Monorepo Packages (4 Topological Tiers)
 
 Sea Auth is structured as a unified monorepo published across 4 dependency tiers:
 
@@ -42,8 +43,8 @@ Sea Auth is structured as a unified monorepo published across 4 dependency tiers
 | :--- | :--- | :--- | :--- |
 | **Tier 1** | **Core Engine** | `sea-auth` | Core authentication engine, session & token rotation manager, Argon2id hasher, crypto primitives, CSRF/origin guard, and plugin DAG manager. |
 | **Tier 2** | **Bridges, RBAC & Client** | `@sea-auth/adapters`<br />`@sea-auth/http`<br />`@sea-auth/rbac`<br />`@sea-auth/client` | Unified Data Access Layer (DAL) interfaces, Web Standard HTTP router, standalone RBAC/ABAC multi-tenant authorization engine, and universal browser/SSR client SDK. |
-| **Tier 3** | **Databases, ORMs & Plugins** | `@sea-auth/sqlite`<br />`@sea-auth/postgres`<br />`@sea-auth/mysql`<br />`@sea-auth/mongodb`<br />`@sea-auth/redis`<br />`@sea-auth/drizzle`<br />`@sea-auth/prisma`<br />`@sea-auth/oauth`<br />`@sea-auth/magic-link`<br />`@sea-auth/otp`<br />`@sea-auth/two-factor`<br />`@sea-auth/passkey` | Production database drivers, Drizzle/Prisma ORM adapters & schema generators, and first-party authentication plugins (OAuth 2.0/OIDC, Magic Link, OTP, TOTP 2FA, WebAuthn Passkeys). |
-| **Tier 4** | **Providers, Frameworks & CLI** | `@sea-auth/google`<br />`@sea-auth/github`<br />`@sea-auth/microsoft`<br />`@sea-auth/facebook`<br />`@sea-auth/seakit`<br />`@sea-auth/sveltekit`<br />`@sea-auth/nextjs`<br />`@sea-auth/nuxt`<br />`@sea-auth/hono`<br />`@sea-auth/elysia`<br />`@sea-auth/express`<br />`@sea-auth/fastify`<br />`@sea-auth/forge-fr`<br />`@sea-auth/zee`<br />`@sea-auth/cli` | Official OAuth identity provider presets, 10 server framework integrations, and interactive developer scaffolding CLI. |
+| **Tier 3** | **Databases, ORMs, Plugins & Bindings** | `@sea-auth/sqlite`<br />`@sea-auth/postgres`<br />`@sea-auth/mysql`<br />`@sea-auth/mongodb`<br />`@sea-auth/redis`<br />`@sea-auth/d1`<br />`@sea-auth/libsql`<br />`@sea-auth/upstash`<br />`@sea-auth/drizzle`<br />`@sea-auth/prisma`<br />`@sea-auth/oauth`<br />`@sea-auth/magic-link`<br />`@sea-auth/otp`<br />`@sea-auth/two-factor`<br />`@sea-auth/passkey`<br />`@sea-auth/api-keys`<br />`@sea-auth/jwt`<br />`@sea-auth/audit`<br />`@sea-auth/saml`<br />`@sea-auth/scim`<br />`@sea-auth/admin`<br />`@sea-auth/react`<br />`@sea-auth/svelte`<br />`@sea-auth/vue` | Production database drivers (Node + Edge/Serverless), Drizzle/Prisma ORM adapters & schema generators, first-party auth/security/enterprise/audit plugins, and reactive frontend framework bindings. |
+| **Tier 4** | **Providers, Frameworks, UI Kit & CLI** | `@sea-auth/google`<br />`@sea-auth/github`<br />`@sea-auth/microsoft`<br />`@sea-auth/facebook`<br />`@sea-auth/seakit`<br />`@sea-auth/sveltekit`<br />`@sea-auth/nextjs`<br />`@sea-auth/nuxt`<br />`@sea-auth/hono`<br />`@sea-auth/elysia`<br />`@sea-auth/express`<br />`@sea-auth/fastify`<br />`@sea-auth/forge-fr`<br />`@sea-auth/zee`<br />`@sea-auth/ui`<br />`@sea-auth/cli` | Official OAuth identity provider presets, 10 server framework integrations, WCAG AA UI component kit & headless controllers, and developer CLI. |
 
 ---
 
@@ -184,16 +185,16 @@ Explore interactive guides, live API playground, security audits, and adapter be
 ## Verification & Benchmarks
 
 ```bash
-# Build ESM, CJS, and TypeScript declarations for all 32 packages
+# Build ESM, CJS, and TypeScript declarations for all 45 packages
 npm run build:packages
 
-# Strict TypeScript typechecking across all 32 packages
+# Strict TypeScript typechecking across all 45 packages
 npm run lint
 
-# Run unit, integration, and OWASP adversarial test suites (40 suites / 166 tests)
+# Run unit, integration, Edge compatibility, API freeze, and OWASP adversarial test suites
 npm run test
 
-# Verify 32-package release readiness
+# Verify 45-package release readiness
 npm run release:check
 
 # Run engine & database adapter benchmarks

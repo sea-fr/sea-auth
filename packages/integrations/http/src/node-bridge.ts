@@ -11,6 +11,16 @@ export interface NodeIncomingRequestLike extends IncomingMessage {
   ip?: string | undefined;
 }
 
+function concatUint8Arrays(chunks: readonly Uint8Array[], totalLength: number): Uint8Array {
+  const combined = new Uint8Array(totalLength);
+  let offset = 0;
+  for (const chunk of chunks) {
+    combined.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return combined;
+}
+
 /**
  * Converts a Node.js `IncomingMessage` into a Web Standard `Request`.
  * Preserves pre-parsed body (if middleware already consumed the stream) without double-reading.
@@ -49,23 +59,26 @@ export async function toWebRequest(
     return { request: new Request(url, { method, headers }) };
   }
 
-  // Read raw Node stream safely with strict byte cap
-  const chunks: Buffer[] = [];
+  // Read raw Node stream safely with strict byte cap without Node Buffer dependency
+  const chunks: Uint8Array[] = [];
+  const textEncoder = new TextEncoder();
   let totalBytes = 0;
+  let storedBytes = 0;
 
   await new Promise<void>((resolve, reject) => {
-    req.on('data', (chunk: Buffer | string) => {
-      const buf = typeof chunk === 'string' ? Buffer.from(chunk) : chunk;
-      totalBytes += buf.byteLength;
+    req.on('data', (chunk: Uint8Array | string) => {
+      const bytes = typeof chunk === 'string' ? textEncoder.encode(chunk) : chunk;
+      totalBytes += bytes.byteLength;
       if (totalBytes <= maxBodyBytes + 1) {
-        chunks.push(buf);
+        chunks.push(bytes);
+        storedBytes += bytes.byteLength;
       }
     });
     req.on('end', () => resolve());
     req.on('error', (err) => reject(err));
   });
 
-  const rawBody = Buffer.concat(chunks);
+  const rawBody = concatUint8Arrays(chunks, storedBytes);
   return {
     request: new Request(url, {
       method,
@@ -106,8 +119,8 @@ export async function writeWebResponse(response: Response, res: ServerResponse):
     return;
   }
 
-  const buffer = Buffer.from(await response.arrayBuffer());
-  res.end(buffer);
+  const payload = new Uint8Array(await response.arrayBuffer());
+  res.end(payload);
 }
 
 /**

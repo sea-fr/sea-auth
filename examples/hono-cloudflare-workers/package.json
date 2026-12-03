@@ -1,0 +1,20 @@
+{
+  "name": "sea-auth-hono-cloudflare-workers-starter",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "@sea-auth/hono": "^0.1.0",
+    "hono": "^4.7.0",
+    "sea-auth": "^0.1.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250401.0",
+    "typescript": "^5.8.2",
+    "wrangler": "^4.10.0"
+  }
+}

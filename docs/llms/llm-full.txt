@@ -1,10 +1,10 @@
 # Sea Auth — Complete Technical Documentation Corpus (llm-full.txt)
 
-> Authentication Made Simple, Security Made Powerful. Full technical documentation for Sea Auth v0.1.0 across all 32 workspace packages: Core Engine, Database Abstraction Layer, Native Adapters, Drizzle ORM, Prisma ORM, OAuth 2.0/OIDC, Magic Link, Email/Phone OTP, TOTP 2FA, WebAuthn Passkeys, RBAC/ABAC, 10 Framework Integrations (Seakit, SvelteKit, Next.js, Nuxt, Hono, Elysia, Express, Fastify, ForgeJS, Zee), Client SDK, and CLI.
+> Authentication Made Simple, Security Made Powerful. Full technical documentation for Sea Auth across all 45 workspace packages: Core Engine, Database Abstraction Layer, Native Drivers, Edge & Serverless Adapters (D1, Turso libSQL, Upstash REST), Drizzle ORM, Prisma ORM, OAuth 2.0/OIDC, Magic Link, Email/Phone OTP, TOTP 2FA, WebAuthn Passkeys, Scoped API Keys, EdDSA/ES256 JWT/JWKS, Hash-Chained Audit Logs, Enterprise SAML 2.0/SCIM 2.0/Admin Impersonation, RBAC/ABAC, 10 Framework Integrations (Seakit, SvelteKit, Next.js, Nuxt, Hono, Elysia, Express, Fastify, ForgeJS, Zee), Client SDK, Frontend Hooks/UI Kits, Starter Kits, Live-DB CI, Changelog, and CLI.
 
 - **Index File**: https://sea-auth.dev/llm.txt
 - **Full Corpus File**: https://sea-auth.dev/llm-full.txt
-- **Total Documentation Pages**: 28
+- **Total Documentation Pages**: 33
 
 ---
 ## Introduction
@@ -20,13 +20,13 @@
 Sea Auth is a lightweight, modular, TypeScript-first authentication framework designed for modern Node.js (>= 20), Bun, and Web Standard runtimes. It separates authentication logic into a focused Core Engine surrounded by interchangeable database adapters, ORM bridges, optional plugins, and thin framework integrations.
 
 - Minimal Core footprint: packages/core depends only on @noble/hashes for audited Argon2id password hashing.
-- Server-side sessions by default: 256-bit CSPRNG opaque tokens stored exclusively as SHA-256 verifiers in your database or Redis.
-- Database and ORM freedom: bring native drivers (PostgreSQL, MySQL, SQLite, MongoDB, Redis), Drizzle ORM, or Prisma ORM.
-- Framework agnostic: official thin adapters for Seakit, Hono, Express, Fastify, Elysia, Next.js, Nuxt, and SvelteKit.
+- Server-side sessions by default: 256-bit CSPRNG opaque tokens stored exclusively as SHA-256 verifiers in your database, Redis, or Upstash REST.
+- Database, ORM & Edge freedom: bring native drivers (PostgreSQL, MySQL, SQLite, MongoDB, Redis), serverless/Edge adapters (Cloudflare D1, Turso libSQL, Upstash REST), Drizzle ORM, or Prisma ORM.
+- Framework agnostic: official thin adapters for Seakit, Hono, Express, Fastify, Elysia, Next.js, Nuxt, SvelteKit, ForgeJS, and Zee plus React, Svelte, and Vue UI bindings.
 
 ### Current Workspace Version (v0.1.0) (`#current-release-scope`)
 
-The repository currently implements Phases 1 through 7 across 30 workspace packages, verified by strict TypeScript checks and Vitest integration suites. Phase 8 (adversarial OWASP certification suite, expanded cross-runtime compatibility matrix, and automated npm publication workflows) is planned as the final stage before v1.0.0.
+The workspace implements Phases 1 through 12 across 42 TypeScript packages, including 6 ready-to-clone starter templates, Live-DB CI validation (PostgreSQL 16, MySQL 8.4, MongoDB 7, Redis 7), 22 Web Standard Edge-compatible packages, serverless adapters (D1, Turso/libSQL, Upstash), reactive React/Svelte/Vue bindings, WCAG AA UI component kits, Scoped API Keys, Asymmetric EdDSA/ES256 JWT + JWKS, and Hash-Chained Security Audit Logs ahead of v1.0.0.
 
 ---
 
@@ -51,16 +51,18 @@ The repository currently implements Phases 1 through 7 across 30 workspace packa
 # 1. Install Core Engine
 npm install sea-auth
 
-# 2. Install a Database Adapter or ORM Bridge (pick one)
+# 2. Install a Database Adapter, Serverless Store, or ORM Bridge (pick one)
 npm install @sea-auth/postgres        # or @sea-auth/sqlite | @sea-auth/mysql | @sea-auth/mongodb
+npm install @sea-auth/d1              # or @sea-auth/libsql | @sea-auth/upstash (Edge & Serverless)
 npm install @sea-auth/drizzle         # Drizzle ORM (PostgreSQL, MySQL, SQLite)
 npm install @sea-auth/prisma          # Prisma ORM v5/v6 (PostgreSQL, MySQL, SQLite, MongoDB)
 
 # 3. Install a Framework Integration (pick one)
-npm install @sea-auth/seakit          # or @sea-auth/hono | @sea-auth/express | @sea-auth/nextjs
+npm install @sea-auth/seakit          # or @sea-auth/hono | @sea-auth/express | @sea-auth/nextjs | @sea-auth/forge-fr | @sea-auth/zee
 
-# 4. Optional: Client SDK & Developer CLI
-npm install @sea-auth/client
+# 4. Optional: API Security, Client SDK, Framework Hooks, UI Kit & CLI
+npm install @sea-auth/api-keys @sea-auth/jwt @sea-auth/audit
+npm install @sea-auth/client          # + @sea-auth/react | @sea-auth/svelte | @sea-auth/vue | @sea-auth/ui
 npm install -D @sea-auth/cli
 ```
 
@@ -252,6 +254,64 @@ console.log(redactConfig(auth.config));
 
 ---
 
+## Starter Templates & Live-DB CI
+
+- **URL**: https://sea-auth.dev/docs/starter-templates-and-live-db-ci
+- **Category**: Getting Started
+- **Package**: `sea-auth`
+- **Exported Symbols**: `test:live-db`, `release:stage-public`
+- **Summary**: Clone production-ready starter templates under examples/ (Next.js + Drizzle, Seakit + SQLite + Passkeys, Hono Cloudflare Workers, Express + Prisma) and run the containerized PostgreSQL/MySQL/MongoDB/Redis contract CI suite.
+
+### 1. Production-Ready Starter Templates (examples/) (`#starter-templates`)
+
+Phase 9 ships turnkey starter applications inside the examples/ directory so teams can launch verified stacks in minutes without wiring boilerplate from scratch.
+
+| Starter Directory | Stack & Adapters | Included Capabilities |
+| --- | --- | --- |
+| examples/nextjs-drizzle-postgres | Next.js 15 App Router + @sea-auth/nextjs + @sea-auth/drizzle + pg | DAL-verified requireServerSession(), canonical Drizzle PostgreSQL schema, and multi-tenant @sea-auth/rbac. |
+| examples/seakit-sqlite | Seakit (@sea/kit) + @sea-auth/seakit + @sea-auth/sqlite (node:sqlite) | Zero-external-DB setup, automatic SqlMigrationRunner bootstrap, sequence() hooks, WebAuthn Passkeys, and RBAC. |
+| examples/hono-cloudflare-workers | Cloudflare Workers + @sea-auth/hono + Wrangler | 100% Web Standard Request/Response middleware, D1/Upstash compatible auth endpoints, and Edge deploy scripts. |
+| examples/express-prisma-mysql | Express 5 + @sea-auth/express + @sea-auth/prisma + MySQL | Interactive Prisma $transaction isolation, MySQL schema, and @sea-auth/two-factor TOTP + backup recovery codes. |
+| examples/forgejs-auth & examples/zee-auth | @sea-auth/forge-fr & @sea-auth/zee | Single-pass session caching, ForgeContext / Zee .derive() context, and declarative RBAC route macros. |
+
+```bash
+// File: Terminal — Clone & Run Any Starter Template
+# Example: Seakit + built-in node:sqlite + Passkeys (Node >= 22.13)
+cd examples/seakit-sqlite
+cp .env.example .env
+npm install
+npm run dev
+
+# Example: Next.js App Router + Drizzle + PostgreSQL
+cd examples/nextjs-drizzle-postgres
+cp .env.example .env
+npm install && npx drizzle-kit push
+npm run dev
+```
+
+### 2. Live-DB CI Matrix (PostgreSQL 16, MySQL 8.4, MongoDB 7, Redis 7) (`#live-db-ci-matrix`)
+
+Beyond in-memory and embedded SQLite tests, .github/workflows/live-db-ci.yml executes tests/shared-dal-contract.ts via tests/live-db.contract.test.ts against live containerized database engines on every core/database push and pull request.
+
+| Service Engine | Environment Variable | Verified Operations |
+| --- | --- | --- |
+| PostgreSQL 16 (postgres:16-alpine) | SEA_AUTH_TEST_POSTGRES_URL | JSONB/TIMESTAMPTZ queries, transaction rollbacks, 23505 conflict normalization, atomic token consumption |
+| MySQL 8.4 (mysql:8.4) | SEA_AUTH_TEST_MYSQL_URL | InnoDB utf8mb4 DDL, affectedRows === 1 single-use tokens, ER_DUP_ENTRY conflict normalization |
+| MongoDB 7 (mongo:7) | SEA_AUTH_TEST_MONGODB_URL | Strict string validation against operator injection, ensureIndexes() TTL/unique keys, atomic findOneAndUpdate |
+| Redis 7 (redis:7-alpine) | SEA_AUTH_TEST_REDIS_URL | TTL EX hot session storage, per-user session sets, sliding updates, distributed rate-limit counters |
+
+```bash
+// File: Terminal — Run Live-DB Contract Tests Locally
+export SEA_AUTH_TEST_POSTGRES_URL="postgres://sea_auth:sea_auth_test_password@127.0.0.1:5432/sea_auth_test"
+export SEA_AUTH_TEST_MYSQL_URL="mysql://sea_auth:sea_auth_test_password@127.0.0.1:3306/sea_auth_test"
+export SEA_AUTH_TEST_MONGODB_URL="mongodb://127.0.0.1:27017/sea_auth_test"
+export SEA_AUTH_TEST_REDIS_URL="redis://127.0.0.1:6379"
+
+npm run test:live-db
+```
+
+---
+
 ## Architecture Overview
 
 - **URL**: https://sea-auth.dev/docs/architecture
@@ -267,11 +327,11 @@ Sea Auth enforces a strict one-way dependency graph. Core never imports framewor
 | Layer | Packages | Responsibility |
 | --- | --- | --- |
 | Layer 0 · Core | sea-auth | Lifecycle, config, errors, Argon2id, sessions, tokens, event bus, DAG plugins. |
-| Layer 1 · Persistence | @sea-auth/{adapters,postgres,mysql,sqlite,mongodb,redis,drizzle,prisma} | Parameterized SQL/NoSQL repositories, ORM mapping, transactions, migrations. |
-| Layer 2 · Auth Plugins | @sea-auth/{oauth,google,github,microsoft,facebook,magic-link,otp,two-factor,passkey} | Protocol verification (PKCE/JWKS, TOTP, WebAuthn) isolated from Core. |
+| Layer 1 · Persistence & Edge | @sea-auth/{adapters,postgres,mysql,sqlite,mongodb,redis,d1,libsql,upstash,drizzle,prisma} | Parameterized SQL/NoSQL repositories, serverless D1/Turso/Upstash REST, ORM mapping, transactions, migrations. |
+| Layer 2 · Auth & Security Plugins | @sea-auth/{oauth,google,github,microsoft,facebook,magic-link,otp,two-factor,passkey,api-keys,jwt,audit} | Protocol verification (PKCE/JWKS, TOTP, WebAuthn), API keys, stateless JWTs, and hash-chained audit logs isolated from Core. |
 | Layer 3 · Frameworks | @sea-auth/{http,seakit,hono,express,fastify,elysia,nextjs,nuxt,sveltekit,forge-fr,zee} | Web Request/Response bridging, native cookies, route guards, SSR locals. |
 | Standalone Authz | @sea-auth/rbac | Zero-dependency RBAC, ABAC policies, multi-tenancy + optional plugin bridge. |
-| Tooling | @sea-auth/client, @sea-auth/cli | Cookie-first Fetch SDK and scaffolding/migration/doctor CLI. |
+| Frontend & Tooling | @sea-auth/{client,react,svelte,vue,ui,cli} | Cookie-first Fetch SDK, reactive framework bindings, WCAG AA UI kits, and CLI tooling. |
 
 ---
 
@@ -536,6 +596,7 @@ Sea Auth separates persistence from authentication through CoreDatabaseAdapter. 
 | Approach | Packages | Supported Engines |
 | --- | --- | --- |
 | Native Drivers | @sea-auth/{postgres,mysql,sqlite,mongodb,redis} | PostgreSQL, MySQL/MariaDB, SQLite, MongoDB, Redis |
+| Edge & Serverless | @sea-auth/{d1,libsql,upstash} | Cloudflare D1, Turso / libSQL, Upstash Redis HTTP REST |
 | Drizzle ORM | @sea-auth/drizzle | PostgreSQL, MySQL, SQLite |
 | Prisma ORM (v5 / v6) | @sea-auth/prisma | PostgreSQL, MySQL, SQLite, MongoDB |
 
@@ -597,6 +658,102 @@ const rateLimitStore = createRedisRateLimitStore({ redis: redisClient });
 ```
 
 > **Migration ownership for native SQL drivers**: Use SqlMigrationRunner from @sea-auth/adapters or run `npx sea-auth migrate --dialect postgres --action sql` to export deterministic SQL DDL migrations.
+
+---
+
+## Edge & Serverless Databases (D1, Turso, Upstash)
+
+- **URL**: https://sea-auth.dev/docs/edge-and-serverless-databases
+- **Category**: Database
+- **Package**: `@sea-auth/d1`
+- **Exported Symbols**: `createD1Adapter`, `createLibSqlAdapter`, `createUpstashRedisClient`, `createUpstashSessionRepository`, `createUpstashRateLimitStore`, `createHybridUpstashAdapter`
+- **Summary**: Deploy Sea Auth across Cloudflare Workers, Vercel Edge, Deno, and Bun using 22 Web Standard Edge packages alongside Cloudflare D1, Turso/libSQL, and HTTP-based Upstash Redis REST.
+
+### 1. Web Standard Edge Runtime Compatibility (Phase 10) (`#web-standard-edge-runtime`)
+
+All 22 Edge-targeted packages (sea-auth, @sea-auth/adapters, @sea-auth/http, @sea-auth/hono, @sea-auth/seakit, @sea-auth/oauth + provider plugins, @sea-auth/magic-link, @sea-auth/otp, @sea-auth/two-factor, @sea-auth/passkey, @sea-auth/api-keys, @sea-auth/jwt, @sea-auth/audit, @sea-auth/rbac, @sea-auth/client, and the 3 serverless adapters) use pure Web Crypto and Web Standard Fetch APIs with zero node:* built-in imports, zero Node Buffer globals, and zero process lookups.
+
+| Adapter Package | Target Platform | Transport & Atomic Guarantees |
+| --- | --- | --- |
+| @sea-auth/d1 | Cloudflare Workers / Cloudflare Pages D1 | Native D1Database prepared statements (.prepare().bind()), .batch() atomic execution, SqlMigrationRunner DDL |
+| @sea-auth/libsql | Turso / libSQL (HTTP, WebSocket, Embedded Replicas) | Works with @libsql/client and @libsql/client/web, interactive transaction("write"), PRAGMA foreign_keys, replica .sync() |
+| @sea-auth/upstash | Upstash Redis REST (Workers / Vercel Edge / Deno) | Pure Web Standard fetch() REST client + .pipeline() with zero TCP sockets, session repository, and distributed RateLimitStore |
+
+### 2. Cloudflare D1 Adapter (@sea-auth/d1) (`#cloudflare-d1-setup`)
+
+```ts
+// File: src/worker.ts (Hono + Cloudflare D1 + Upstash Rate Limiter)
+import { Hono } from 'hono';
+import { SeaAuth } from 'sea-auth';
+import { createD1Adapter } from '@sea-auth/d1';
+import { createHonoAuthHandler, createHonoAuthMiddleware, requireHonoAuth } from '@sea-auth/hono';
+import { createUpstashRedisClient, createUpstashRateLimitStore } from '@sea-auth/upstash';
+
+type Env = {
+  DB: D1Database;
+  SEA_AUTH_SECRET: string;
+  UPSTASH_REDIS_REST_URL: string;
+  UPSTASH_REDIS_REST_TOKEN: string;
+};
+
+const app = new Hono<{ Bindings: Env }>();
+
+function buildAuth(env: Env) {
+  const upstash = createUpstashRedisClient({
+    url: env.UPSTASH_REDIS_REST_URL,
+    token: env.UPSTASH_REDIS_REST_TOKEN,
+  });
+
+  return SeaAuth({
+    secret: env.SEA_AUTH_SECRET,
+    trustedOrigins: ['https://app.example.com'],
+    database: createD1Adapter(env.DB, { autoMigrate: true }),
+    rateLimit: {
+      store: createUpstashRateLimitStore(upstash),
+    },
+  });
+}
+
+app.use('*', async (c, next) => createHonoAuthMiddleware(buildAuth(c.env))(c, next));
+app.all('/api/auth/*', (c) => createHonoAuthHandler(buildAuth(c.env))(c));
+app.get('/api/me', requireHonoAuth(), (c) => c.json({ user: c.get('seaAuthUser') }));
+
+export default app;
+```
+
+### 3. Turso / libSQL & Hybrid Upstash Sessions (`#turso-libsql-and-upstash-hybrid`)
+
+```ts
+// File: src/edge-db.ts (@sea-auth/libsql + @sea-auth/upstash)
+import { createClient } from '@libsql/client/web';
+import { createLibSqlAdapter } from '@sea-auth/libsql';
+import {
+  createUpstashRedisClient,
+  createHybridUpstashAdapter,
+} from '@sea-auth/upstash';
+
+// 1. Connect to remote Turso database over HTTPS Web Standard transport
+const libsqlClient = createClient({
+  url: process.env.TURSO_DATABASE_URL!,
+  authToken: process.env.TURSO_AUTH_TOKEN!,
+});
+const primaryDb = createLibSqlAdapter(libsqlClient, {
+  enableForeignKeys: true,
+  autoMigrate: true,
+});
+
+// 2. Accelerate global Edge session reads with Upstash Redis REST
+const upstashRedis = createUpstashRedisClient({
+  url: process.env.UPSTASH_REDIS_REST_URL!,
+  token: process.env.UPSTASH_REDIS_REST_TOKEN!,
+});
+
+export const edgeDatabase = createHybridUpstashAdapter(primaryDb, upstashRedis, {
+  keyPrefix: 'sea_auth:',
+});
+```
+
+> **Edge Runtime Verification Guarantee**: tests/edge-compatibility.test.ts continuously bundles all 22 Edge packages via esbuild platform: "neutral" and runs end-to-end SeaAuth + Hono + D1 + Upstash + OAuth PKCE S256 smoke tests inside a strict vm sandbox stripped of Buffer, process, and require.
 
 ---
 
@@ -985,6 +1142,126 @@ const check = await authClient.rbac.check({
 - Explicit deny overrides wildcard (*) permissions and policy errors fail closed.
 - Cross-tenant resource and team mismatches are unconditionally denied.
 - Rank ceilings prevent privilege escalation, and the sole organization owner cannot be removed or demoted.
+
+---
+
+## API Keys, JWT / JWKS & Audit Logs
+
+- **URL**: https://sea-auth.dev/docs/api-security-and-audit
+- **Category**: Plugins
+- **Package**: `@sea-auth/api-keys`
+- **Exported Symbols**: `apiKeysPlugin`, `createMemoryApiKeyStore`, `extractApiKeyFromHeaders`, `jwtPlugin`, `verifyJwtAccessToken`, `createRemoteJwksVerifier`, `assertSafeJwksUrl`, `auditPlugin`, `verifyAuditChain`, `sanitizeAuditMetadata`, `createSqlAuditStore`, `createWebhookAuditSink`, `verifyAuditWebhookSignature`
+- **Summary**: Production-hardened machine-to-machine API keys (@sea-auth/api-keys), stateless EdDSA/ES256 JWTs with automatic JWKS rotation (@sea-auth/jwt), and tamper-evident hash-chained security audit logs (@sea-auth/audit).
+
+### 1. Scoped API Keys & Service Tokens (@sea-auth/api-keys) (`#scoped-api-keys`)
+
+apiKeysPlugin issues personal access tokens and service-account credentials with identifiable prefixes (e.g. sa_live_... or sa_svc_...). Plaintext tokens are returned once upon creation and persisted exclusively as SHA-256 digests (keyHash) alongside organization boundaries, per-key sliding-window rate limits, and optional live least-privilege checks via @sea-auth/rbac.
+
+```ts
+// File: src/auth-api-security.ts
+import { SeaAuth } from 'sea-auth';
+import { rbacPlugin } from '@sea-auth/rbac';
+import { apiKeysPlugin, type ApiKeysExtension } from '@sea-auth/api-keys';
+import { jwtPlugin, type JwtExtension } from '@sea-auth/jwt';
+import { auditPlugin, type AuditExtension } from '@sea-auth/audit';
+
+export const auth = SeaAuth({
+  secret: process.env.SEA_AUTH_SECRET!,
+  database: myAdapter,
+  trustedOrigins: ['https://app.example.com'],
+  plugins: [
+    rbacPlugin(),
+    apiKeysPlugin({
+      prefix: 'sa_live_',
+      defaultRateLimitPerMinute: 120,
+      enforceRbac: true,
+    }),
+    jwtPlugin({
+      algorithm: 'EdDSA', // Web Crypto Ed25519 (or 'ES256' P-256)
+      issuer: 'https://auth.example.com',
+      audience: 'api.example.com',
+      accessTokenTtlSeconds: 900,
+    }),
+    auditPlugin({
+      excludeEvents: ['session:refreshed'],
+    }),
+  ],
+});
+
+await auth.init();
+
+// Issue a scoped Personal Access Token for a user in an organization:
+const apiKeys = auth.getExtension<ApiKeysExtension>('api-keys')!;
+const issuedKey = await apiKeys.createKey({
+  name: 'CI Deploy Token',
+  ownerId: 'usr_123',
+  organizationId: 'org_acme',
+  scopes: ['project:read', 'deploy:write'],
+  expiresInSeconds: 60 * 60 * 24 * 30,
+});
+```
+
+| Method & Route (under basePath) | Access | Purpose |
+| --- | --- | --- |
+| GET /api-keys · POST /api-keys | Authenticated session | List or issue SHA-256 hashed personal API keys with prefix & scopes. |
+| POST /api-keys/revoke · POST /api-keys/rotate | Owner-verified session | Revoke a key or atomically rotate into a new secret with remaining TTL. |
+| POST /api-keys/verify | API gateway / bearer | Verify key hash, expiration, revocation, org scope, RBAC permission, and per-key rate limit. |
+
+### 2. Stateless EdDSA/ES256 JWTs & JWKS Auto-Rotation (@sea-auth/jwt) (`#stateless-jwt-and-jwks`)
+
+jwtPlugin issues short-lived compact JWT access tokens signed via Web Crypto EdDSA (Ed25519) or ES256 (P-256) without calling external binaries. Signing keys rotate automatically while keeping previous public keys in /.well-known/jwks.json during the grace window so downstream microservices verify tokens without downtime.
+
+```ts
+// File: src/microservice-jwt-verifier.ts
+import { createRemoteJwksVerifier } from '@sea-auth/jwt';
+
+// Standalone Web Standard verifier safe for Cloudflare Workers, Hono, Next.js Edge, or Node:
+export const verifyAccessToken = createRemoteJwksVerifier({
+  jwksUri: 'https://auth.example.com/api/auth/.well-known/jwks.json',
+  expectedIssuer: 'https://auth.example.com',
+  expectedAudience: 'api.example.com',
+  allowedAlgorithms: ['EdDSA', 'ES256'],
+  cacheTtlSeconds: 300,
+});
+
+// Rejects alg: "none", HMAC key confusion, embedded jwk/jku/x5u headers, and private SSRF URLs:
+const claims = await verifyAccessToken(bearerToken);
+console.log(claims.sub, claims.org_id, claims.scope);
+```
+
+### 3. Tamper-Evident Audit Trail, Webhooks & OpenTelemetry (@sea-auth/audit) (`#audit-logs-and-otel`)
+
+auditPlugin subscribes to SeaAuthEventBus events (sign-ins, failures, password/MFA changes, session revocations, API key mutations, and JWT key rotations), recursively redacts sensitive fields (password, token, secret, apiKey, cookie), and links sequential entries in a SHA-256 cryptographic hash chain verifiable via verifyAuditChain().
+
+```ts
+// File: src/audit-sinks.ts
+import {
+  auditPlugin,
+  createSqlAuditStore,
+  createWebhookAuditSink,
+  verifyAuditChain,
+  type AuditExtension,
+} from '@sea-auth/audit';
+
+export const audit = auditPlugin({
+  // Parameterized SQL persistence (PostgreSQL, MySQL, SQLite)
+  store: createSqlAuditStore(sqlExecutor, 'postgres'),
+  // Optional SSRF-safe HMAC-SHA256 webhook sink (X-Sea-Auth-Signature header)
+  sinks: [
+    createWebhookAuditSink({
+      url: 'https://siem.example.com/webhooks/sea-auth',
+      signingSecret: process.env.AUDIT_WEBHOOK_SECRET!,
+      minSeverity: 'warn',
+    }),
+  ],
+  // OpenTelemetry span instrumentation
+  tracer: otelTracer,
+});
+
+// Verify tamper-evident hash chain integrity at any time:
+// const auditExt = auth.getExtension<AuditExtension>('audit')!;
+// const check = await auditExt.verifyIntegrity();
+```
 
 ---
 
@@ -1505,6 +1782,9 @@ const app = new Zee()
 | Brute-Force & Rate Limiting | Sliding rate-limit windows + (email, ip) brute-force cooldown; supports distributed Redis via @sea-auth/redis. |
 | Anti-Enumeration | Forgot password, email verification request, and magic link endpoints return uniform accepted responses. |
 | OAuth & MFA | Mandatory PKCE S256, Web Crypto JWKS verification, AES-256-GCM encrypted TOTP secrets, and WebAuthn signCount clone detection. |
+| Scoped API Keys & JWTs | SHA-256 hashed API keys with RBAC least-privilege checks; EdDSA/ES256 JWTs rejecting alg: "none", HMAC confusion, embedded jwk/jku headers, and SSRF JWKS URLs. |
+| Audit Logs & Webhooks | Tamper-evident SHA-256 hash-chained SeaAuthEventBus audit records with recursive secret redaction and SSRF-safe HMAC-SHA256 webhook signatures. |
+| Enterprise SAML, SCIM & Admin | SAML 2.0 Exclusive C14N + XSW1–XSW8/XXE defenses, cross-tenant isolated SCIM 2.0 RFC 7644 filter guards, rank-ceiling admin locks, and time-bounded non-extendable impersonation. |
 
 ### Production Deployment Checklist (`#production-checklist`)
 
@@ -1637,12 +1917,44 @@ npx sea-auth info --json
 
 ---
 
+## UI Components & Framework Hooks
+
+- **URL**: https://sea-auth.dev/docs/ui-component-kits
+- **Category**: Client SDK & CLI
+- **Package**: `@sea-auth/ui`
+- **Exported Symbols**: `SeaAuthProvider`, `useSeaAuth`, `useSession`, `useUser`, `useOrganization`, `usePermission`, `createSvelteAuth`, `createSeaAuthPlugin`, `provideSeaAuth`, `AuthView`, `SignInForm`, `SignUpForm`, `MagicLinkForm`, `OtpVerificationForm`, `TwoFactorChallenge`, `PasskeyButton`, `PasskeyManager`, `OrganizationSwitcher`, `createSignInController`, `createSignUpController`
+- **Summary**: Reactive framework bindings (@sea-auth/react, @sea-auth/svelte, @sea-auth/vue) plus WCAG AA headless and Tailwind-styled UI components (@sea-auth/ui).
+
+### 1. Interactive UI Component Playground (`#interactive-component-playground`)
+
+Preview all 7 Sea Auth UI component flows interactively below, toggle between Tailwind-styled and unstyled headless DOM markup, and switch framework binding snippets across React 19, Svelte 5, and Vue 3.
+
+> **Interactive Preview**: Sea Auth UI Component Kit Sandbox (https://sea-auth.dev/docs/ui-component-kits)
+
+### 2. Reactive Framework Packages (@sea-auth/react, @sea-auth/svelte, @sea-auth/vue) (`#framework-client-bindings`)
+
+| Package | Primary Exports | Target Ecosystem |
+| --- | --- | --- |
+| @sea-auth/react | SeaAuthProvider, useSeaAuth, useSession, useUser, useOrganization, usePermission | React 18/19, Next.js App Router (SSR initialUser/initialSession hydration) |
+| @sea-auth/svelte | createSvelteAuth, createSessionStore, createUserStore, createOrganizationStore, createPermissionStore | Svelte 4/5 Runes, SvelteKit & Seakit (@sea/kit) |
+| @sea-auth/vue | createSeaAuthPlugin, provideSeaAuth, runWithSeaAuth, useSeaAuth, useSession, useUser, useOrganization, usePermission | Vue 3 Composition API & Nuxt SSR |
+| @sea-auth/ui | AuthView, SignInForm, SignUpForm, MagicLinkForm, OtpVerificationForm, TwoFactorChallenge, PasskeyButton, PasskeyManager, OrganizationSwitcher + Headless Controllers | Accessible React 19 components + Framework-agnostic state machines |
+
+### 3. Headless Controllers & Accessibility Contracts (`#headless-controllers-and-a11y`)
+
+- Every form associates explicit <label htmlFor> and <input id> pairs generated with React useId().
+- Validation and server errors announce automatically via role="alert", aria-invalid, and aria-describedby.
+- Pass unstyled={true} or override specific slot styles via classNames to adapt components to any design system without CSS specificity battles.
+- Headless controllers (createSignInController, createOtpController, createOrganizationSwitcherController, etc.) run identically in Node, Svelte, Vue, or React Native.
+
+---
+
 ## API & Error Reference
 
 - **URL**: https://sea-auth.dev/docs/api-reference
 - **Category**: Reference
 - **Package**: `sea-auth`
-- **Exported Symbols**: `SeaAuth`, `SeaAuthEngine`, `CoreAuthService`, `SessionManager`, `defineConfig`, `resolveConfig`, `redactConfig`, `parseDurationToSeconds`, `OWASP_ARGON2ID_DEFAULTS`, `OWASP_ARGON2ID_MINIMUMS`, `createArgon2idHasher`, `Argon2idPasswordHasher`, `validatePasswordPolicy`, `createMemoryAdapter`, `BruteForceGuard`, `MemoryRateLimitStore`, `SeaAuthError`, `isSeaAuthError`, `toSeaAuthError`, `ERROR_CATALOG`, `createAuthHandler`, `createNodeAuthHandler`, `resolveRequestAuth`, `extractClientIp`, `appendSetCookieToResponse`, `applyAuthSecurityHeaders`, `createSeaAuthHandle`, `createSeaAuthEndpoint`, `requireSession`, `requirePermission`, `SeakitAuthHttpError`, `SeakitAuthRedirect`, `createSvelteKitHandle`, `createSvelteKitAuthEndpoint`, `requireSvelteKitSession`, `SvelteKitAuthHttpError`, `SvelteKitAuthRedirect`, `createNextRouteHandler`, `getServerSession`, `requireServerSession`, `hasSessionCookie`, `NextAuthUnauthorizedError`, `NextAuthRedirectError`, `createNuxtAuthHandler`, `createNuxtAuthMiddleware`, `getNuxtSession`, `requireNuxtSession`, `NuxtAuthHttpError`, `NuxtAuthRedirectError`, `createHonoAuthMiddleware`, `createHonoAuthHandler`, `requireHonoAuth`, `createElysiaAuthPlugin`, `createElysiaAuthDerive`, `createElysiaAuthHandler`, `requireElysiaAuth`, `createExpressAuthMiddleware`, `createExpressAuthHandler`, `requireExpressAuth`, `createFastifyAuthPlugin`, `requireFastifyAuth`, `createForgeAuthPlugin`, `createForgeAuthMiddleware`, `createForgeAuthHandler`, `createForgeSeaAuthStrategy`, `mountForgeAuth`, `getSeaAuth`, `getSeaUser`, `getSeaSession`, `getForgeIdentity`, `requireForgeAuth`, `requireForgeGuest`, `requireForgeRoles`, `requireForgePermissions`, `ForgeAuthError`, `ForgeUnauthorizedError`, `ForgeForbiddenError`, `createZeeAuthPlugin`, `createZeeAuthDerive`, `createZeeAuthHandler`, `getZeeAuth`, `getZeeUser`, `getZeeSession`, `requireZeeAuth`, `requireZeeGuest`, `requireZeeRoles`, `requireZeePermissions`, `ZeeAuthError`, `ZeeUnauthorizedError`, `ZeeForbiddenError`, `drizzleAdapter`, `prismaAdapter`, `createRbac`, `createAuthClient`
+- **Exported Symbols**: `SeaAuth`, `SeaAuthEngine`, `CoreAuthService`, `SessionManager`, `defineConfig`, `resolveConfig`, `redactConfig`, `parseDurationToSeconds`, `OWASP_ARGON2ID_DEFAULTS`, `OWASP_ARGON2ID_MINIMUMS`, `createArgon2idHasher`, `Argon2idPasswordHasher`, `validatePasswordPolicy`, `createMemoryAdapter`, `BruteForceGuard`, `MemoryRateLimitStore`, `SeaAuthError`, `isSeaAuthError`, `toSeaAuthError`, `ERROR_CATALOG`, `createAuthHandler`, `createNodeAuthHandler`, `resolveRequestAuth`, `extractClientIp`, `appendSetCookieToResponse`, `applyAuthSecurityHeaders`, `createSeaAuthHandle`, `createSeaAuthEndpoint`, `requireSession`, `requirePermission`, `SeakitAuthHttpError`, `SeakitAuthRedirect`, `createSvelteKitHandle`, `createSvelteKitAuthEndpoint`, `requireSvelteKitSession`, `SvelteKitAuthHttpError`, `SvelteKitAuthRedirect`, `createNextRouteHandler`, `getServerSession`, `requireServerSession`, `hasSessionCookie`, `NextAuthUnauthorizedError`, `NextAuthRedirectError`, `createNuxtAuthHandler`, `createNuxtAuthMiddleware`, `getNuxtSession`, `requireNuxtSession`, `NuxtAuthHttpError`, `NuxtAuthRedirectError`, `createHonoAuthMiddleware`, `createHonoAuthHandler`, `requireHonoAuth`, `createElysiaAuthPlugin`, `createElysiaAuthDerive`, `createElysiaAuthHandler`, `requireElysiaAuth`, `createExpressAuthMiddleware`, `createExpressAuthHandler`, `requireExpressAuth`, `createFastifyAuthPlugin`, `requireFastifyAuth`, `createForgeAuthPlugin`, `createForgeAuthMiddleware`, `createForgeAuthHandler`, `createForgeSeaAuthStrategy`, `mountForgeAuth`, `getSeaAuth`, `getSeaUser`, `getSeaSession`, `getForgeIdentity`, `requireForgeAuth`, `requireForgeGuest`, `requireForgeRoles`, `requireForgePermissions`, `ForgeAuthError`, `ForgeUnauthorizedError`, `ForgeForbiddenError`, `createZeeAuthPlugin`, `createZeeAuthDerive`, `createZeeAuthHandler`, `getZeeAuth`, `getZeeUser`, `getZeeSession`, `requireZeeAuth`, `requireZeeGuest`, `requireZeeRoles`, `requireZeePermissions`, `ZeeAuthError`, `ZeeUnauthorizedError`, `ZeeForbiddenError`, `createD1Adapter`, `createLibSqlAdapter`, `createUpstashRedisClient`, `createUpstashSessionRepository`, `createUpstashRateLimitStore`, `createHybridUpstashAdapter`, `drizzleAdapter`, `prismaAdapter`, `createRbac`, `createAuthClient`
 - **Summary**: Complete verified public exports across sea-auth Core, SeaAuthEngine programmatic server methods, advanced SeaAuthConfig hooks, @sea-auth/http, all 10 framework integrations, and error/redirect classes.
 
 ### Core HTTP Endpoints (@sea-auth/http) (`#http-endpoints`)
@@ -1682,6 +1994,12 @@ npx sea-auth info --json
 | @sea-auth/passkey | GET /passkey/list | List registered passkey credentials for the authenticated user. |
 | @sea-auth/rbac | GET /rbac/organizations · POST /rbac/organizations | List user organizations or create a new multi-tenant organization. |
 | @sea-auth/rbac | POST /rbac/organizations/members · POST /rbac/invitations/accept · POST /rbac/check | Add members, accept organization invitations, and evaluate RBAC/ABAC permissions. |
+| @sea-auth/api-keys | GET /api-keys · POST /api-keys · POST /api-keys/revoke · POST /api-keys/rotate · POST /api-keys/verify | Issue, list, revoke, rotate, and verify prefixed SHA-256 scoped API keys with per-key rate limits and RBAC checks. |
+| @sea-auth/jwt | GET /.well-known/jwks.json · POST /jwt/token · POST /jwt/verify · POST /jwt/rotate | Serve public JWKS keys, exchange sessions for EdDSA/ES256 JWTs, verify tokens, and rotate signing keys. |
+| @sea-auth/audit | GET /audit/logs | Query fail-closed, secret-redacted, hash-chained security audit logs filtered by category, severity, actor, or org. |
+| @sea-auth/saml | GET /saml/:provider/metadata · GET /saml/:provider/login · POST /saml/:provider/acs | Serve SP metadata XML, initiate SP AuthnRequests, and verify Okta/Entra/Google SAML assertions with Exc-C14N & XSW defenses. |
+| @sea-auth/scim | GET /scim/v2/{ServiceProviderConfig,Schemas,ResourceTypes} · /scim/v2/Users · /scim/v2/Groups | Tenant-scoped SCIM 2.0 discovery and user/group provisioning synchronized with @sea-auth/rbac organizations and teams. |
+| @sea-auth/admin | POST /admin/users/{ban,unban,set-role} · POST /admin/impersonate · POST /admin/impersonate/stop · GET /admin/impersonate/status | Audited admin user lifecycle actions and time-bounded, non-extendable impersonation with rank-ceiling locks. |
 
 ### SeaAuthEngine Programmatic Server API & Types (`#engine-server-api`)
 
@@ -1975,15 +2293,15 @@ export function toSafeAuthResponse(err: unknown): Response {
 - **Exported Symbols**: `SEA_AUTH_VERSION`
 - **Summary**: Verified package status matrix, practical troubleshooting for CORS/cookies/reverse proxies, and frequently asked architectural questions.
 
-### Verified Compatibility Matrix (v0.1.0 — Phase 1–8 Complete) (`#compatibility-matrix`)
+### Verified Compatibility Matrix (Phases 1–13 Complete · v1.0.0 GA Ready) (`#compatibility-matrix`)
 
-| Category | Implemented & Verified | Future Roadmap |
+| Category | Implemented & Verified | Post-GA Roadmap (v1.x+) |
 | --- | --- | --- |
-| Runtimes | Node.js >= 20 (CI matrix 20.x & 22.x), Web Standard Fetch/Crypto (Edge/Browser for @sea-auth/client & @sea-auth/rbac) | Expanded automated Deno deploy starters |
-| Databases | PostgreSQL, MySQL/MariaDB, SQLite, MongoDB, Redis (hybrid & rate limit) | Additional community adapters |
+| Runtimes | Node.js >= 20 (CI matrix 22.x & 24.x), Cloudflare Workers, Vercel Edge, Deno & Bun (25 packages audited by esbuild neutral platform + Edge VM) | Expanded edge adapter benchmarks |
+| Databases | PostgreSQL 16, MySQL 8.4, SQLite, MongoDB 7, Redis 7 (Live-DB CI verified), plus Edge/Serverless Cloudflare D1 (@sea-auth/d1), Turso/libSQL (@sea-auth/libsql), Upstash Redis REST (@sea-auth/upstash) | Community adapter ecosystem |
 | ORMs | Drizzle ORM (PG/MySQL/SQLite), Prisma ORM v5/v6 (PG/MySQL/SQLite/MongoDB) | Prisma v7 evaluation when stable |
-| Frameworks | Seakit, Hono, Express 4/5, Fastify, Elysia, Next.js App Router, Nuxt, SvelteKit, ForgeJS (@forge-fr), Zee (@zee-js) | Additional framework starters |
-| Plugins & Security | OAuth/OIDC, Google, GitHub, Microsoft, Facebook, Magic Link, Email/Phone OTP, TOTP 2FA, Passkeys, RBAC, Full OWASP Adversarial Suite | Enterprise SAML / SCIM |
+| Backend & Frontend Kits | Seakit, Hono, Express 4/5, Fastify, Elysia, Next.js App Router, Nuxt, SvelteKit, ForgeJS (@forge-fr), Zee (@zee-js) · React, Svelte, Vue hooks & WCAG AA @sea-auth/ui | Additional community framework starters |
+| Plugins, Enterprise SSO, Security & Audit | OAuth/OIDC, Social Providers, Magic Link, OTP, TOTP 2FA, Passkeys, RBAC, Scoped API Keys, EdDSA/ES256 JWT + JWKS, Hash-Chained Audit Logs + OTel, SAML 2.0 (Okta/Entra/Google), SCIM 2.0, Admin & Impersonation, Public API Freeze & OWASP Suite | OIDC Dynamic Client Registration (v1.1+) |
 
 ### Troubleshooting Common Setup Issues (`#troubleshooting-guide`)
 
@@ -2012,30 +2330,31 @@ export function toSafeAuthResponse(err: unknown): Response {
 
 ### Official Open-Source GitHub Repository (`#repository-metadata-note`)
 
-> **Official Public Repository: https://github.com/sea-fr/sea-auth**: All 32 Sea Auth packages and documentation are published under the MIT License at https://github.com/sea-fr/sea-auth. The repository contains the complete package monorepo, test suites, architecture guides, and automated publishing workflows.
+> **Official Public Repository: https://github.com/sea-fr/sea-auth**: All 45 Sea Auth packages, starter templates (examples/), and documentation are published under the MIT License at https://github.com/sea-fr/sea-auth. The repository contains the complete package monorepo, Live-DB & Edge test suites, API freeze verification, architecture guides, and automated publishing workflows.
 
 | Property | Details |
 | --- | --- |
 | Repository URL | https://github.com/sea-fr/sea-auth |
 | License | MIT License (permissive open-source) |
-| Workspace Packages (32) | Core engine, database adapters & ORMs, auth plugins, framework integrations, client SDK, and CLI |
-| Documentation & AI Endpoints | Architecture guides, API reference, interactive benchmarks, and AI agent discovery (/llm.txt, /llm-full.txt) |
-| CI/CD & Governance | GitHub Actions CI, Vitest test suites, OWASP security validations, CONTRIBUTING.md, and SECURITY.md |
+| Workspace Packages (45) | Core engine, native & serverless Edge DB adapters (D1, Turso, Upstash), ORMs, auth/API-key/JWT/audit/SAML/SCIM/admin plugins, 10 frameworks, client SDK, React/Svelte/Vue hooks, UI kit & CLI |
+| Starter Templates & Benchmarks | 6 turnkey starters under examples/, Phase 10–13 Edge VM harness (25 Edge packages), and isolated benchmarks (`npm run bench`) |
+| Documentation & AI Endpoints | Architecture guides, v1.0.0 migration guide, interactive UI sandbox, API reference, Changelog, and AI agent discovery (/llm.txt, /llm-full.txt) |
+| CI/CD & Live-DB Matrix | GitHub Actions CI, containerized Live-DB CI (Postgres 16, MySQL 8.4, MongoDB 7, Redis 7), Public API Freeze & OWASP suite, SECURITY.md & CONTRIBUTING.md |
 
 ### Automated CI/CD & Topological npm / GitHub Packages Release Pipeline (`#github-sync-and-npm-publish`)
 
-Releases are published directly through GitHub Actions in https://github.com/sea-fr/sea-auth via .github/workflows/publish-packages.yml. To prevent broken dependency chains on npm or GitHub Packages, all 32 workspace packages are built, type-checked, tested, and published in 4 strict topological tiers with provenance attestation.
+Releases are published directly through GitHub Actions in https://github.com/sea-fr/sea-auth via .github/workflows/publish-packages.yml. To prevent broken dependency chains on npm or GitHub Packages, all 45 workspace packages are built, type-checked, tested, and published in 4 strict topological tiers with provenance attestation.
 
 | Publish Tier | Architectural Layer | Workspace Packages |
 | --- | --- | --- |
 | Tier 1 | Core Engine (1) | `sea-auth` |
 | Tier 2 | Core Bridges, Standalone RBAC & Client SDK (4) | `@sea-auth/adapters`, `@sea-auth/http`, `@sea-auth/rbac`, `@sea-auth/client` |
-| Tier 3 | Native Database Drivers, ORMs & Core Auth Plugins (12) | `@sea-auth/sqlite`, `@sea-auth/postgres`, `@sea-auth/mysql`, `@sea-auth/mongodb`, `@sea-auth/redis`, `@sea-auth/drizzle`, `@sea-auth/prisma`, `@sea-auth/oauth`, `@sea-auth/magic-link`, `@sea-auth/otp`, `@sea-auth/two-factor`, `@sea-auth/passkey` |
-| Tier 4 | OAuth Providers, 10 Framework Integrations & CLI (15) | `@sea-auth/google`, `@sea-auth/github`, `@sea-auth/microsoft`, `@sea-auth/facebook`, `@sea-auth/seakit`, `@sea-auth/sveltekit`, `@sea-auth/nextjs`, `@sea-auth/nuxt`, `@sea-auth/hono`, `@sea-auth/elysia`, `@sea-auth/express`, `@sea-auth/fastify`, `@sea-auth/forge-fr`, `@sea-auth/zee`, `@sea-auth/cli` |
+| Tier 3 | Database Drivers, Serverless Edge DBs, ORMs, Auth/Enterprise Plugins & Reactive Bindings (24) | `@sea-auth/sqlite`, `@sea-auth/postgres`, `@sea-auth/mysql`, `@sea-auth/mongodb`, `@sea-auth/redis`, `@sea-auth/d1`, `@sea-auth/libsql`, `@sea-auth/upstash`, `@sea-auth/drizzle`, `@sea-auth/prisma`, `@sea-auth/oauth`, `@sea-auth/magic-link`, `@sea-auth/otp`, `@sea-auth/two-factor`, `@sea-auth/passkey`, `@sea-auth/api-keys`, `@sea-auth/jwt`, `@sea-auth/audit`, `@sea-auth/saml`, `@sea-auth/scim`, `@sea-auth/admin`, `@sea-auth/react`, `@sea-auth/svelte`, `@sea-auth/vue` |
+| Tier 4 | OAuth Providers, 10 Framework Integrations, UI Kit & CLI (16) | `@sea-auth/google`, `@sea-auth/github`, `@sea-auth/microsoft`, `@sea-auth/facebook`, `@sea-auth/seakit`, `@sea-auth/sveltekit`, `@sea-auth/nextjs`, `@sea-auth/nuxt`, `@sea-auth/hono`, `@sea-auth/elysia`, `@sea-auth/express`, `@sea-auth/fastify`, `@sea-auth/forge-fr`, `@sea-auth/zee`, `@sea-auth/ui`, `@sea-auth/cli` |
 
 ```bash
 // File: Build, Verify, Push to GitHub & Publish Packages
-# 1. Verify all 32 packages & run release checks locally
+# 1. Verify all 45 packages & run release checks locally
 npm run build:packages && npm run release:check
 npm run release:publish:dry-run
 
@@ -2057,3 +2376,49 @@ git push origin main --tags
 ### Security Policy & MIT License (`#security-policy-and-license`)
 
 Sea Auth is licensed under the MIT License (`LICENSE`). Please report suspected security vulnerabilities privately via GitHub Security Advisories at `https://github.com/sea-fr/sea-auth/security/advisories/new` or `SECURITY.md` rather than opening public issues with exploit payloads.
+
+---
+
+## Changelog
+
+- **URL**: https://sea-auth.dev/docs/changelog
+- **Category**: Resources
+- **Exported Symbols**: `CHANGELOG.md`, `v0.1.0`, `MIGRATION_V1.md`
+- **Summary**: Complete release history for the Sea Auth monorepo across Phases 1 through 13 (45 packages, 25 Edge packages, Enterprise SAML/SCIM/Admin, API keys, JWT/JWKS, Audit Logs & v1.0.0 GA Readiness).
+
+### Monorepo Feature Summary (Phases 1–13 Complete · v1.0.0 GA Ready) (`#release-0-1-0-summary`)
+
+Sea Auth delivers 45 workspace packages organized into 4 topological release tiers, adhering to Semantic Versioning and verified across unit/integration test suites, Public API Freeze verification, OWASP adversarial security checks, Live-DB container contracts, and Web Standard Edge bundle audits.
+
+| Phase | Milestone | Highlights & Packages |
+| --- | --- | --- |
+| Phase 13 | Enterprise B2B SSO & v1.0.0 GA Readiness | `@sea-auth/saml` (Exc-C14N + XSW/XXE), `@sea-auth/scim` (RFC 7643/7644 -> RBAC), `@sea-auth/admin` (rank locks + timed impersonation), Public API Freeze & `MIGRATION_V1.md` |
+| Phase 12 | Advanced API Security & Observability | `@sea-auth/api-keys`, `@sea-auth/jwt` (EdDSA/ES256 + JWKS rotation), `@sea-auth/audit` (SHA-256 hash chain, SQL/HMAC-webhook sinks, OpenTelemetry spans) |
+| Phase 11 | UI Component Kits & Reactive Hooks | `@sea-auth/react`, `@sea-auth/svelte`, `@sea-auth/vue`, and `@sea-auth/ui` (WCAG AA components + headless controllers) |
+| Phase 10 | Edge Runtime & Serverless DBs | 25 Edge-audited packages (`esbuild` neutral + restricted VM) plus `@sea-auth/d1`, `@sea-auth/libsql`, and `@sea-auth/upstash` |
+| Phase 9 | Starter Templates & Live-DB CI | Turnkey `examples/*` starters and `.github/workflows/live-db-ci.yml` against PostgreSQL 16, MySQL 8.4, MongoDB 7, and Redis 7 |
+| Phases 1–8 | Core, DBs, ORMs, Frameworks, Auth Plugins, RBAC, Client, CLI & OWASP Hardening | `sea-auth`, 5 native DB drivers, Drizzle & Prisma bridges, 10 frameworks, OAuth/OIDC + 4 social providers, Magic Link, OTP, TOTP 2FA, Passkeys, `@sea-auth/rbac`, `@sea-auth/client`, `@sea-auth/cli` |
+
+### Phase 13 — Enterprise B2B SSO, SCIM Provisioning, Admin & v1.0.0 GA Readiness (`#changelog-phase-13`)
+
+- `@sea-auth/saml`: Added `samlPlugin` supporting Okta, Microsoft Entra ID, and Google Workspace with Web Standard strict XML parsing (anti-XXE/`<!DOCTYPE`), Exclusive XML Canonicalization (`exc-c14n#`), XSW1–XSW8 topological validation, SP-initiated `InResponseTo` CSRF binding, and assertion replay rejection.
+- `@sea-auth/scim`: Added `scimPlugin` providing tenant-isolated SCIM 2.0 (`RFC 7643`/`7644`) endpoints synced with `@sea-auth/rbac` organizations and teams, SHA-256 hashed Bearer tokens (`sa_scim_*`), safe filter evaluation, and automatic session revocation on deprovisioning.
+- `@sea-auth/admin`: Added `adminPlugin` for audited user administration (`ban`, `unban`, `setRole`, `revokeSessions`, `deleteUser`) and time-bounded, non-extendable impersonation (`absoluteExpiresAt`) with mandatory audit claims, rank-ceiling escalation locks, and anti-chained-impersonation guards.
+- GA API Freeze & Migration Guide: Shipped `docs/MIGRATION_V1.md` and `tests/api-freeze.test.ts` validating SemVer constraints and frozen public exports across all 45 workspace packages and 25 Edge-compatible packages.
+
+### Phase 12 — API Security & Observability (`#changelog-phase-12`)
+
+- `@sea-auth/api-keys`: Added `apiKeysPlugin` with identifiable prefixes (`sa_live_...`), one-time plaintext return, SHA-256 hashed persistence (`keyHash`), expiration, revocation, atomic rotation, per-key rate limits, HTTP routes (`/api-keys`, `/api-keys/revoke`, `/api-keys/rotate`, `/api-keys/verify`), and live `@sea-auth/rbac` least-privilege checks.
+- `@sea-auth/jwt`: Added `jwtPlugin` with Web Crypto `EdDSA` (Ed25519) & `ES256` (P-256) signing, automatic key rotation with grace window, `/.well-known/jwks.json`, `/jwt/token`, `/jwt/verify`, `/jwt/rotate`, and SSRF-safe `createRemoteJwksVerifier` rejecting `alg: "none"`, HMAC confusion, and embedded `jwk`/`jku`/`x5u`/`x5c` headers.
+- `@sea-auth/audit`: Added `auditPlugin` subscribing to `SeaAuthEventBus` with serialized SHA-256 hash chaining (`verifyAuditChain`), recursive secret redaction (`sanitizeAuditMetadata`), parameterized `createSqlAuditStore`, SSRF-safe HMAC-SHA256 `createWebhookAuditSink`, OpenTelemetry span hooks, and fail-closed `GET /audit/logs`.
+
+### Phases 10–11 — Edge Runtime, Serverless DBs & UI Kits (`#changelog-phase-10-11`)
+
+- Phase 11 (`@sea-auth/react`, `@sea-auth/svelte`, `@sea-auth/vue`, `@sea-auth/ui`): Shipped reactive session/user/organization/permission bindings for React 19 (SSR hydration), Svelte 5 (`Readable` stores), and Vue 3/Nuxt alongside headless controllers and WCAG AA Tailwind/`unstyled` components.
+- Phase 10 (`@sea-auth/d1`, `@sea-auth/libsql`, `@sea-auth/upstash`): Completed zero-Node-built-in Edge compatibility across 22 packages, adding Cloudflare D1 batch transactions, Turso/libSQL HTTP/WS/replica adapters, and Upstash Redis REST session/rate-limit stores.
+
+### Phases 1–9 — Foundation, Ecosystem, Hardening & Starter Kits (`#changelog-phase-1-9`)
+
+- Phase 9: Published turnkey starter templates under `examples/` (`nextjs-drizzle-postgres`, `seakit-sqlite`, `hono-cloudflare-workers`, `express-prisma-mysql`, `forgejs-auth`, `zee-auth`), containerized Live-DB CI, and 4-tier topological publishing (`scripts/publish-packages.mjs`).
+- Phases 6–8: Delivered zero-dependency multi-tenant `@sea-auth/rbac`, cookie-first `@sea-auth/client`, `@sea-auth/cli`, separated benchmarks (`npm run bench`, `npm run bench:db`), and full OWASP adversarial security regression tests.
+- Phases 1–5: Shipped `sea-auth` Core Engine (Argon2id, hashed 256-bit sessions, Kahn DAG plugins), 5 native DB drivers, Drizzle & Prisma ORM bridges, 10 official framework adapters (Seakit, SvelteKit, Next.js, Nuxt, Hono, Elysia, Express, Fastify, ForgeJS, Zee), OAuth/OIDC + 4 social providers, Magic Link, Email/SMS OTP, TOTP 2FA, and WebAuthn Passkeys.

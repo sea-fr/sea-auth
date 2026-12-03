@@ -2,7 +2,7 @@
 /**
  * Phase 8 — Open Source Release & Package Integrity Verifier
  *
- * Audits all 32 workspace packages under packages/ for:
+ * Audits all 45 workspace packages under packages/ for:
  *   1. Valid package.json metadata (name, version 0.1.0, MIT license, type: module, sideEffects: false)
  *   2. Dual ESM + CJS + TypeScript declaration exports (./dist/index.mjs, ./dist/index.cjs, ./dist/index.d.ts)
  *   3. Presence of built dist/ artifacts on disk

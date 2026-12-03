@@ -1,0 +1,78 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                String         @id
+  email             String         @unique
+  emailVerified     Boolean        @default(false)
+  name              String?
+  passwordHash      String?        @db.Text
+  passwordUpdatedAt DateTime?
+  metadata          Json?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  sessions          Session[]
+  accounts          Account[]
+  verifications     Verification[]
+  @@map("sea_auth_users")
+}
+
+model Session {
+  id                String    @id
+  userId            String
+  tokenHash         String    @unique
+  expiresAt         DateTime
+  absoluteExpiresAt DateTime
+  createdAt         DateTime  @default(now())
+  lastActiveAt      DateTime  @default(now())
+  ipAddress         String?
+  userAgent         String?   @db.Text
+  device            Json?
+  metadata          Json?
+  revokedAt         DateTime?
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sea_auth_sessions")
+}
+
+model Account {
+  id                    String    @id
+  userId                String
+  providerId            String
+  accountId             String
+  accessToken           String?   @db.Text
+  refreshToken          String?   @db.Text
+  idToken               String?   @db.Text
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?   @db.Text
+  password              String?   @db.Text
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([providerId, accountId])
+  @@index([userId])
+  @@map("sea_auth_accounts")
+}
+
+model Verification {
+  id         String    @id
+  userId     String
+  identifier String
+  purpose    String
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  createdAt  DateTime  @default(now())
+  consumedAt DateTime?
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, purpose])
+  @@index([expiresAt])
+  @@map("sea_auth_verification_tokens")
+}

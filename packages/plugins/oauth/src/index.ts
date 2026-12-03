@@ -5,6 +5,7 @@ import {
   SeaAuthSecurityError,
   SeaAuthValidationError,
   SessionManager,
+  bytesToBase64,
   definePlugin,
   generateId,
   generateSecureToken,
@@ -142,7 +143,8 @@ async function exchangeAuthorizationCode(
   };
 
   if (provider.tokenAuthMethod === 'client_secret_basic' && provider.clientSecret) {
-    const basic = Buffer.from(`${provider.clientId}:${provider.clientSecret}`, 'utf8').toString('base64');
+    const credentialsBytes = new TextEncoder().encode(`${provider.clientId}:${provider.clientSecret}`);
+    const basic = bytesToBase64(credentialsBytes);
     headers['authorization'] = `Basic ${basic}`;
   } else {
     form.set('client_id', provider.clientId);

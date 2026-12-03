@@ -1,0 +1,32 @@
+{
+  "name": "sea-auth-nextjs-drizzle-postgres-starter",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "db:push": "drizzle-kit push"
+  },
+  "dependencies": {
+    "@sea-auth/client": "^0.1.0",
+    "@sea-auth/drizzle": "^0.1.0",
+    "@sea-auth/nextjs": "^0.1.0",
+    "@sea-auth/rbac": "^0.1.0",
+    "drizzle-orm": "^0.45.4",
+    "next": "^15.2.0",
+    "pg": "^8.14.0",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "sea-auth": "^0.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "@types/pg": "^8.11.11",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "drizzle-kit": "^0.30.6",
+    "typescript": "^5.8.2"
+  }
+}

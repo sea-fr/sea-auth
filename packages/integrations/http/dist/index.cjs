@@ -527,6 +527,15 @@ function createAuthHandler(auth, options = {}) {
 }
 
 // src/node-bridge.ts
+function concatUint8Arrays(chunks, totalLength) {
+  const combined = new Uint8Array(totalLength);
+  let offset = 0;
+  for (const chunk of chunks) {
+    combined.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return combined;
+}
 async function toWebRequest(req, options) {
   const trustProxy = options?.trustProxy === true;
   const maxBodyBytes = options?.maxBodyBytes ?? 65536;
@@ -553,19 +562,22 @@ async function toWebRequest(req, options) {
     return { request: new Request(url, { method, headers }) };
   }
   const chunks = [];
+  const textEncoder = new TextEncoder();
   let totalBytes = 0;
+  let storedBytes = 0;
   await new Promise((resolve, reject) => {
     req.on("data", (chunk) => {
-      const buf = typeof chunk === "string" ? Buffer.from(chunk) : chunk;
-      totalBytes += buf.byteLength;
+      const bytes = typeof chunk === "string" ? textEncoder.encode(chunk) : chunk;
+      totalBytes += bytes.byteLength;
       if (totalBytes <= maxBodyBytes + 1) {
-        chunks.push(buf);
+        chunks.push(bytes);
+        storedBytes += bytes.byteLength;
       }
     });
     req.on("end", () => resolve());
     req.on("error", (err) => reject(err));
   });
-  const rawBody = Buffer.concat(chunks);
+  const rawBody = concatUint8Arrays(chunks, storedBytes);
   return {
     request: new Request(url, {
       method,
@@ -593,8 +605,8 @@ async function writeWebResponse(response, res) {
     res.end();
     return;
   }
-  const buffer = Buffer.from(await response.arrayBuffer());
-  res.end(buffer);
+  const payload = new Uint8Array(await response.arrayBuffer());
+  res.end(payload);
 }
 function createNodeAuthHandler(auth, options = {}) {
   const fetchHandler = createAuthHandler(auth, options);

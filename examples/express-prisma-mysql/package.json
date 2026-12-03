@@ -1,0 +1,26 @@
+{
+  "name": "sea-auth-express-prisma-mysql-starter",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "db:push": "prisma generate && prisma db push"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.4.0",
+    "@sea-auth/express": "^0.1.0",
+    "@sea-auth/prisma": "^0.1.0",
+    "@sea-auth/two-factor": "^0.1.0",
+    "express": "^4.21.2",
+    "sea-auth": "^0.1.0"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.14.0",
+    "prisma": "^6.4.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.8.2"
+  }
+}

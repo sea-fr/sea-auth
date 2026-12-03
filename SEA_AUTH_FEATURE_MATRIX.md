@@ -1,11 +1,11 @@
 # Sea Auth — Verified Feature Matrix (`SEA_AUTH_FEATURE_MATRIX.md`)
 
-Every entry below is audited directly against source code in `packages/` as of `v0.1.0` (Phases 1–7 complete; Phase 8 planned).
+Every entry below is audited directly against source code in `packages/` (Phases 1–13 complete across 45 workspace packages; `v1.0.0` GA ready).
 
 Status legend:
 - **Implemented**: Built, strictly type-checked (`tsc --noEmit`), and covered by passing Vitest suites.
 - **Partially Implemented**: Core interface or partial runtime coverage exists; additional work noted explicitly.
-- **Planned / Not Implemented**: Scheduled for Phase 8 or future releases; never documented as shipped.
+- **Planned / Not Implemented**: Reserved for post-GA (`v1.x+`) enhancements; never documented as shipped.
 
 ---
 
@@ -23,13 +23,13 @@ Status legend:
 | Session Rotation & Sliding/Absolute Expiration | `sea-auth` | Implemented | `refreshSession({ rotateToken })` |
 | Transparent Argon2id Rehash on Upgrade | `sea-auth` | Implemented | Automatically rehashes when parameters increase |
 | Origin / CSRF & Open-Redirect Guards | `sea-auth` | Implemented | `validateRequestOrigin`, `validateRedirectUrl` |
-| Rate Limiting & Brute-Force Cooldown | `sea-auth` | Implemented | In-memory default + `@sea-auth/redis` store |
+| Rate Limiting & Brute-Force Cooldown | `sea-auth` | Implemented | In-memory default + `@sea-auth/redis` & `@sea-auth/upstash` stores |
 | Config Validation & Secret Redaction (`redactConfig`) | `sea-auth` | Implemented | Enforces >= 32-char secret entropy |
 | Typed Event Bus & Kahn DAG Plugin Engine | `sea-auth` | Implemented | Cycle detection, route collision check, LIFO teardown |
 
 ---
 
-## 2. Database & ORM Ecosystem
+## 2. Database, Edge & ORM Ecosystem
 
 | Feature | Package | Status | Notes |
 | --- | --- | --- | --- |
@@ -39,6 +39,9 @@ Status legend:
 | Native MySQL / MariaDB Adapter (`mysql2/promise`) | `@sea-auth/mysql` | Implemented | `?` prepared statements, InnoDB `utf8mb4` |
 | Native MongoDB Adapter (`mongodb`) | `@sea-auth/mongodb` | Implemented | NoSQL string guards + unique/TTL index setup |
 | Redis Session Store, Rate Limit Store & Hybrid Adapter | `@sea-auth/redis` | Implemented | `createHybridRedisAdapter` composes primary DB + Redis |
+| Cloudflare D1 Edge SQL Adapter | `@sea-auth/d1` | Implemented | `D1Database` prepared bindings + atomic `.batch()` |
+| Turso / libSQL Serverless SQL Adapter | `@sea-auth/libsql` | Implemented | HTTP, WebSocket, interactive `transaction('write')`, replica `.sync()` |
+| Upstash Redis HTTP REST & Hybrid Edge Store | `@sea-auth/upstash` | Implemented | Web Standard `fetch()` REST + `.pipeline()` + `RateLimitStore` |
 | Drizzle ORM Adapter (PostgreSQL, MySQL, SQLite) | `@sea-auth/drizzle` | Implemented | `drizzleAdapter()`, custom table/field mapping, Drizzle Kit ownership |
 | Prisma ORM Adapter (PostgreSQL, MySQL, SQLite, MongoDB) | `@sea-auth/prisma` | Implemented | `prismaAdapter()`, Prisma v5/v6 peer dep, Prisma Migrate ownership |
 
@@ -62,7 +65,7 @@ Status legend:
 
 ---
 
-## 4. Authentication & Authorization Plugins
+## 4. Authentication, API Security, Audit & Authorization Plugins
 
 | Feature | Package | Status | Notes |
 | --- | --- | --- | --- |
@@ -75,16 +78,23 @@ Status legend:
 | Email & Phone OTP | `@sea-auth/otp` | Implemented | `otpPlugin`, `emailOtpPlugin`, `phoneOtpPlugin`, lockout & cooldown |
 | Two-Factor Authentication (TOTP & Backup Codes) | `@sea-auth/two-factor` | Implemented | RFC 6238 TOTP, AES-256-GCM encrypted secrets, replay guard |
 | Passkeys (WebAuthn / FIDO2) | `@sea-auth/passkey` | Implemented | Web Crypto ES256 & RS256, `signCount` clone detection |
+| Prefixed Scoped API Keys & Service Tokens | `@sea-auth/api-keys` | Implemented | SHA-256 persistence, atomic rotation, per-key rate limit, `@sea-auth/rbac` least-privilege |
+| Stateless EdDSA/ES256 JWT & JWKS Rotation | `@sea-auth/jwt` | Implemented | `/.well-known/jwks.json`, grace-period rotation, SSRF-safe `createRemoteJwksVerifier` |
+| Security Audit Logs & OpenTelemetry Spans | `@sea-auth/audit` | Implemented | Hash-chained `SeaAuthEventBus` logs, secret redaction, SQL & HMAC webhook sinks |
 | RBAC, ABAC Policies & Multi-Tenancy | `@sea-auth/rbac` | Implemented | Standalone zero-dep module + optional `rbacPlugin()` & `toSeakitChecker()` |
+| Enterprise SAML 2.0 SSO | `@sea-auth/saml` | Implemented | Okta, Entra ID & Google presets, Exc-C14N, XSW1–XSW8 & XXE defenses, replay cache |
+| Enterprise SCIM 2.0 Provisioning | `@sea-auth/scim` | Implemented | RFC 7643/7644 Users & Groups synced to `@sea-auth/rbac` Teams with tenant isolation |
+| Audited Admin & User Impersonation | `@sea-auth/admin` | Implemented | Rank-ceiling escalation locks, immediate ban revocation, non-extendable impersonation |
 
 ---
 
-## 5. Developer Tooling & Release Readiness
+## 5. Client Tooling, UI Component Kits & Release Readiness
 
 | Feature | Package / Scope | Status | Notes |
 | --- | --- | --- | --- |
 | Fetch Client SDK (Cookie-First, SSR-Safe) | `@sea-auth/client` | Implemented | Zero runtime deps, reactive `client.session`, plugin clients |
+| Reactive Framework Bindings (`React`, `Svelte`, `Vue`) | `@sea-auth/{react,svelte,vue}` | Implemented | React hooks + SSR hydration, Svelte `Readable` stores, Vue plugin & composables |
+| UI Component Kit & Headless Controllers | `@sea-auth/ui` | Implemented | WCAG AA Tailwind & `unstyled` components + headless state controllers |
 | Developer CLI (`init`, `generate`, `migrate`, `doctor`, `info`) | `@sea-auth/cli` | Implemented | Strict path confinement & secret redaction |
-| Dedicated Framework UI Component Kits (React/Vue/Svelte prebuilt forms) | — | Planned / Not Implemented | Framework-agnostic `client.session` store is provided; UI kits are not shipped |
-| Phase 8: OWASP Adversarial Suite, Separated Benchmarks & 32-Package Release Readiness | Workspace-wide | Implemented | Verified by `tests/owasp-security-suite.test.ts`, `tests/release-readiness.test.ts`, `npm run bench`, and `npm run release:check` |
-
+| Starter Templates & Containerized Live-DB CI | `examples/*` · `.github/workflows/live-db-ci.yml` | Implemented | 6 starters + live PostgreSQL 16, MySQL 8.4, MongoDB 7, Redis 7 verification |
+| OWASP Adversarial Suite, API Freeze, Edge Audit & 45-Package Release Readiness | Workspace-wide | Implemented | Verified by `tests/owasp-security-suite.test.ts`, `tests/api-freeze.test.ts`, `tests/edge-compatibility.test.ts` (25 Edge pkgs), `tests/release-readiness.test.ts`, `docs/MIGRATION_V1.md`, `npm run bench`, and `npm run release:check` |

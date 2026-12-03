@@ -30,7 +30,7 @@ permissions:
 
 jobs:
   publish-npm:
-    name: Publish 32 Packages to npm Registry
+    name: Publish 45 Packages to npm Registry
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'npm' || inputs.target == 'both' }}
     runs-on: ubuntu-latest
     steps:
@@ -49,7 +49,7 @@ jobs:
       - name: Install dependencies & build packages
         run: npm install --legacy-peer-deps && npm run build:packages && npm run release:check
 
-      - name: Publish 32 packages in topological order to npm
+      - name: Publish 45 packages in topological order to npm
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
@@ -60,7 +60,7 @@ jobs:
           fi
 
   publish-github-packages:
-    name: Publish 32 Packages to GitHub Packages (npm.pkg.github.com)
+    name: Publish 45 Packages to GitHub Packages (npm.pkg.github.com)
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'github' || inputs.target == 'both' }}
     runs-on: ubuntu-latest
     steps:
@@ -80,7 +80,7 @@ jobs:
       - name: Install dependencies & build packages
         run: npm install --legacy-peer-deps && npm run build:packages && npm run release:check
 
-      - name: Publish 32 packages in topological order to GitHub Packages
+      - name: Publish 45 packages in topological order to GitHub Packages
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_PACKAGES_SCOPE: 'sea-fr'

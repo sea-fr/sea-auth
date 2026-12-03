@@ -30,16 +30,16 @@ jobs:
       - name: Install dependencies
         run: npm install --legacy-peer-deps
 
-      - name: Build all 32 workspace packages
+      - name: Build all 45 workspace packages
         run: npm run build:packages
 
-      - name: Run strict TypeScript typechecking across all 32 packages
+      - name: Run strict TypeScript typechecking across all 45 packages
         run: npm run lint
 
       - name: Run unit, integration, and OWASP adversarial test suites
         run: npm run test
 
-      - name: Verify 32-package release readiness
+      - name: Verify 45-package release readiness
         run: npm run release:check
 
       - name: Run separated performance benchmarks

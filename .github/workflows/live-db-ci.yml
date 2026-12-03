@@ -1,0 +1,108 @@
+name: Sea Auth Live Database Integration CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'packages/core/**'
+      - 'packages/database/**'
+      - 'tests/shared-dal-contract.ts'
+      - 'tests/live-db.contract.test.ts'
+      - '.github/workflows/live-db-ci.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'packages/core/**'
+      - 'packages/database/**'
+      - 'tests/shared-dal-contract.ts'
+      - 'tests/live-db.contract.test.ts'
+      - '.github/workflows/live-db-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live-databases:
+    name: Shared DAL Contract (Postgres 16, MySQL 8, MongoDB 7, Redis 7)
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: sea_auth
+          POSTGRES_PASSWORD: sea_auth_test_password
+          POSTGRES_DB: sea_auth_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: sea_auth_root_password
+          MYSQL_DATABASE: sea_auth_test
+          MYSQL_USER: sea_auth
+          MYSQL_PASSWORD: sea_auth_test_password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -psea_auth_root_password"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+      mongodb:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd="mongosh --eval 'db.adminCommand({ ping: 1 })' --quiet"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+          cache: 'npm'
+
+      - name: Upgrade npm to latest
+        run: npm install -g npm@latest
+
+      - name: Install workspace dependencies
+        run: npm ci --legacy-peer-deps || npm install --legacy-peer-deps
+
+      - name: Build all 32 workspace packages
+        run: npm run build:packages
+
+      - name: Install ephemeral runtime database drivers (without modifying lockfile)
+        run: npm install --no-save --legacy-peer-deps pg mysql2 mongodb ioredis
+
+      - name: Execute Live-DB DAL Contract Suites
+        env:
+          SEA_AUTH_TEST_POSTGRES_URL: postgres://sea_auth:sea_auth_test_password@127.0.0.1:5432/sea_auth_test
+          SEA_AUTH_TEST_MYSQL_URL: mysql://sea_auth:sea_auth_test_password@127.0.0.1:3306/sea_auth_test
+          SEA_AUTH_TEST_MONGODB_URL: mongodb://127.0.0.1:27017/sea_auth_test
+          SEA_AUTH_TEST_REDIS_URL: redis://127.0.0.1:6379
+        run: npm run test:live-db

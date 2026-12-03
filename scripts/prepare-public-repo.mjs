@@ -47,8 +47,11 @@ const PUBLIC_SCRIPTS = [
 
 const PUBLIC_TESTS = [
   'owasp-security-suite.test.ts',
+  'api-freeze.test.ts',
   'orm-types.test.ts',
   'database-contract.test.ts',
+  'live-db.contract.test.ts',
+  'edge-compatibility.test.ts',
   'shared-dal-contract.ts',
 ];
 
@@ -78,7 +81,7 @@ export function buildPublicRootPackageJson() {
     private: true,
     version: '0.1.0',
     description:
-      'Sea Auth — Lightweight, modular, TypeScript-first authentication & multi-tenant RBAC monorepo (32 packages).',
+      'Sea Auth — Lightweight, modular, TypeScript-first authentication, multi-tenant RBAC, enterprise B2B SSO/SCIM/Admin, and frontend UI kit monorepo (45 packages).',
     type: 'module',
     license: 'MIT',
     repository: {
@@ -99,6 +102,7 @@ export function buildPublicRootPackageJson() {
       'build:packages': privatePkg.scripts['build:packages'],
       lint: (privatePkg.scripts.lint || '').replace(/^tsc --noEmit && /, ''),
       test: 'vitest run',
+      'test:live-db': 'vitest run tests/live-db.contract.test.ts',
       bench: 'node scripts/benchmark-phase8.mjs',
       'bench:db': 'node scripts/benchmark-adapters.mjs',
       'release:check': 'node scripts/verify-release.mjs',
@@ -113,9 +117,13 @@ export function buildPublicRootPackageJson() {
     devDependencies: {
       '@types/express': privatePkg.devDependencies['@types/express'] || '^4.17.21',
       '@types/node': privatePkg.devDependencies['@types/node'],
+      '@types/react': privatePkg.devDependencies['@types/react'] || '^19.3.0',
+      '@types/react-dom': privatePkg.devDependencies['@types/react-dom'] || '^19.3.0',
       'drizzle-orm': privatePkg.devDependencies['drizzle-orm'],
       esbuild: privatePkg.devDependencies.esbuild,
       express: privatePkg.dependencies.express || '^4.21.2',
+      react: privatePkg.dependencies.react || '^19.0.1',
+      'react-dom': privatePkg.dependencies['react-dom'] || '^19.0.1',
       tsx: privatePkg.devDependencies.tsx,
       typescript: privatePkg.devDependencies.typescript,
       vite: privatePkg.dependencies.vite || '^8.3.0',
@@ -140,6 +148,9 @@ export default defineConfig({
       '@sea-auth/mysql': path.resolve(rootDir, 'packages/database/mysql/src/index.ts'),
       '@sea-auth/mongodb': path.resolve(rootDir, 'packages/database/mongodb/src/index.ts'),
       '@sea-auth/redis': path.resolve(rootDir, 'packages/database/redis/src/index.ts'),
+      '@sea-auth/d1': path.resolve(rootDir, 'packages/database/d1/src/index.ts'),
+      '@sea-auth/libsql': path.resolve(rootDir, 'packages/database/libsql/src/index.ts'),
+      '@sea-auth/upstash': path.resolve(rootDir, 'packages/database/upstash/src/index.ts'),
       '@sea-auth/drizzle': path.resolve(rootDir, 'packages/database/orm/drizzle/src/index.ts'),
       '@sea-auth/prisma': path.resolve(rootDir, 'packages/database/orm/prisma/src/index.ts'),
       '@sea-auth/cli': path.resolve(rootDir, 'packages/cli/src/index.ts'),
@@ -163,8 +174,18 @@ export default defineConfig({
       '@sea-auth/otp': path.resolve(rootDir, 'packages/plugins/otp/src/index.ts'),
       '@sea-auth/two-factor': path.resolve(rootDir, 'packages/plugins/two-factor/src/index.ts'),
       '@sea-auth/passkey': path.resolve(rootDir, 'packages/plugins/passkey/src/index.ts'),
+      '@sea-auth/api-keys': path.resolve(rootDir, 'packages/plugins/api-keys/src/index.ts'),
+      '@sea-auth/jwt': path.resolve(rootDir, 'packages/plugins/jwt/src/index.ts'),
+      '@sea-auth/audit': path.resolve(rootDir, 'packages/plugins/audit/src/index.ts'),
+      '@sea-auth/saml': path.resolve(rootDir, 'packages/plugins/saml/src/index.ts'),
+      '@sea-auth/scim': path.resolve(rootDir, 'packages/plugins/scim/src/index.ts'),
+      '@sea-auth/admin': path.resolve(rootDir, 'packages/plugins/admin/src/index.ts'),
       '@sea-auth/rbac': path.resolve(rootDir, 'packages/rbac/src/index.ts'),
       '@sea-auth/client': path.resolve(rootDir, 'packages/client/src/index.ts'),
+      '@sea-auth/react': path.resolve(rootDir, 'packages/react/src/index.ts'),
+      '@sea-auth/svelte': path.resolve(rootDir, 'packages/svelte/src/index.ts'),
+      '@sea-auth/vue': path.resolve(rootDir, 'packages/vue/src/index.ts'),
+      '@sea-auth/ui': path.resolve(rootDir, 'packages/ui/src/index.ts'),
     },
   },
   test: {
@@ -207,16 +228,16 @@ jobs:
       - name: Install dependencies
         run: npm install --legacy-peer-deps
 
-      - name: Build all 32 workspace packages
+      - name: Build all 45 workspace packages
         run: npm run build:packages
 
-      - name: Run strict TypeScript typechecking across all 32 packages
+      - name: Run strict TypeScript typechecking across all 45 packages
         run: npm run lint
 
       - name: Run unit, integration, and OWASP adversarial test suites
         run: npm run test
 
-      - name: Verify 32-package release readiness
+      - name: Verify 45-package release readiness
         run: npm run release:check
 
       - name: Run separated performance benchmarks
@@ -257,7 +278,7 @@ permissions:
 
 jobs:
   publish-npm:
-    name: Publish 32 Packages to npm Registry
+    name: Publish 45 Packages to npm Registry
     if: \${{ github.event_name != 'workflow_dispatch' || inputs.target == 'npm' || inputs.target == 'both' }}
     runs-on: ubuntu-latest
     steps:
@@ -276,7 +297,7 @@ jobs:
       - name: Install dependencies & build packages
         run: npm install --legacy-peer-deps && npm run build:packages && npm run release:check
 
-      - name: Publish 32 packages in topological order to npm
+      - name: Publish 45 packages in topological order to npm
         env:
           NODE_AUTH_TOKEN: \${{ secrets.NPM_TOKEN }}
         run: |
@@ -287,7 +308,7 @@ jobs:
           fi
 
   publish-github-packages:
-    name: Publish 32 Packages to GitHub Packages (npm.pkg.github.com)
+    name: Publish 45 Packages to GitHub Packages (npm.pkg.github.com)
     if: \${{ github.event_name != 'workflow_dispatch' || inputs.target == 'github' || inputs.target == 'both' }}
     runs-on: ubuntu-latest
     steps:
@@ -307,7 +328,7 @@ jobs:
       - name: Install dependencies & build packages
         run: npm install --legacy-peer-deps && npm run build:packages && npm run release:check
 
-      - name: Publish 32 packages in topological order to GitHub Packages
+      - name: Publish 45 packages in topological order to GitHub Packages
         env:
           NODE_AUTH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
           GITHUB_PACKAGES_SCOPE: 'sea-fr'
@@ -325,7 +346,7 @@ function buildPublicReadme() {
 
 <p align="center">
   <strong>Authentication Made Simple, Security Made Powerful.</strong><br />
-  A modular, lightweight, type-safe, framework-agnostic TypeScript authentication &amp; multi-tenant RBAC framework across <strong>32 workspace packages</strong> with secure-by-default primitives, native database drivers, ORM bridges, 10 framework integrations, and zero non-audited dependencies.
+  A modular, lightweight, type-safe, framework-agnostic TypeScript authentication, multi-tenant RBAC, enterprise B2B SSO/SCIM, and frontend UI kit framework across <strong>45 workspace packages</strong> with secure-by-default primitives, Edge &amp; serverless database drivers, ORM bridges, 10 server framework integrations, API keys/JWT/Audit/SAML/SCIM/Admin plugins, and reactive UI bindings.
 </p>
 
 <p align="center">
@@ -337,27 +358,28 @@ function buildPublicReadme() {
   <a href="https://github.com/sea-fr/sea-auth/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT" /></a>
   <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-Strict-blue.svg" alt="TypeScript Strict" /></a>
   <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/node-%3E%3D20.0.0-brightgreen.svg" alt="Node >= 20.0.0" /></a>
-  <a href="https://github.com/sea-fr/sea-auth"><img src="https://img.shields.io/badge/packages-32%20workspace%20pkgs-176B87.svg" alt="32 Workspace Packages" /></a>
-  <a href="https://github.com/sea-fr/sea-auth/actions"><img src="https://img.shields.io/badge/tests-166%20passed%20%2F%2040%20suites-success.svg" alt="Tests: 166 Passing" /></a>
-  <a href="https://owasp.org/www-project-application-security-verification-standard/"><img src="https://img.shields.io/badge/security-OWASP%20ASVS%20v4.0%20Aligned-darkgreen.svg" alt="OWASP ASVS Aligned" /></a>
+  <a href="https://github.com/sea-fr/sea-auth"><img src="https://img.shields.io/badge/packages-45%20workspace%20pkgs-176B87.svg" alt="45 Workspace Packages" /></a>
+  <a href="https://github.com/sea-fr/sea-auth/actions"><img src="https://img.shields.io/badge/security-Edge%20%26%20OWASP%20ASVS%20v4.0-darkgreen.svg" alt="Edge & OWASP ASVS Aligned" /></a>
 </p>
 
 ---
 
 ## Highlights
 
-- 🔒 **Secure by Default**: OWASP-aligned Argon2id password hashing (\`@noble/hashes\`), 256-bit cryptographically secure session tokens, SHA-256 hashed database storage, constant-time comparisons (\`timingSafeEqual\`), strict \`Origin\`/\`Referer\` CSRF protection, and automated secret redaction.
+- 🔒 **Secure by Default**: OWASP-aligned Argon2id password hashing (\`@noble/hashes\`), 256-bit cryptographically secure session tokens, SHA-256 hashed database storage, constant-time comparisons (\`constantTimeEqual\`), strict \`Origin\`/\`Referer\` CSRF protection, and automated secret redaction.
+- 🌐 **100% Web Standard Edge Ready**: Core engine, HTTP router, OAuth/OIDC, SAML 2.0, SCIM 2.0, Admin, API Keys, JWT/JWKS, Audit Logs, Hono, Seakit, Cloudflare D1, Turso libSQL, and Upstash Redis REST run natively across **25 Edge-compatible packages** in **Cloudflare Workers**, **Vercel Edge**, **Deno**, **Bun**, and **Node.js >= 20**.
+- 🎨 **Reactive Frontend Hooks & Accessible UI Kit**: First-class client bindings for **React 19** (\`@sea-auth/react\`), **Svelte 5** (\`@sea-auth/svelte\`), and **Vue 3** (\`@sea-auth/vue\`), plus WCAG AA Tailwind & headless components (\`@sea-auth/ui\`).
 - 🧩 **Deterministic Plugin DAG**: Micro-kernel architecture with cycle-checked dependency resolution, semantic version constraints, isolated request hooks (\`onRequest\`, \`onBeforeAction\`, \`onAfterAction\`), and LIFO teardown.
-- 🗄️ **Database & ORM Agnostic**: Official adapters for **SQLite**, **PostgreSQL**, **MySQL**, **MongoDB**, and **Redis**, alongside native schema generators and adapters for **Drizzle ORM** and **Prisma**.
+- 🗄️ **Database & ORM Agnostic**: Official adapters for **SQLite**, **PostgreSQL**, **MySQL**, **MongoDB**, **Redis**, **Cloudflare D1**, **Turso / libSQL**, and **Upstash Redis REST**, alongside native schema generators and adapters for **Drizzle ORM** and **Prisma**.
 - ⚡ **10 First-Class Framework Integrations**: Native adapters and route guards for **Seakit** (\`@sea/kit\`), **Next.js** (App Router, Server Actions & DAL), **Nuxt** (Nitro/h3), **SvelteKit**, **Hono**, **Elysia**, **Express**, **Fastify**, **Forge**, and **Zee**.
 - 🛡️ **Role-Based & Attribute Access Control (RBAC/ABAC)**: Standalone authorization engine (\`@sea-auth/rbac\`) supporting hierarchical roles, wildcard permissions, dynamic context-aware ABAC policies, and multi-tenant organizations, teams, and invitations.
-- 🔑 **Multi-Factor & Passwordless Plugins**: OAuth 2.0 / OIDC (**Google**, **GitHub**, **Microsoft**, **Facebook**), **Magic Links**, **Email/SMS OTP**, **RFC 6238 TOTP** two-factor authentication with encrypted backup codes, and **FIDO2/WebAuthn Passkeys**.
+- 🔑 **Enterprise SSO, Provisioning, MFA & M2M Security**: **SAML 2.0** (\`@sea-auth/saml\`) with Exclusive C14N & XSW defenses, **SCIM 2.0** (\`@sea-auth/scim\`) synced with RBAC Teams, **Audited Admin & Impersonation** (\`@sea-auth/admin\`), OAuth 2.0 / OIDC, Magic Links, OTP, TOTP, WebAuthn Passkeys, Scoped API Keys, Stateless EdDSA/ES256 JWT + JWKS, and Hash-Chained Security Audit Logs.
 - 🤖 **AI-Agent Ready**: Standardized plain-text discovery endpoints (\`/llm.txt\` and \`/llm-full.txt\`) both in-repo and live at [sea-auth.pages.dev](https://sea-auth.pages.dev/llm.txt) for AI coding tools and LLM workflows.
 - 🚀 **Zero Dependency Bloat**: Core engine relies strictly on audited, pure-TypeScript cryptography (\`@noble/hashes\`) and Web Standard APIs (\`Request\`, \`Response\`, \`Headers\`, \`crypto\`).
 
 ---
 
-## 32 Monorepo Packages (4 Topological Tiers)
+## 45 Monorepo Packages (4 Topological Tiers)
 
 Sea Auth is structured as a unified monorepo published across 4 dependency tiers:
 
@@ -365,8 +387,8 @@ Sea Auth is structured as a unified monorepo published across 4 dependency tiers
 | :--- | :--- | :--- | :--- |
 | **Tier 1** | **Core Engine** | \`sea-auth\` | Core authentication engine, session & token rotation manager, Argon2id hasher, crypto primitives, CSRF/origin guard, and plugin DAG manager. |
 | **Tier 2** | **Bridges, RBAC & Client** | \`@sea-auth/adapters\`<br />\`@sea-auth/http\`<br />\`@sea-auth/rbac\`<br />\`@sea-auth/client\` | Unified Data Access Layer (DAL) interfaces, Web Standard HTTP router, standalone RBAC/ABAC multi-tenant authorization engine, and universal browser/SSR client SDK. |
-| **Tier 3** | **Databases, ORMs & Plugins** | \`@sea-auth/sqlite\`<br />\`@sea-auth/postgres\`<br />\`@sea-auth/mysql\`<br />\`@sea-auth/mongodb\`<br />\`@sea-auth/redis\`<br />\`@sea-auth/drizzle\`<br />\`@sea-auth/prisma\`<br />\`@sea-auth/oauth\`<br />\`@sea-auth/magic-link\`<br />\`@sea-auth/otp\`<br />\`@sea-auth/two-factor\`<br />\`@sea-auth/passkey\` | Production database drivers, Drizzle/Prisma ORM adapters & schema generators, and first-party authentication plugins (OAuth 2.0/OIDC, Magic Link, OTP, TOTP 2FA, WebAuthn Passkeys). |
-| **Tier 4** | **Providers, Frameworks & CLI** | \`@sea-auth/google\`<br />\`@sea-auth/github\`<br />\`@sea-auth/microsoft\`<br />\`@sea-auth/facebook\`<br />\`@sea-auth/seakit\`<br />\`@sea-auth/sveltekit\`<br />\`@sea-auth/nextjs\`<br />\`@sea-auth/nuxt\`<br />\`@sea-auth/hono\`<br />\`@sea-auth/elysia\`<br />\`@sea-auth/express\`<br />\`@sea-auth/fastify\`<br />\`@sea-auth/forge-fr\`<br />\`@sea-auth/zee\`<br />\`@sea-auth/cli\` | Official OAuth identity provider presets, 10 server framework integrations, and interactive developer scaffolding CLI. |
+| **Tier 3** | **Databases, ORMs, Plugins & Bindings** | \`@sea-auth/sqlite\`<br />\`@sea-auth/postgres\`<br />\`@sea-auth/mysql\`<br />\`@sea-auth/mongodb\`<br />\`@sea-auth/redis\`<br />\`@sea-auth/d1\`<br />\`@sea-auth/libsql\`<br />\`@sea-auth/upstash\`<br />\`@sea-auth/drizzle\`<br />\`@sea-auth/prisma\`<br />\`@sea-auth/oauth\`<br />\`@sea-auth/magic-link\`<br />\`@sea-auth/otp\`<br />\`@sea-auth/two-factor\`<br />\`@sea-auth/passkey\`<br />\`@sea-auth/api-keys\`<br />\`@sea-auth/jwt\`<br />\`@sea-auth/audit\`<br />\`@sea-auth/saml\`<br />\`@sea-auth/scim\`<br />\`@sea-auth/admin\`<br />\`@sea-auth/react\`<br />\`@sea-auth/svelte\`<br />\`@sea-auth/vue\` | Production database drivers (Node + Edge/Serverless), Drizzle/Prisma ORM adapters & schema generators, first-party auth/security/enterprise/audit plugins, and reactive frontend framework bindings. |
+| **Tier 4** | **Providers, Frameworks, UI Kit & CLI** | \`@sea-auth/google\`<br />\`@sea-auth/github\`<br />\`@sea-auth/microsoft\`<br />\`@sea-auth/facebook\`<br />\`@sea-auth/seakit\`<br />\`@sea-auth/sveltekit\`<br />\`@sea-auth/nextjs\`<br />\`@sea-auth/nuxt\`<br />\`@sea-auth/hono\`<br />\`@sea-auth/elysia\`<br />\`@sea-auth/express\`<br />\`@sea-auth/fastify\`<br />\`@sea-auth/forge-fr\`<br />\`@sea-auth/zee\`<br />\`@sea-auth/ui\`<br />\`@sea-auth/cli\` | Official OAuth identity provider presets, 10 server framework integrations, WCAG AA UI component kit & headless controllers, and developer CLI. |
 
 ---
 
@@ -507,16 +529,16 @@ Explore interactive guides, live API playground, security audits, and adapter be
 ## Verification & Benchmarks
 
 \`\`\`bash
-# Build ESM, CJS, and TypeScript declarations for all 32 packages
+# Build ESM, CJS, and TypeScript declarations for all 45 packages
 npm run build:packages
 
-# Strict TypeScript typechecking across all 32 packages
+# Strict TypeScript typechecking across all 45 packages
 npm run lint
 
-# Run unit, integration, and OWASP adversarial test suites (40 suites / 166 tests)
+# Run unit, integration, Edge compatibility, API freeze, and OWASP adversarial test suites
 npm run test
 
-# Verify 32-package release readiness
+# Verify 45-package release readiness
 npm run release:check
 
 # Run engine & database adapter benchmarks
@@ -613,6 +635,10 @@ export function stagePublicRepository(outDir = path.join(rootDir, '.public-repo-
     buildPublicPublishWorkflow(),
     'utf8'
   );
+  const liveDbWorkflowSrc = path.join(rootDir, '.github', 'workflows', 'live-db-ci.yml');
+  if (fs.existsSync(liveDbWorkflowSrc)) {
+    fs.copyFileSync(liveDbWorkflowSrc, path.join(workflowsOut, 'live-db-ci.yml'));
+  }
 
   // 8. Write clean public package.json, vitest.config.ts, .gitignore, and README.md
   const publicPkgJson = buildPublicRootPackageJson();

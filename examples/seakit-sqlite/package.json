@@ -1,0 +1,27 @@
+{
+  "name": "sea-auth-seakit-sqlite-starter",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@sea-auth/client": "^0.1.0",
+    "@sea-auth/passkey": "^0.1.0",
+    "@sea-auth/rbac": "^0.1.0",
+    "@sea-auth/seakit": "^0.1.0",
+    "@sea-auth/sqlite": "^0.1.0",
+    "@sea/kit": "^0.1.0",
+    "sea-auth": "^0.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "typescript": "^5.8.2",
+    "vite": "^6.3.0"
+  }
+}

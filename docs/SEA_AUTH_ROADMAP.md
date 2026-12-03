@@ -101,3 +101,84 @@ Each phase must satisfy all Acceptance Criteria and pass TypeScript strict check
 - Open-source release readiness verification across all 32 workspace packages (`npm run release:check` / `scripts/verify-release.mjs` & `tests/release-readiness.test.ts` validating dual ESM/CJS + `.d.ts` declarations, MIT license, `sideEffects: false`, `SECURITY.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, and `.github/workflows/ci-release.yml`).
 - Official documentation portal with AI Agent endpoints (`/llm.txt` and `/llm-full.txt`) and interactive Phase 1–8 Developer Workbench (`/workbench`).
 
+---
+
+## Phase 9 — Public npm Launch, Starter Kits & Live-DB CI (`v0.1.x` — In Progress)
+**Goal**: Ship the initial public registry release across all 32 packages, validate all database adapters against real database engines in CI, and provide ready-to-clone starter applications.
+
+**Deliverables**:
+- Initial topological publication of all 32 workspace packages to npm (`npmjs.com`) and GitHub Packages (`npm.pkg.github.com`) via `publish-packages.yml` with npm OIDC Provenance enabled *(Ready for dispatch with `NPM_TOKEN`)*.
+- Live-DB CI workflow (`.github/workflows/live-db-ci.yml` + `tests/live-db.contract.test.ts` + `npm run test:live-db`) running `tests/shared-dal-contract.ts` against real containerized **PostgreSQL 16**, **MySQL 8.4**, **MongoDB 7**, and **Redis 7** instances *(Implemented)*.
+- 4 production-ready starter templates under `examples/` *(Implemented)*:
+  - `nextjs-drizzle-postgres`: Next.js App Router + Drizzle ORM + PostgreSQL + RBAC.
+  - `seakit-sqlite`: Native `@sea/kit` + `node:sqlite` + Passkeys.
+  - `hono-cloudflare-workers`: Edge Hono worker + Web Standard middleware & Wrangler config.
+  - `express-prisma-mysql`: Express 5 + Prisma ORM + MySQL + TOTP 2FA.
+
+**Acceptance Criteria**:
+- All 32 packages are installable directly from npm (`npm install sea-auth`) across clean environments.
+- Live-DB Docker/Testcontainers CI matrix passes 100% on PostgreSQL, MySQL, MongoDB, and Redis.
+- Every starter template builds and passes local smoke verification following its `README.md`.
+
+---
+
+## Phase 10 — Edge Runtime & Serverless Database Adapters (Completed)
+**Goal**: Ensure 100% Web Standard Edge compatibility (Cloudflare Workers, Vercel Edge, Deno, Bun) and ship first-class serverless HTTP/binding database adapters.
+
+**Deliverables**:
+- Edge compatibility audit & remediation across `sea-auth`, `@sea-auth/adapters`, `@sea-auth/http`, `@sea-auth/oauth`, `@sea-auth/hono`, `@sea-auth/seakit`, and all plugin/RBAC/client packages (replacing Node `Buffer` usage in `@sea-auth/oauth` and `@sea-auth/http` `node-bridge` with Web Standard `TextEncoder`/`Uint8Array`), verified by `tests/edge-compatibility.test.ts` (`esbuild` `platform: 'neutral'` bundle audit + restricted Web-Standard-only VM sandbox execution).
+- `@sea-auth/d1`: Official **Cloudflare D1** adapter built on native `D1Database` prepared statements (`.prepare().bind().first()/.all()/.run()`) and atomic `.batch()` execution with `SqlMigrationRunner`.
+- `@sea-auth/libsql`: Official **Turso / libSQL** adapter supporting HTTP, WebSocket, interactive `client.transaction('write')`, and embedded replica `.sync()`.
+- `@sea-auth/upstash`: Pure Web Standard `fetch()` REST client (`createUpstashRedisClient` + `.pipeline()`), session repository (`createUpstashSessionRepository`), distributed rate limiter (`createUpstashRateLimitStore`), and hybrid adapter (`createHybridUpstashAdapter`) for non-TCP serverless & Edge deployments.
+
+**Acceptance Criteria**:
+- Zero Node built-in (`node:*`), `Buffer`, or `process` runtime errors across all 19 Edge-targeted packages inside `esbuild` `neutral` Edge bundles and restricted Web Standard VM sandboxes.
+- `@sea-auth/d1`, `@sea-auth/libsql`, and `@sea-auth/upstash` pass contract/integration suites and `npm run release:check` across all 35 workspace packages.
+
+---
+
+## Phase 11 — UI Component Kits & Framework Client Hooks (Completed)
+**Goal**: Close the frontend ergonomics gap identified in `SEA_AUTH_FEATURE_MATRIX.md` by shipping reactive framework hooks and accessible prebuilt UI components on top of `@sea-auth/client`.
+
+**Deliverables**:
+- Reactive framework bindings:
+  - `@sea-auth/react`: `SeaAuthProvider`, `useSeaAuth()`, `useSession()`, `useUser()`, `useOrganization()`, and `usePermission()` for React 19 / Next.js with SSR `initialUser`/`initialSession` hydration.
+  - `@sea-auth/svelte`: `createSvelteAuth`, `createSessionStore`, `createUserStore`, `createOrganizationStore`, and `createPermissionStore` implementing the Svelte `Readable` store contract and `.current` snapshots for Svelte 5, SvelteKit, and Seakit.
+  - `@sea-auth/vue`: `createSeaAuthPlugin`, `provideSeaAuth`, `runWithSeaAuth`, `useSeaAuth`, `useSession`, `useUser`, `useOrganization`, and `usePermission` composables for Vue 3 & Nuxt.
+- `@sea-auth/ui`: Framework-agnostic headless state controllers (`createSignInController`, `createSignUpController`, `createMagicLinkController`, `createOtpController`, `createTwoFactorController`, `createPasskeyController`, `createOrganizationSwitcherController`) plus WCAG AA accessible React 19 UI components (`AuthView`, `SignInForm`, `SignUpForm`, `MagicLinkForm`, `OtpVerificationForm`, `TwoFactorChallenge`, `PasskeyButton`, `PasskeyManager`, `OrganizationSwitcher`) with `unstyled` mode & `classNames` overrides.
+
+**Acceptance Criteria**:
+- Full component & controller test coverage (React SSR hydration + end-to-end headless state machines against real `SeaAuth`, Svelte store contracts, Vue plugin/injection) and WCAG AA ARIA compliance verified.
+- Interactive component documentation published at `/docs/ui-component-kits` on the official documentation portal.
+
+---
+
+## Phase 12 — Advanced API Security & Observability (Completed)
+**Goal**: Support machine-to-machine authentication, stateless edge verification, and structured security observability without bloating Core.
+
+**Deliverables**:
+- `@sea-auth/api-keys`: Personal Access Tokens & Service Account API keys with identifiable prefixes (`sa_live_...`, `sa_svc_...`), SHA-256 hashed persistence (`keyHash`), expiration, revocation, atomic key rotation (`rotateKey`), per-key sliding-window rate limits, HTTP management routes (`/api-keys`, `/api-keys/revoke`, `/api-keys/rotate`, `/api-keys/verify`), and direct permission-scope + live least-privilege evaluation via `@sea-auth/rbac`.
+- `@sea-auth/jwt`: Short-lived stateless JWT access tokens (`EdDSA` / `ES256` via Web Crypto) with automatic key rotation, grace-window verification, `/.well-known/jwks.json` endpoint, `/jwt/token`, `/jwt/verify`, `/jwt/rotate`, and standalone SSRF-safe `createRemoteJwksVerifier` for microservice verification.
+- `@sea-auth/audit`: Structured security audit log plugin subscribing to `SeaAuthEventBus` (failed logins, password/MFA changes, session revocations, API key & JWT events, RBAC mutations) with tamper-evident SHA-256 hash chaining (`verifyAuditChain`), recursive secret redaction, parameterized SQL sink (`createSqlAuditStore`), SSRF-safe HMAC-SHA256 webhook dispatcher (`createWebhookAuditSink`), and OpenTelemetry span hooks (`tracer` / `onSpan`).
+
+**Acceptance Criteria**:
+- OWASP negative security regression suites pass for API key leakage resistance, JWT `alg: "none"` / HMAC confusion / embedded `jwk` header injection / key rotation, and tamper-evident audit log integrity + SSRF blocking.
+- All 22 Edge-targeted packages pass `esbuild` `neutral` Edge bundle audits and Web-Standard VM verification; all 42 workspace packages pass `npm run release:check`.
+- Core (`sea-auth`) preserves its minimal audited dependency footprint.
+
+---
+
+## Phase 13 — Enterprise B2B SSO & `v1.0.0` GA Stability (Completed — `v1.0.0` GA Ready)
+**Goal**: Deliver enterprise B2B identity federation, provisioning, audited administration, and long-term SemVer API stability guarantees ahead of `1.0.0` General Availability.
+
+**Deliverables**:
+- `@sea-auth/saml`: SAML 2.0 Service Provider plugin compatible with Okta, Microsoft Entra ID, and Google Workspace with pure Web Standard strict XML parsing (anti-XXE/DTD), Exclusive XML Canonicalization (`exc-c14n#`), certificate-pinned XMLDSig RSA-SHA256/SHA512/ECDSA verification, XSW1–XSW8 defenses, `InResponseTo` CSRF request binding, and single-use assertion replay protection.
+- `@sea-auth/scim`: Tenant-isolated SCIM 2.0 (`RFC 7643`/`7644`) user & group provisioning endpoints (`/scim/v2/ServiceProviderConfig`, `Schemas`, `ResourceTypes`, `Users`, `Groups`) with SHA-256 tenant Bearer tokens (`sa_scim_*`), safe allowlisted filter parser, automatic session revocation on deprovisioning, and direct sync with `@sea-auth/rbac` organizations and teams.
+- `@sea-auth/admin`: Audited admin user-management (`banUser`, `unbanUser`, `setUserRole`, `revokeUserSessions`, `deleteUser`) and time-bounded, non-extendable user impersonation (`absoluteExpiresAt`) with mandatory audit claims, rank-ceiling privilege-escalation locks, anti-chained-impersonation lock, and `admin:*` events captured by `@sea-auth/audit`.
+- Public API freeze, cross-package SemVer contract verification (`tests/api-freeze.test.ts`), expanded OWASP adversarial regression & 25-package Edge bundle audits, and complete `0.x -> v1.0.0` migration guide (`docs/MIGRATION_V1.md`) across all **45 workspace packages**.
+
+**Acceptance Criteria**:
+- Passing SAML XSW/XXE/replay, SCIM cross-tenant IDOR & filter-injection, and Admin impersonation & rank-ceiling adversarial tests in `tests/owasp-security-suite.test.ts`.
+- All **45 workspace packages** pass `npm run build:packages`, `npm run lint`, `npm run release:check`, and `tests/api-freeze.test.ts` with complete `0.x -> 1.0.0` migration guides.
+
+

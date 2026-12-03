@@ -349,7 +349,8 @@ async function exchangeAuthorizationCode(provider, code, codeVerifier, fetchImpl
     accept: "application/json"
   };
   if (provider.tokenAuthMethod === "client_secret_basic" && provider.clientSecret) {
-    const basic = Buffer.from(`${provider.clientId}:${provider.clientSecret}`, "utf8").toString("base64");
+    const credentialsBytes = new TextEncoder().encode(`${provider.clientId}:${provider.clientSecret}`);
+    const basic = (0, import_sea_auth3.bytesToBase64)(credentialsBytes);
     headers["authorization"] = `Basic ${basic}`;
   } else {
     form.set("client_id", provider.clientId);

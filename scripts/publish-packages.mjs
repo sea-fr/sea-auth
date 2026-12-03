@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * Topological Multi-Registry Package Publisher for Sea Auth (32 Workspace Packages)
+ * Topological Multi-Registry Package Publisher for Sea Auth (45 Workspace Packages)
  *
- * Publishes all 32 Sea Auth packages in strict topological dependency order from the
+ * Publishes all 45 Sea Auth packages in strict topological dependency order from the
  * public open-source repository (https://github.com/sea-fr/sea-auth) to:
  *   1. npm Public Registry (https://registry.npmjs.org/) with Sigstore provenance
  *   2. GitHub Packages Registry (https://npm.pkg.github.com/)
@@ -47,6 +47,9 @@ export const TOPOLOGICAL_PUBLISH_TIERS = [
       '@sea-auth/mysql',
       '@sea-auth/mongodb',
       '@sea-auth/redis',
+      '@sea-auth/d1',
+      '@sea-auth/libsql',
+      '@sea-auth/upstash',
       '@sea-auth/drizzle',
       '@sea-auth/prisma',
       '@sea-auth/oauth',
@@ -54,11 +57,20 @@ export const TOPOLOGICAL_PUBLISH_TIERS = [
       '@sea-auth/otp',
       '@sea-auth/two-factor',
       '@sea-auth/passkey',
+      '@sea-auth/api-keys',
+      '@sea-auth/jwt',
+      '@sea-auth/audit',
+      '@sea-auth/saml',
+      '@sea-auth/scim',
+      '@sea-auth/admin',
+      '@sea-auth/react',
+      '@sea-auth/svelte',
+      '@sea-auth/vue',
     ],
   },
   {
     tier: 4,
-    label: 'OAuth Providers, 10 Framework Integrations & Developer CLI',
+    label: 'OAuth Providers, Framework Integrations, UI Kits & Developer CLI',
     packages: [
       '@sea-auth/google',
       '@sea-auth/github',
@@ -74,6 +86,7 @@ export const TOPOLOGICAL_PUBLISH_TIERS = [
       '@sea-auth/fastify',
       '@sea-auth/forge-fr',
       '@sea-auth/zee',
+      '@sea-auth/ui',
       '@sea-auth/cli',
     ],
   },

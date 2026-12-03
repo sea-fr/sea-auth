@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Synchronizes open-source repository, homepage, issue tracker, and npm publishConfig
- * metadata across all 32 workspace packages for https://github.com/sea-fr/sea-auth.
+ * metadata across all 45 workspace packages for https://github.com/sea-fr/sea-auth.
  */
 import fs from 'node:fs';
 import path from 'node:path';

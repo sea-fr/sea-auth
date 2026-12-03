@@ -1,6 +1,6 @@
-# Sea Auth — Advanced Authentication Plugins (Phase 5)
+# Sea Auth — Authentication, Enterprise SSO, API Security & Audit Plugins (Phases 5, 12 & 13)
 
-Phase 5 introduces 9 official, zero-core-bloat authentication plugin packages built strictly on top of the Phase 1 `definePlugin` + Kahn DAG `PluginManager` contract. `packages/core` remains untouched (`@noble/hashes` only).
+Sea Auth ships 15 official plugin packages built strictly on top of the Phase 1 `definePlugin` + Kahn DAG `PluginManager` contract. `packages/core` remains untouched (`@noble/hashes` only).
 
 ---
 
@@ -16,7 +16,13 @@ sea-auth (Core Kernel)
  ├── @sea-auth/magic-link
  ├── @sea-auth/otp              (emailOtpPlugin / phoneOtpPlugin presets)
  ├── @sea-auth/two-factor       (RFC 6238 TOTP + single-use hashed backup codes)
- └── @sea-auth/passkey          (W3C WebAuthn / FIDO2 ES256 & RS256 + device management)
+ ├── @sea-auth/passkey          (W3C WebAuthn / FIDO2 ES256 & RS256 + device management)
+ ├── @sea-auth/api-keys         (Phase 12 — Scoped prefixed API keys + RBAC least-privilege)
+ ├── @sea-auth/jwt              (Phase 12 — Stateless EdDSA/ES256 JWT + JWKS auto-rotation)
+ ├── @sea-auth/audit            (Phase 12 — Hash-chained EventBus audit logs + OTel spans)
+ ├── @sea-auth/saml             (Phase 13 — SAML 2.0 SP, Exc-C14N & XSW/XXE defenses)
+ ├── @sea-auth/scim             (Phase 13 — Tenant-isolated SCIM 2.0 Users & Groups -> RBAC)
+ └── @sea-auth/admin            (Phase 13 — Audited ban/role & time-bounded impersonation)
 ```
 
 ---
@@ -34,6 +40,12 @@ sea-auth (Core Kernel)
 | `@sea-auth/otp` | Unified Email OTP & Phone OTP (E.164) with presets | `POST /otp/email/send`, `POST /otp/email/verify`, `POST /otp/phone/send`, `POST /otp/phone/verify` |
 | `@sea-auth/two-factor` | RFC 6238 TOTP + AES-256-GCM at-rest secrets + backup codes | `POST /two-factor/setup`, `POST /two-factor/verify-setup`, `POST /two-factor/verify`, `POST /two-factor/disable` |
 | `@sea-auth/passkey` | WebAuthn / FIDO2 passkeys (`ES256`, `RS256`) & trusted device management | `POST /passkey/register/options`, `POST /passkey/register/verify`, `POST /passkey/authenticate/options`, `POST /passkey/authenticate/verify`, `GET /passkey/list` |
+| `@sea-auth/api-keys` | Prefixed SHA-256 API keys, per-key rate limits, rotation & RBAC enforcement | `GET /api-keys`, `POST /api-keys`, `POST /api-keys/revoke`, `POST /api-keys/rotate`, `POST /api-keys/verify` |
+| `@sea-auth/jwt` | Web Crypto `EdDSA`/`ES256` JWT issuance, key rotation & remote JWKS verification | `GET /.well-known/jwks.json`, `POST /jwt/token`, `POST /jwt/verify`, `POST /jwt/rotate` |
+| `@sea-auth/audit` | Tamper-evident hash-chained audit logs, SQL/HMAC-webhook sinks & OpenTelemetry hooks | `GET /audit/logs` |
+| `@sea-auth/saml` | Enterprise SAML 2.0 SP (Okta, Entra ID, Google Workspace) with Exc-C14N & XSW defenses | `GET /saml/:provider/metadata`, `GET /saml/:provider/login`, `POST /saml/:provider/acs` |
+| `@sea-auth/scim` | Tenant-isolated SCIM 2.0 (`RFC 7643`/`7644`) provisioning synced to `@sea-auth/rbac` Teams | `/scim/v2/ServiceProviderConfig`, `/scim/v2/Schemas`, `/scim/v2/ResourceTypes`, `/scim/v2/Users`, `/scim/v2/Groups` |
+| `@sea-auth/admin` | Audited admin user management & time-bounded, non-extendable impersonation | `POST /admin/users/{ban,unban,set-role}`, `POST /admin/impersonate`, `POST /admin/impersonate/stop`, `GET /admin/impersonate/status` |
 
 ---
 
@@ -61,3 +73,13 @@ sea-auth (Core Kernel)
    - Strict `clientDataJSON` (`type`, `challenge`, exact `origin`) and binary `authenticatorData` (`SHA-256(rpId)`, `UP`, `UV` flags) validation.
    - Real Web Crypto `ES256` (IEEE P1363 + ASN.1 DER normalization) and `RS256` signature verification over `authenticatorData || SHA-256(clientDataJSON)`.
    - Monotonic `signCount` clone detection (`SECURITY_SUSPICIOUS_ACTIVITY`) and ownership-checked device management (`listPasskeys`, `renamePasskey`, `deletePasskey`).
+
+5. **Scoped API Keys, Stateless JWTs & Tamper-Evident Audit Logs (Phase 12)**:
+   - `@sea-auth/api-keys`: Returns plaintext keys once on issuance, stores only SHA-256 hashes (`keyHash`), enforces sliding-window per-key rate limits and organization boundaries, and evaluates live `@sea-auth/rbac` least-privilege rules.
+   - `@sea-auth/jwt`: Signs compact JWTs exclusively with `EdDSA` / `ES256`, rotates active keys with grace-window overlap, rejects `alg: "none"`, HMAC confusion, and embedded `jwk`/`jku`/`x5u`/`x5c` headers, and blocks non-HTTPS/private/metadata JWKS URLs.
+   - `@sea-auth/audit`: Subscribes to `SeaAuthEventBus` with serialized SHA-256 hash chaining (`verifyAuditChain`), recursive secret redaction, parameterized SQL persistence, SSRF-safe HMAC-SHA256 webhook delivery, OpenTelemetry span hooks, and fail-closed `GET /audit/logs`.
+
+6. **Enterprise SAML 2.0, SCIM 2.0 & Audited Admin Impersonation (Phase 13)**:
+   - `@sea-auth/saml`: Strict Web Standard XML parser blocking `<!DOCTYPE`/`<!ENTITY` XXE injection, Exclusive XML C14N (`exc-c14n#`), XSW1–XSW8 topological validation, certificate pinning, SP-initiated `InResponseTo` single-use CSRF binding, and assertion replay cache.
+   - `@sea-auth/scim`: SHA-256 hashed tenant-bound Bearer tokens (`sa_scim_*`), strict cross-tenant IDOR isolation (`404` across org boundaries), allowlisted RFC 7644 filter compiler blocking prototype properties, and automatic session revocation on deprovision.
+   - `@sea-auth/admin`: Strict role rank-ceiling privilege-escalation locks, immediate active session invalidation on ban, anti-chained-impersonation lock, and non-extendable `absoluteExpiresAt` impersonation TTL with mandatory audit claims.
