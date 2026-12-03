@@ -285,6 +285,11 @@ on:
         required: false
         default: ''
         type: string
+      npm_scope:
+        description: 'Optional npm scope override for staging (e.g. your npm username if @sea-auth org is not created yet; leave empty for sea-auth / @sea-auth/*)'
+        required: false
+        default: ''
+        type: string
       wave:
         description: 'npm 25/24h publish wave (auto=up to 25 unpublished, wave-1=Day 1 [23 pkgs], wave-2=Day 2 [22 pkgs], all=45 pkgs)'
         required: true
@@ -331,8 +336,14 @@ jobs:
           node-version: '22.x'
           registry-url: 'https://registry.npmjs.org'
 
-      - name: Upgrade npm to latest
-        run: npm install -g npm@latest
+      - name: Sanitize .npmrc (remove deprecated always-auth config injected by setup-node)
+        run: |
+          if [ -n "\${NPM_CONFIG_USERCONFIG:-}" ] && [ -f "$NPM_CONFIG_USERCONFIG" ]; then
+            sed -i '/always-auth/d' "$NPM_CONFIG_USERCONFIG" || true
+          fi
+          if [ -f "$HOME/.npmrc" ]; then
+            sed -i '/always-auth/d' "$HOME/.npmrc" || true
+          fi
 
       - name: Install dependencies & build all 45 packages
         run: npm install --legacy-peer-deps && npm run build:packages && npm run release:check
@@ -343,6 +354,7 @@ jobs:
           NPM_OTP: \${{ inputs.otp || '' }}
           NPM_PUBLISH_TAG: \${{ inputs.dist_tag || 'staging' }}
           NPM_STAGING_SUFFIX: \${{ inputs.staging_suffix || '' }}
+          NPM_SCOPE: \${{ inputs.npm_scope || '' }}
           WAVE_MODE: \${{ inputs.wave || 'auto' }}
           MAX_PKGS: \${{ inputs.max_packages || '25' }}
           DRY_RUN: \${{ inputs.dry_run || 'false' }}
@@ -353,7 +365,7 @@ jobs:
           elif [ "$DRY_RUN" = "true" ]; then
             node scripts/publish-packages.mjs --target npm --tag "$NPM_PUBLISH_TAG" --wave "$WAVE_MODE" --max-packages "$MAX_PKGS" --dry-run
           else
-            node scripts/publish-packages.mjs --target npm --tag "$NPM_PUBLISH_TAG" --wave "$WAVE_MODE" --max-packages "$MAX_PKGS" --confirm --provenance
+            node scripts/publish-packages.mjs --target npm --tag "$NPM_PUBLISH_TAG" --wave "$WAVE_MODE" --max-packages "$MAX_PKGS" --confirm
           fi
 
   publish-github-packages:
@@ -371,8 +383,14 @@ jobs:
           registry-url: 'https://npm.pkg.github.com'
           scope: '@sea-fr'
 
-      - name: Upgrade npm to latest
-        run: npm install -g npm@latest
+      - name: Sanitize .npmrc (remove deprecated always-auth config injected by setup-node)
+        run: |
+          if [ -n "\${NPM_CONFIG_USERCONFIG:-}" ] && [ -f "$NPM_CONFIG_USERCONFIG" ]; then
+            sed -i '/always-auth/d' "$NPM_CONFIG_USERCONFIG" || true
+          fi
+          if [ -f "$HOME/.npmrc" ]; then
+            sed -i '/always-auth/d' "$HOME/.npmrc" || true
+          fi
 
       - name: Install dependencies & build all 45 packages
         run: npm install --legacy-peer-deps && npm run build:packages && npm run release:check
