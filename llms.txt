@@ -53,7 +53,7 @@
 
 - [Database Abstraction Layer](https://sea-auth.dev/docs/database-overview) (`@sea-auth/adapters`): Use Sea Auth with native database drivers, Drizzle ORM, or Prisma ORM through a single consistent CoreDatabaseAdapter contract.
 - [Native Database Drivers & Redis](https://sea-auth.dev/docs/native-drivers) (`@sea-auth/postgres`): Configure PostgreSQL, MySQL, SQLite, MongoDB, and Redis hybrid session storage with parameterized queries and transactions.
-- [Edge & Serverless Databases (D1, Turso, Upstash)](https://sea-auth.dev/docs/edge-and-serverless-databases) (`@sea-auth/d1`): Deploy Sea Auth across Cloudflare Workers, Vercel Edge, Deno, and Bun using 22 Web Standard Edge packages alongside Cloudflare D1, Turso/libSQL, and HTTP-based Upstash Redis REST.
+- [Edge & Serverless Databases (D1, Turso, Upstash)](https://sea-auth.dev/docs/edge-and-serverless-databases) (`@sea-auth/d1`): Deploy Sea Auth across Cloudflare Workers, Vercel Edge, Deno, and Bun using 25 Web Standard Edge packages alongside Cloudflare D1, Turso/libSQL, and HTTP-based Upstash Redis REST.
 
 ### ORM Integrations
 

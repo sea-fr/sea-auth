@@ -4,7 +4,7 @@
 
 | Version | Supported | Notes |
 | --- | --- | --- |
-| `0.1.x` | Yes | Active release branch across all 32 workspace packages |
+| `0.1.x` | Yes | Active release branch across all 45 workspace packages |
 
 ## Security Architecture & Invariants
 

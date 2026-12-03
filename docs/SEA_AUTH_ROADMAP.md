@@ -138,7 +138,7 @@ Each phase must satisfy all Acceptance Criteria and pass TypeScript strict check
 ---
 
 ## Phase 11 — UI Component Kits & Framework Client Hooks (Completed)
-**Goal**: Close the frontend ergonomics gap identified in `SEA_AUTH_FEATURE_MATRIX.md` by shipping reactive framework hooks and accessible prebuilt UI components on top of `@sea-auth/client`.
+**Goal**: Close the frontend ergonomics gap identified in `docs/audits/SEA_AUTH_FEATURE_MATRIX.md` by shipping reactive framework hooks and accessible prebuilt UI components on top of `@sea-auth/client`.
 
 **Deliverables**:
 - Reactive framework bindings:

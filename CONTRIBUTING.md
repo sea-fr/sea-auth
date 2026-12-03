@@ -4,15 +4,16 @@ Thank you for contributing to **Sea Auth** — a lightweight, modular, TypeScrip
 
 ## Monorepo Workspace Structure
 
-Sea Auth is organized into 32 focused packages under `packages/`:
+Sea Auth is organized into 45 focused packages under `packages/`:
 
 - **Core Engine**: `packages/core` (`sea-auth`)
 - **Database Abstraction & Native Adapters**: `packages/database/{adapters,sqlite,postgres,mysql,mongodb,redis}`
+- **Edge & Serverless Database Adapters**: `packages/database/{d1,libsql,upstash}`
 - **ORM Adapters**: `packages/database/orm/{drizzle,prisma}`
 - **Official Framework Integrations**: `packages/integrations/{http,seakit,sveltekit,nextjs,nuxt,hono,elysia,express,fastify,forge-fr,zee}`
-- **Authentication Plugins**: `packages/plugins/{oauth,google,github,microsoft,facebook,magic-link,otp,two-factor,passkey}`
+- **Authentication, API Security & Enterprise Plugins**: `packages/plugins/{oauth,google,github,microsoft,facebook,magic-link,otp,two-factor,passkey,api-keys,jwt,audit,saml,scim,admin}`
 - **Authorization**: `packages/rbac` (`@sea-auth/rbac`)
-- **Client SDK & CLI**: `packages/client` (`@sea-auth/client`), `packages/cli` (`@sea-auth/cli`)
+- **Client SDK, Frontend Hooks, UI Kits & CLI**: `packages/client` (`@sea-auth/client`), `packages/{react,svelte,vue,ui}`, `packages/cli` (`@sea-auth/cli`)
 
 ## Local Development & Verification Workflow
 
@@ -20,7 +21,7 @@ Sea Auth is organized into 32 focused packages under `packages/`:
    ```bash
    npm run build:packages
    ```
-2. **Run Strict TypeScript Typechecking Across All 32 Packages**:
+2. **Run Strict TypeScript Typechecking Across All 45 Packages**:
    ```bash
    npm run lint
    ```

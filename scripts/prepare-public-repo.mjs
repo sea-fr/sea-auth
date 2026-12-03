@@ -27,11 +27,6 @@ const ROOT_OSS_FILES = [
   'CODE_OF_CONDUCT.md',
   'CHANGELOG.md',
   '.env.example',
-  'SEA_AUTH_FEATURE_MATRIX.md',
-  'FORGEJS_INTEGRATION_AUDIT.md',
-  'ZEE_INTEGRATION_AUDIT.md',
-  'SEA_AUTH_FRAMEWORK_ADAPTER_CONTRACT.md',
-  'FRAMEWORK_INTEGRATION_GAP_ANALYSIS.md',
 ];
 
 const PUBLIC_SCRIPTS = [
@@ -519,8 +514,8 @@ Explore interactive guides, live API playground, security audits, and adapter be
 - **Live Website & Interactive Workbench**: [https://sea-auth.pages.dev](https://sea-auth.pages.dev)
 - **Interactive Workbench Modules**: [https://sea-auth.pages.dev/workbench](https://sea-auth.pages.dev/workbench)
 - **In-Repo Architecture & Roadmaps**: [\`docs/\`](./docs)
-- **Feature & Competitor Matrix**: [\`SEA_AUTH_FEATURE_MATRIX.md\`](./SEA_AUTH_FEATURE_MATRIX.md)
-- **Framework Adapter Contract**: [\`SEA_AUTH_FRAMEWORK_ADAPTER_CONTRACT.md\`](./SEA_AUTH_FRAMEWORK_ADAPTER_CONTRACT.md)
+- **Feature & Competitor Matrix**: [\`docs/audits/SEA_AUTH_FEATURE_MATRIX.md\`](./docs/audits/SEA_AUTH_FEATURE_MATRIX.md)
+- **Framework Adapter Contract**: [\`docs/audits/SEA_AUTH_FRAMEWORK_ADAPTER_CONTRACT.md\`](./docs/audits/SEA_AUTH_FRAMEWORK_ADAPTER_CONTRACT.md)
 - **AI Agent Index (\`llm.txt\`)**: [https://sea-auth.pages.dev/llm.txt](https://sea-auth.pages.dev/llm.txt) ([in-repo copy](./docs/llms/llm.txt))
 - **AI Agent Full Corpus (\`llm-full.txt\`)**: [https://sea-auth.pages.dev/llm-full.txt](https://sea-auth.pages.dev/llm-full.txt) ([in-repo copy](./docs/llms/llm-full.txt))
 

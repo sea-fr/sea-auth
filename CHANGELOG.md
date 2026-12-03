@@ -48,4 +48,4 @@ This project adheres to [Semantic Versioning](https://semver.org/).
   - Added `@sea-auth/admin` (`adminPlugin`) for audited user administration (`banUser`, `unbanUser`, `setUserRole`, `revokeUserSessions`, `deleteUser`) and time-bounded, non-extendable user impersonation (`absoluteExpiresAt`) with mandatory audit claims, rank-ceiling privilege-escalation locks, anti-chained-impersonation protection, immediate session revocation on ban, and `saml:*`/`scim:*`/`admin:*` audit coverage in `@sea-auth/audit`.
   - Finalized `v1.0.0` GA readiness with `docs/MIGRATION_V1.md` (`0.x -> 1.0.0` migration & API freeze reference), cross-package SemVer contract verification (`tests/api-freeze.test.ts`), expanded OWASP regression checks, **25 Edge-compatible packages**, and **45 workspace packages** passing `npm run release:check`.
 
-  - Verified **42 workspace packages**, **22 Edge-compatible packages**, **54 test files (213 tests)**, and expanded OWASP negative security regression coverage.
+  - Verified **45 workspace packages**, **25 Edge-compatible packages**, **58 test files (222 tests)**, and expanded OWASP negative security regression coverage.

@@ -26,7 +26,7 @@ Sea Auth is a lightweight, modular, TypeScript-first authentication framework de
 
 ### Current Workspace Version (v0.1.0) (`#current-release-scope`)
 
-The workspace implements Phases 1 through 12 across 42 TypeScript packages, including 6 ready-to-clone starter templates, Live-DB CI validation (PostgreSQL 16, MySQL 8.4, MongoDB 7, Redis 7), 22 Web Standard Edge-compatible packages, serverless adapters (D1, Turso/libSQL, Upstash), reactive React/Svelte/Vue bindings, WCAG AA UI component kits, Scoped API Keys, Asymmetric EdDSA/ES256 JWT + JWKS, and Hash-Chained Security Audit Logs ahead of v1.0.0.
+The workspace implements all 45 TypeScript packages across core, database, ORM, framework, plugin, enterprise SSO/provisioning, and frontend layers—including 6 ready-to-clone starter templates, Live-DB CI validation (PostgreSQL 16, MySQL 8.4, MongoDB 7, Redis 7), 25 Web Standard Edge-compatible packages, serverless adapters (D1, Turso/libSQL, Upstash), reactive React/Svelte/Vue bindings, WCAG AA UI component kits, Scoped API Keys, Asymmetric EdDSA/ES256 JWT + JWKS, Hash-Chained Security Audit Logs, Enterprise SAML 2.0, SCIM 2.0 Directory Provisioning, and Admin Impersonation.
 
 ---
 
@@ -667,11 +667,11 @@ const rateLimitStore = createRedisRateLimitStore({ redis: redisClient });
 - **Category**: Database
 - **Package**: `@sea-auth/d1`
 - **Exported Symbols**: `createD1Adapter`, `createLibSqlAdapter`, `createUpstashRedisClient`, `createUpstashSessionRepository`, `createUpstashRateLimitStore`, `createHybridUpstashAdapter`
-- **Summary**: Deploy Sea Auth across Cloudflare Workers, Vercel Edge, Deno, and Bun using 22 Web Standard Edge packages alongside Cloudflare D1, Turso/libSQL, and HTTP-based Upstash Redis REST.
+- **Summary**: Deploy Sea Auth across Cloudflare Workers, Vercel Edge, Deno, and Bun using 25 Web Standard Edge packages alongside Cloudflare D1, Turso/libSQL, and HTTP-based Upstash Redis REST.
 
-### 1. Web Standard Edge Runtime Compatibility (Phase 10) (`#web-standard-edge-runtime`)
+### 1. Web Standard Edge Runtime Compatibility (`#web-standard-edge-runtime`)
 
-All 22 Edge-targeted packages (sea-auth, @sea-auth/adapters, @sea-auth/http, @sea-auth/hono, @sea-auth/seakit, @sea-auth/oauth + provider plugins, @sea-auth/magic-link, @sea-auth/otp, @sea-auth/two-factor, @sea-auth/passkey, @sea-auth/api-keys, @sea-auth/jwt, @sea-auth/audit, @sea-auth/rbac, @sea-auth/client, and the 3 serverless adapters) use pure Web Crypto and Web Standard Fetch APIs with zero node:* built-in imports, zero Node Buffer globals, and zero process lookups.
+All 25 Edge-targeted packages (sea-auth, @sea-auth/adapters, @sea-auth/http, @sea-auth/hono, @sea-auth/seakit, @sea-auth/oauth + provider plugins, @sea-auth/magic-link, @sea-auth/otp, @sea-auth/two-factor, @sea-auth/passkey, @sea-auth/api-keys, @sea-auth/jwt, @sea-auth/audit, @sea-auth/saml, @sea-auth/scim, @sea-auth/admin, @sea-auth/rbac, @sea-auth/client, and the 3 serverless adapters) use pure Web Crypto and Web Standard Fetch APIs with zero node:* built-in imports, zero Node Buffer globals, and zero process lookups.
 
 | Adapter Package | Target Platform | Transport & Atomic Guarantees |
 | --- | --- | --- |
@@ -753,7 +753,7 @@ export const edgeDatabase = createHybridUpstashAdapter(primaryDb, upstashRedis, 
 });
 ```
 
-> **Edge Runtime Verification Guarantee**: tests/edge-compatibility.test.ts continuously bundles all 22 Edge packages via esbuild platform: "neutral" and runs end-to-end SeaAuth + Hono + D1 + Upstash + OAuth PKCE S256 smoke tests inside a strict vm sandbox stripped of Buffer, process, and require.
+> **Edge Runtime Verification Guarantee**: tests/edge-compatibility.test.ts continuously bundles all 25 Edge packages via esbuild platform: "neutral" and runs end-to-end SeaAuth + Hono + D1 + Upstash + OAuth PKCE S256 smoke tests inside a strict vm sandbox stripped of Buffer, process, and require.
 
 ---
 
