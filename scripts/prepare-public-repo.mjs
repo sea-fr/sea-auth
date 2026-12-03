@@ -101,12 +101,16 @@ export function buildPublicRootPackageJson() {
       bench: 'node scripts/benchmark-phase8.mjs',
       'bench:db': 'node scripts/benchmark-adapters.mjs',
       'release:check': 'node scripts/verify-release.mjs',
-      'release:publish:dry-run': 'node scripts/publish-packages.mjs --target both --wave all --dry-run',
-      'release:publish:npm': 'node scripts/publish-packages.mjs --target npm --wave auto --max-packages 25 --confirm',
-      'release:publish:npm:wave-1': 'node scripts/publish-packages.mjs --target npm --wave wave-1 --max-packages 25 --confirm',
-      'release:publish:npm:wave-2': 'node scripts/publish-packages.mjs --target npm --wave wave-2 --max-packages 25 --confirm',
-      'release:publish:github': 'node scripts/publish-packages.mjs --target github --wave all --confirm',
-      'release:publish:all': 'node scripts/publish-packages.mjs --target both --wave auto --max-packages 25 --confirm',
+      'release:publish:dry-run': 'node scripts/publish-packages.mjs --target both --tag staging --wave all --dry-run',
+      'release:publish:staging': 'node scripts/publish-packages.mjs --target npm --tag staging --wave auto --max-packages 25 --confirm',
+      'release:publish:staging:wave-1': 'node scripts/publish-packages.mjs --target npm --tag staging --wave wave-1 --max-packages 25 --confirm',
+      'release:publish:staging:wave-2': 'node scripts/publish-packages.mjs --target npm --tag staging --wave wave-2 --max-packages 25 --confirm',
+      'release:publish:npm': 'node scripts/publish-packages.mjs --target npm --tag staging --wave auto --max-packages 25 --confirm',
+      'release:publish:npm:wave-1': 'node scripts/publish-packages.mjs --target npm --tag staging --wave wave-1 --max-packages 25 --confirm',
+      'release:publish:npm:wave-2': 'node scripts/publish-packages.mjs --target npm --tag staging --wave wave-2 --max-packages 25 --confirm',
+      'release:publish:npm:latest': 'node scripts/publish-packages.mjs --target npm --tag latest --wave auto --max-packages 25 --confirm',
+      'release:publish:github': 'node scripts/publish-packages.mjs --target github --tag staging --wave all --confirm',
+      'release:publish:all': 'node scripts/publish-packages.mjs --target both --tag staging --wave auto --max-packages 25 --confirm',
     },
     dependencies: {
       '@noble/hashes': privatePkg.dependencies['@noble/hashes'],
@@ -243,7 +247,7 @@ jobs:
 }
 
 function buildPublicPublishWorkflow() {
-  return `name: Publish Packages to npm (25/24h Wave-Gated) & GitHub Packages
+  return `name: Publish Packages to npm Staging (25/24h Wave-Gated) & GitHub Packages
 
 on:
   release:
@@ -260,12 +264,27 @@ on:
       target:
         description: 'Target registry (both, npm, or github)'
         required: true
-        default: 'both'
+        default: 'npm'
         type: choice
         options:
-          - both
           - npm
+          - both
           - github
+      dist_tag:
+        description: 'npm dist-tag channel (staging by default so @latest is untouched)'
+        required: true
+        default: 'staging'
+        type: choice
+        options:
+          - staging
+          - next
+          - beta
+          - latest
+      staging_suffix:
+        description: 'Optional staging version suffix (e.g. "1" -> publishes 0.1.0-staging.1; leave empty to publish 0.1.0 under @staging)'
+        required: false
+        default: ''
+        type: string
       wave:
         description: 'npm 25/24h publish wave (auto=up to 25 unpublished, wave-1=Day 1 [23 pkgs], wave-2=Day 2 [22 pkgs], all=45 pkgs)'
         required: true
@@ -286,6 +305,11 @@ on:
         required: true
         default: false
         type: boolean
+      otp:
+        description: 'Optional 6-digit npm 2FA OTP code (only needed if NPM_TOKEN does not have Bypass 2FA / Automation enabled)'
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: read
@@ -294,7 +318,7 @@ permissions:
 
 jobs:
   publish-npm:
-    name: Publish to npm Registry (25-Package/24h Quota Safe)
+    name: Publish to npm Staging Registry (25-Package/24h Quota Safe)
     if: \${{ github.event_name != 'workflow_dispatch' || inputs.target == 'npm' || inputs.target == 'both' }}
     runs-on: ubuntu-latest
     steps:
@@ -313,20 +337,23 @@ jobs:
       - name: Install dependencies & build all 45 packages
         run: npm install --legacy-peer-deps && npm run build:packages && npm run release:check
 
-      - name: Publish wave to npm (respecting 25 packages / 24h rate limit)
+      - name: Publish wave to npm (default dist-tag = staging, respecting 25 packages / 24h rate limit)
         env:
           NODE_AUTH_TOKEN: \${{ secrets.NPM_TOKEN }}
+          NPM_OTP: \${{ inputs.otp || '' }}
+          NPM_PUBLISH_TAG: \${{ inputs.dist_tag || 'staging' }}
+          NPM_STAGING_SUFFIX: \${{ inputs.staging_suffix || '' }}
           WAVE_MODE: \${{ inputs.wave || 'auto' }}
           MAX_PKGS: \${{ inputs.max_packages || '25' }}
           DRY_RUN: \${{ inputs.dry_run || 'false' }}
         run: |
           if [ -z "$NODE_AUTH_TOKEN" ] && [ "$DRY_RUN" != "true" ]; then
             echo "Skipping live npm publish because NPM_TOKEN secret is not configured (running dry-run instead)."
-            node scripts/publish-packages.mjs --target npm --wave "$WAVE_MODE" --max-packages "$MAX_PKGS" --dry-run
+            node scripts/publish-packages.mjs --target npm --tag "$NPM_PUBLISH_TAG" --wave "$WAVE_MODE" --max-packages "$MAX_PKGS" --dry-run
           elif [ "$DRY_RUN" = "true" ]; then
-            node scripts/publish-packages.mjs --target npm --wave "$WAVE_MODE" --max-packages "$MAX_PKGS" --dry-run
+            node scripts/publish-packages.mjs --target npm --tag "$NPM_PUBLISH_TAG" --wave "$WAVE_MODE" --max-packages "$MAX_PKGS" --dry-run
           else
-            node scripts/publish-packages.mjs --target npm --wave "$WAVE_MODE" --max-packages "$MAX_PKGS" --confirm --provenance
+            node scripts/publish-packages.mjs --target npm --tag "$NPM_PUBLISH_TAG" --wave "$WAVE_MODE" --max-packages "$MAX_PKGS" --confirm --provenance
           fi
 
   publish-github-packages:
@@ -354,12 +381,14 @@ jobs:
         env:
           NODE_AUTH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
           GITHUB_PACKAGES_SCOPE: 'sea-fr'
+          NPM_PUBLISH_TAG: \${{ inputs.dist_tag || 'staging' }}
+          NPM_STAGING_SUFFIX: \${{ inputs.staging_suffix || '' }}
           DRY_RUN: \${{ inputs.dry_run || 'false' }}
         run: |
           if [ "$DRY_RUN" = "true" ]; then
-            node scripts/publish-packages.mjs --target github --wave all --dry-run
+            node scripts/publish-packages.mjs --target github --tag "$NPM_PUBLISH_TAG" --wave all --dry-run
           else
-            node scripts/publish-packages.mjs --target github --wave all --confirm --no-provenance
+            node scripts/publish-packages.mjs --target github --tag "$NPM_PUBLISH_TAG" --wave all --confirm --no-provenance
           fi
 `;
 }

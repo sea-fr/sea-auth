@@ -4,7 +4,8 @@
  *
  * Publishes Sea Auth packages in strict topological dependency order from the
  * public open-source repository (https://github.com/sea-fr/sea-auth) to:
- *   1. npm Public Registry (https://registry.npmjs.org/) with Sigstore provenance
+ *   1. npm Registry (https://registry.npmjs.org/ or custom NPM_STAGING_REGISTRY)
+ *      — configured by default to publish to the `staging` dist-tag (`--tag staging`)
  *   2. GitHub Packages Registry (https://npm.pkg.github.com/)
  *
  * Respects npm's 25-package per 24-hour rate limit by organizing the 45 topological
@@ -19,11 +20,12 @@
  *     registry, skips any package whose version is already published, and publishes at
  *     most 25 remaining packages in a single 24-hour run.
  *
- * Usage:
+ * Usage (Staging Default):
  *   node scripts/publish-packages.mjs --dry-run
- *   node scripts/publish-packages.mjs --target npm --wave wave-1 --confirm
- *   node scripts/publish-packages.mjs --target npm --wave wave-2 --confirm
- *   node scripts/publish-packages.mjs --target npm --wave auto --max-packages 25 --confirm
+ *   node scripts/publish-packages.mjs --target npm --tag staging --wave wave-1 --confirm
+ *   node scripts/publish-packages.mjs --target npm --tag staging --wave wave-2 --confirm
+ *   node scripts/publish-packages.mjs --target npm --tag staging --staging-suffix 1 --wave auto --confirm
+ *   node scripts/publish-packages.mjs --target npm --tag latest --wave auto --max-packages 25 --confirm
  *   node scripts/publish-packages.mjs --target github --wave all --confirm
  */
 import { spawnSync } from 'node:child_process';
@@ -32,6 +34,7 @@ import path from 'node:path';
 import { findAllWorkspacePackages, verifyWorkspaceReleaseReadiness } from './verify-release.mjs';
 
 export const NPM_DAILY_PACKAGE_LIMIT = 25;
+export const DEFAULT_NPM_PUBLISH_TAG = 'staging';
 
 /**
  * 4-Tier topological dependency order ensuring every upstream dependency is published
@@ -174,29 +177,66 @@ export function selectPackagesForWave(orderedPackages, waveMode = 'all') {
   return orderedPackages;
 }
 
-function parseCliArgs(argv) {
-  let target = 'npm'; // 'npm' | 'github' | 'both'
+/**
+ * Resolves the effective package version for staging or prerelease runs.
+ * - If stagingSuffix is empty, returns baseVersion (e.g., "0.1.0") published under `--tag staging`.
+ * - If stagingSuffix is provided (e.g., "1" or "staging.1" or "rc.1"), returns e.g. "0.1.0-staging.1".
+ */
+export function resolveEffectivePackageVersion(baseVersion, stagingSuffix = '') {
+  const cleanSuffix = String(stagingSuffix || '').trim().replace(/^-+/, '');
+  if (!cleanSuffix) {
+    return baseVersion;
+  }
+  const baseWithoutPrerelease = String(baseVersion).split('-')[0];
+  if (cleanSuffix.startsWith('staging.') || cleanSuffix === 'staging') {
+    return `${baseWithoutPrerelease}-${cleanSuffix}`;
+  }
+  return `${baseWithoutPrerelease}-staging.${cleanSuffix}`;
+}
+
+export function parseCliArgs(argv) {
+  let target = 'npm'; // 'npm' | 'staging' | 'github' | 'both'
   let confirm = false;
-  let tag = 'latest';
+  let tag = (process.env.NPM_PUBLISH_TAG || DEFAULT_NPM_PUBLISH_TAG).trim() || DEFAULT_NPM_PUBLISH_TAG;
   let provenance = process.env.GITHUB_ACTIONS === 'true';
   let wave = 'auto'; // 'auto' | 'wave-1' | 'wave-2' | 'all'
   let maxPackages = NPM_DAILY_PACKAGE_LIMIT;
   let delayMs = 1500;
   let checkRegistry = true;
+  let otp = (process.env.NPM_OTP || '').trim();
+  let stagingSuffix = (process.env.NPM_STAGING_SUFFIX || '').trim();
+  let customRegistry = (process.env.NPM_STAGING_REGISTRY || '').trim();
 
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--confirm') confirm = true;
     else if (arg === '--dry-run') confirm = false;
-    else if (arg === '--no-provenance') provenance = false;
+    else if (arg === '--staging') {
+      tag = 'staging';
+    } else if (arg === '--production' || arg === '--latest') {
+      tag = 'latest';
+    } else if (arg === '--no-provenance') provenance = false;
     else if (arg === '--provenance') provenance = true;
     else if (arg === '--no-check-registry') checkRegistry = false;
     else if (arg === '--check-registry') checkRegistry = true;
     else if (arg === '--target' && argv[i + 1]) {
       target = argv[i + 1];
+      if (target === 'staging') {
+        target = 'npm';
+        tag = 'staging';
+      }
       i += 1;
-    } else if (arg === '--tag' && argv[i + 1]) {
-      tag = argv[i + 1];
+    } else if ((arg === '--tag' || arg === '--channel') && argv[i + 1]) {
+      tag = argv[i + 1].trim();
+      i += 1;
+    } else if (arg === '--staging-suffix' && argv[i + 1]) {
+      stagingSuffix = argv[i + 1].trim();
+      if (!tag || tag === 'latest') {
+        tag = 'staging';
+      }
+      i += 1;
+    } else if (arg === '--registry' && argv[i + 1]) {
+      customRegistry = argv[i + 1].trim();
       i += 1;
     } else if (arg === '--wave' && argv[i + 1]) {
       wave = argv[i + 1];
@@ -207,11 +247,26 @@ function parseCliArgs(argv) {
     } else if (arg === '--delay-ms' && argv[i + 1]) {
       delayMs = Math.max(0, Number.parseInt(argv[i + 1], 10) || 0);
       i += 1;
+    } else if (arg === '--otp' && argv[i + 1]) {
+      otp = String(argv[i + 1]).trim();
+      i += 1;
     }
   }
 
   const dryRun = !confirm;
-  return { target, dryRun, tag, provenance, wave, maxPackages, delayMs, checkRegistry };
+  return {
+    target,
+    dryRun,
+    tag,
+    provenance,
+    wave,
+    maxPackages,
+    delayMs,
+    checkRegistry,
+    otp,
+    stagingSuffix,
+    customRegistry,
+  };
 }
 
 function sleepSync(ms) {
@@ -236,6 +291,43 @@ function isPackageVersionPublishedOnRegistry(pkgName, version, registryUrl) {
   return (res.stdout || '').trim() === version;
 }
 
+function rewriteInternalDependencyVersions(depMap, effectiveVersion) {
+  if (!depMap || typeof depMap !== 'object') return;
+  for (const depName of Object.keys(depMap)) {
+    if (depName === 'sea-auth' || depName.startsWith('@sea-auth/')) {
+      depMap[depName] = `^${effectiveVersion}`;
+    }
+  }
+}
+
+function formatEotpRemediationMessage(pkgName) {
+  return [
+    `\n================================================================================`,
+    `[sea-auth] npm EOTP Error while publishing "${pkgName}"`,
+    `================================================================================`,
+    `Why this happened:`,
+    `  The NPM_TOKEN configured in GitHub Secrets is a "Publish" or Granular token`,
+    `  that STILL requires interactive 2FA / browser OTP challenge ("EOTP").`,
+    `  Non-interactive CI runners (GitHub Actions) cannot open a browser or enter 2FA.`,
+    ``,
+    `How to fix permanently for GitHub Actions (Recommended):`,
+    `  1. Open https://www.npmjs.com -> Avatar -> Access Tokens -> Generate New Token`,
+    `     - If using Classic Token: Select type "Automation" (Automation tokens bypass 2FA in CI).`,
+    `     - If using Granular Access Token: Under Permissions -> Packages and scopes,`,
+    `       set Read and Write AND check "Bypass two-factor authentication (2FA)".`,
+    `     - Also check npm Profile -> Account Settings -> Two-Factor Authentication:`,
+    `       make sure "Require two-factor authentication for write actions" does NOT block`,
+    `       Automation tokens.`,
+    `  2. Copy the new token (npm_...) and update the repository secret:`,
+    `     https://github.com/sea-fr/sea-auth/settings/secrets/actions -> NPM_TOKEN`,
+    ``,
+    `Alternative (Manual run with 6-digit Authenticator OTP code):`,
+    `  - In GitHub Actions -> Run workflow -> fill the optional "otp" input, OR`,
+    `  - Run locally: node scripts/publish-packages.mjs --target npm --tag staging --wave auto --otp 123456 --confirm`,
+    `================================================================================\n`,
+  ].join('\n');
+}
+
 function publishSinglePackageToRegistry({
   pkgItem,
   registryUrl,
@@ -244,6 +336,8 @@ function publishSinglePackageToRegistry({
   tag,
   provenance,
   checkRegistry,
+  otp,
+  stagingSuffix,
 }) {
   const ghOwner = process.env.GITHUB_PACKAGES_SCOPE || 'sea-fr';
   const effectiveName =
@@ -255,11 +349,15 @@ function publishSinglePackageToRegistry({
         }`
       : pkgItem.name;
 
+  const effectiveVersion = resolveEffectivePackageVersion(pkgItem.version, stagingSuffix);
+
   if (!dryRun && checkRegistry) {
-    if (isPackageVersionPublishedOnRegistry(effectiveName, pkgItem.version, registryUrl)) {
+    if (isPackageVersionPublishedOnRegistry(effectiveName, effectiveVersion, registryUrl)) {
       return {
         status: 'SKIPPED_ALREADY_ON_REGISTRY',
         registry: registryLabel,
+        version: effectiveVersion,
+        tag,
         countedTowardQuota: false,
       };
     }
@@ -268,24 +366,40 @@ function publishSinglePackageToRegistry({
   const args = ['publish', '--access', 'public', '--registry', registryUrl, '--tag', tag];
   if (dryRun) {
     args.push('--dry-run');
-  } else if (provenance && registryLabel === 'npm') {
-    args.push('--provenance');
+  } else {
+    const isOfficialNpmRegistry = /^https:\/\/registry\.npmjs\.org\/?$/i.test(registryUrl);
+    if (provenance && registryLabel.startsWith('npm') && isOfficialNpmRegistry) {
+      args.push('--provenance');
+    }
+    if (otp && registryLabel.startsWith('npm')) {
+      args.push('--otp', otp);
+    }
   }
 
   const pkgJsonPath = path.join(pkgItem.dir, 'package.json');
   const originalContent = fs.readFileSync(pkgJsonPath, 'utf8');
+  let modifiedPackageJson = false;
 
   try {
-    if (registryLabel === 'github') {
+    if (registryLabel === 'github' || effectiveVersion !== pkgItem.version) {
       const parsed = JSON.parse(originalContent);
-      if (!dryRun && ghOwner) {
-        parsed.name = effectiveName;
+      if (registryLabel === 'github') {
+        if (!dryRun && ghOwner) {
+          parsed.name = effectiveName;
+        }
+        parsed.publishConfig = {
+          access: 'public',
+          registry: registryUrl,
+        };
       }
-      parsed.publishConfig = {
-        access: 'public',
-        registry: registryUrl,
-      };
+      if (effectiveVersion !== pkgItem.version) {
+        parsed.version = effectiveVersion;
+        rewriteInternalDependencyVersions(parsed.dependencies, effectiveVersion);
+        rewriteInternalDependencyVersions(parsed.peerDependencies, effectiveVersion);
+        rewriteInternalDependencyVersions(parsed.optionalDependencies, effectiveVersion);
+      }
       fs.writeFileSync(pkgJsonPath, `${JSON.stringify(parsed, null, 2)}\n`, 'utf8');
+      modifiedPackageJson = true;
     }
 
     const res = spawnSync('npm', args, {
@@ -300,6 +414,8 @@ function publishSinglePackageToRegistry({
         return {
           status: 'SKIPPED_ALREADY_PUBLISHED',
           registry: registryLabel,
+          version: effectiveVersion,
+          tag,
           countedTowardQuota: false,
         };
       }
@@ -307,22 +423,32 @@ function publishSinglePackageToRegistry({
         return {
           status: 'DEFERRED_NPM_24H_QUOTA_REACHED',
           registry: registryLabel,
+          version: effectiveVersion,
+          tag,
           countedTowardQuota: false,
           rateLimited: true,
         };
       }
+      if (/code EOTP|one-time password|npmjs\.com\/auth\/cli/i.test(stderr)) {
+        console.error(formatEotpRemediationMessage(pkgItem.name));
+        throw new Error(
+          `npm publish rejected with EOTP (2FA required) on ${pkgItem.name}. Replace NPM_TOKEN with an npm "Automation" token (or Granular token with "Bypass 2FA" enabled), or supply --otp <6-digit-code>.`
+        );
+      }
       throw new Error(
-        `Failed to publish ${pkgItem.name} to ${registryLabel} (exit ${res.status}):\n${stderr}`
+        `Failed to publish ${pkgItem.name}@${effectiveVersion} (tag=${tag}) to ${registryLabel} (exit ${res.status}):\n${stderr}`
       );
     }
 
     return {
-      status: dryRun ? 'DRY_RUN_OK' : 'PUBLISHED',
+      status: dryRun ? `DRY_RUN_OK (@${tag})` : `PUBLISHED (@${tag})`,
       registry: registryLabel,
+      version: effectiveVersion,
+      tag,
       countedTowardQuota: true,
     };
   } finally {
-    if (registryLabel === 'github') {
+    if (modifiedPackageJson) {
       fs.writeFileSync(pkgJsonPath, originalContent, 'utf8');
     }
   }
@@ -338,18 +464,23 @@ if (import.meta.url === `file://${process.argv[1]}`) {
 
   const allOrdered = getTopologicalPublishOrder();
   const waveFiltered = selectPackagesForWave(allOrdered, options.wave);
+  const sampleVersion = resolveEffectivePackageVersion(
+    waveFiltered[0]?.version || '0.1.0',
+    options.stagingSuffix
+  );
 
   console.log(
-    `\nSea Auth Topological Package Publisher (${waveFiltered.length}/${allOrdered.length} packages in wave=${options.wave} · maxPerRun=${options.maxPackages} · target=${options.target} · mode=${
+    `\nSea Auth Topological Package Publisher (${waveFiltered.length}/${allOrdered.length} packages in wave=${options.wave} · maxPerRun=${options.maxPackages} · target=${options.target} · tag=${options.tag} · version=${sampleVersion} · mode=${
       options.dryRun ? 'DRY-RUN' : 'LIVE PUBLISH'
     })\n`
   );
 
   const registries = [];
   if (options.target === 'npm' || options.target === 'both') {
+    const npmRegistryUrl = options.customRegistry || 'https://registry.npmjs.org/';
     registries.push({
-      label: 'npm',
-      url: 'https://registry.npmjs.org/',
+      label: options.tag === 'staging' ? 'npm (staging)' : `npm (${options.tag})`,
+      url: npmRegistryUrl,
       enforceDailyCap: options.wave !== 'all',
     });
   }
@@ -367,6 +498,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     let rateLimitedOnRegistry = false;
 
     for (const pkgItem of waveFiltered) {
+      const effectiveVersion = resolveEffectivePackageVersion(
+        pkgItem.version,
+        options.stagingSuffix
+      );
+
       if (
         rateLimitedOnRegistry ||
         (reg.enforceDailyCap && publishedInCurrentWindow >= options.maxPackages)
@@ -375,7 +511,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
           wave: `Wave ${pkgItem.wave}`,
           tier: `Tier ${pkgItem.tier}`,
           package: pkgItem.name,
-          version: pkgItem.version,
+          version: effectiveVersion,
+          tag: options.tag,
           registry: reg.label,
           status: `DEFERRED_NEXT_24H_WINDOW (limit ${options.maxPackages}/24h)`,
         });
@@ -390,6 +527,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         tag: options.tag,
         provenance: options.provenance,
         checkRegistry: options.checkRegistry,
+        otp: options.otp,
+        stagingSuffix: options.stagingSuffix,
       });
 
       if (outcome.rateLimited) {
@@ -406,7 +545,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         wave: `Wave ${pkgItem.wave}`,
         tier: `Tier ${pkgItem.tier}`,
         package: pkgItem.name,
-        version: pkgItem.version,
+        version: outcome.version,
+        tag: outcome.tag,
         registry: reg.label,
         status: outcome.status,
       });
@@ -415,7 +555,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
 
   console.table(results);
   console.log(
-    `\nCompleted topological publish (${options.dryRun ? 'dry-run verification' : 'live release'} · wave=${options.wave}).\n`
+    `\nCompleted topological publish (${options.dryRun ? 'dry-run verification' : 'live release'} · wave=${options.wave} · tag=${options.tag}).\n`
   );
 }
-
