@@ -101,10 +101,12 @@ export function buildPublicRootPackageJson() {
       bench: 'node scripts/benchmark-phase8.mjs',
       'bench:db': 'node scripts/benchmark-adapters.mjs',
       'release:check': 'node scripts/verify-release.mjs',
-      'release:publish:dry-run': 'node scripts/publish-packages.mjs --target both --dry-run',
-      'release:publish:npm': 'node scripts/publish-packages.mjs --target npm --confirm',
-      'release:publish:github': 'node scripts/publish-packages.mjs --target github --confirm',
-      'release:publish:all': 'node scripts/publish-packages.mjs --target both --confirm',
+      'release:publish:dry-run': 'node scripts/publish-packages.mjs --target both --wave all --dry-run',
+      'release:publish:npm': 'node scripts/publish-packages.mjs --target npm --wave auto --max-packages 25 --confirm',
+      'release:publish:npm:wave-1': 'node scripts/publish-packages.mjs --target npm --wave wave-1 --max-packages 25 --confirm',
+      'release:publish:npm:wave-2': 'node scripts/publish-packages.mjs --target npm --wave wave-2 --max-packages 25 --confirm',
+      'release:publish:github': 'node scripts/publish-packages.mjs --target github --wave all --confirm',
+      'release:publish:all': 'node scripts/publish-packages.mjs --target both --wave auto --max-packages 25 --confirm',
     },
     dependencies: {
       '@noble/hashes': privatePkg.dependencies['@noble/hashes'],
@@ -241,7 +243,7 @@ jobs:
 }
 
 function buildPublicPublishWorkflow() {
-  return `name: Publish Packages to npm & GitHub Packages
+  return `name: Publish Packages to npm (25/24h Wave-Gated) & GitHub Packages
 
 on:
   release:
@@ -249,10 +251,14 @@ on:
   push:
     tags:
       - 'v*'
+  schedule:
+    # Automatically runs every 24 hours at 01:30 UTC to publish any remaining Wave 2
+    # packages that were deferred by npm's 25-packages-per-24-hours rate limit.
+    - cron: '30 1 * * *'
   workflow_dispatch:
     inputs:
       target:
-        description: 'Target registry (npm, github, or both)'
+        description: 'Target registry (both, npm, or github)'
         required: true
         default: 'both'
         type: choice
@@ -260,6 +266,21 @@ on:
           - both
           - npm
           - github
+      wave:
+        description: 'npm 25/24h publish wave (auto=up to 25 unpublished, wave-1=Day 1 [23 pkgs], wave-2=Day 2 [22 pkgs], all=45 pkgs)'
+        required: true
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - wave-1
+          - wave-2
+          - all
+      max_packages:
+        description: 'Maximum packages to publish to npm in this 24-hour window (npm limit is 25)'
+        required: true
+        default: '25'
+        type: string
       dry_run:
         description: 'Run in dry-run verification mode without publishing'
         required: true
@@ -273,7 +294,7 @@ permissions:
 
 jobs:
   publish-npm:
-    name: Publish 45 Packages to npm Registry
+    name: Publish to npm Registry (25-Package/24h Quota Safe)
     if: \${{ github.event_name != 'workflow_dispatch' || inputs.target == 'npm' || inputs.target == 'both' }}
     runs-on: ubuntu-latest
     steps:
@@ -289,22 +310,28 @@ jobs:
       - name: Upgrade npm to latest
         run: npm install -g npm@latest
 
-      - name: Install dependencies & build packages
+      - name: Install dependencies & build all 45 packages
         run: npm install --legacy-peer-deps && npm run build:packages && npm run release:check
 
-      - name: Publish 45 packages in topological order to npm
+      - name: Publish wave to npm (respecting 25 packages / 24h rate limit)
         env:
           NODE_AUTH_TOKEN: \${{ secrets.NPM_TOKEN }}
+          WAVE_MODE: \${{ inputs.wave || 'auto' }}
+          MAX_PKGS: \${{ inputs.max_packages || '25' }}
+          DRY_RUN: \${{ inputs.dry_run || 'false' }}
         run: |
-          if [ "\${{ inputs.dry_run }}" = "true" ]; then
-            node scripts/publish-packages.mjs --target npm --dry-run
+          if [ -z "$NODE_AUTH_TOKEN" ] && [ "$DRY_RUN" != "true" ]; then
+            echo "Skipping live npm publish because NPM_TOKEN secret is not configured (running dry-run instead)."
+            node scripts/publish-packages.mjs --target npm --wave "$WAVE_MODE" --max-packages "$MAX_PKGS" --dry-run
+          elif [ "$DRY_RUN" = "true" ]; then
+            node scripts/publish-packages.mjs --target npm --wave "$WAVE_MODE" --max-packages "$MAX_PKGS" --dry-run
           else
-            node scripts/publish-packages.mjs --target npm --confirm --provenance
+            node scripts/publish-packages.mjs --target npm --wave "$WAVE_MODE" --max-packages "$MAX_PKGS" --confirm --provenance
           fi
 
   publish-github-packages:
     name: Publish 45 Packages to GitHub Packages (npm.pkg.github.com)
-    if: \${{ github.event_name != 'workflow_dispatch' || inputs.target == 'github' || inputs.target == 'both' }}
+    if: \${{ (github.event_name == 'release' || github.event_name == 'push') || (github.event_name == 'workflow_dispatch' && (inputs.target == 'github' || inputs.target == 'both')) }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -320,18 +347,19 @@ jobs:
       - name: Upgrade npm to latest
         run: npm install -g npm@latest
 
-      - name: Install dependencies & build packages
+      - name: Install dependencies & build all 45 packages
         run: npm install --legacy-peer-deps && npm run build:packages && npm run release:check
 
-      - name: Publish 45 packages in topological order to GitHub Packages
+      - name: Publish packages in topological order to GitHub Packages
         env:
           NODE_AUTH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
           GITHUB_PACKAGES_SCOPE: 'sea-fr'
+          DRY_RUN: \${{ inputs.dry_run || 'false' }}
         run: |
-          if [ "\${{ inputs.dry_run }}" = "true" ]; then
-            node scripts/publish-packages.mjs --target github --dry-run
+          if [ "$DRY_RUN" = "true" ]; then
+            node scripts/publish-packages.mjs --target github --wave all --dry-run
           else
-            node scripts/publish-packages.mjs --target github --confirm --no-provenance
+            node scripts/publish-packages.mjs --target github --wave all --confirm --no-provenance
           fi
 `;
 }
@@ -621,6 +649,7 @@ export function stagePublicRepository(outDir = path.join(rootDir, '.public-repo-
   if (fs.existsSync(prTemplate)) {
     fs.mkdirSync(path.join(outDir, '.github'), { recursive: true });
     fs.copyFileSync(prTemplate, path.join(outDir, '.github', 'PULL_REQUEST_TEMPLATE.md'));
+    fs.copyFileSync(prTemplate, path.join(outDir, '.github', 'pull_request_template.md'));
   }
   const workflowsOut = path.join(outDir, '.github', 'workflows');
   fs.mkdirSync(workflowsOut, { recursive: true });

@@ -73,10 +73,12 @@
     "bench": "node scripts/benchmark-phase8.mjs",
     "bench:db": "node scripts/benchmark-adapters.mjs",
     "release:check": "node scripts/verify-release.mjs",
-    "release:publish:dry-run": "node scripts/publish-packages.mjs --target both --dry-run",
-    "release:publish:npm": "node scripts/publish-packages.mjs --target npm --confirm",
-    "release:publish:github": "node scripts/publish-packages.mjs --target github --confirm",
-    "release:publish:all": "node scripts/publish-packages.mjs --target both --confirm"
+    "release:publish:dry-run": "node scripts/publish-packages.mjs --target both --wave all --dry-run",
+    "release:publish:npm": "node scripts/publish-packages.mjs --target npm --wave auto --max-packages 25 --confirm",
+    "release:publish:npm:wave-1": "node scripts/publish-packages.mjs --target npm --wave wave-1 --max-packages 25 --confirm",
+    "release:publish:npm:wave-2": "node scripts/publish-packages.mjs --target npm --wave wave-2 --max-packages 25 --confirm",
+    "release:publish:github": "node scripts/publish-packages.mjs --target github --wave all --confirm",
+    "release:publish:all": "node scripts/publish-packages.mjs --target both --wave auto --max-packages 25 --confirm"
   },
   "dependencies": {
     "@noble/hashes": "^2.4.0"
