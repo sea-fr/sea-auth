@@ -73,16 +73,16 @@
     "bench": "node scripts/benchmark-phase8.mjs",
     "bench:db": "node scripts/benchmark-adapters.mjs",
     "release:check": "node scripts/verify-release.mjs",
-    "release:publish:dry-run": "node scripts/publish-packages.mjs --target both --tag staging --wave all --dry-run",
-    "release:publish:staging": "node scripts/publish-packages.mjs --target npm --tag staging --wave auto --max-packages 25 --confirm",
-    "release:publish:staging:wave-1": "node scripts/publish-packages.mjs --target npm --tag staging --wave wave-1 --max-packages 25 --confirm",
-    "release:publish:staging:wave-2": "node scripts/publish-packages.mjs --target npm --tag staging --wave wave-2 --max-packages 25 --confirm",
-    "release:publish:npm": "node scripts/publish-packages.mjs --target npm --tag staging --wave auto --max-packages 25 --confirm",
-    "release:publish:npm:wave-1": "node scripts/publish-packages.mjs --target npm --tag staging --wave wave-1 --max-packages 25 --confirm",
-    "release:publish:npm:wave-2": "node scripts/publish-packages.mjs --target npm --tag staging --wave wave-2 --max-packages 25 --confirm",
-    "release:publish:npm:latest": "node scripts/publish-packages.mjs --target npm --tag latest --wave auto --max-packages 25 --confirm",
-    "release:publish:github": "node scripts/publish-packages.mjs --target github --tag staging --wave all --confirm",
-    "release:publish:all": "node scripts/publish-packages.mjs --target both --tag staging --wave auto --max-packages 25 --confirm"
+    "release:publish:dry-run": "node scripts/publish-packages.mjs --target both --stage --tag latest --wave all --dry-run",
+    "release:publish:staging": "node scripts/publish-packages.mjs --target npm --stage --tag latest --wave auto --max-packages 25 --confirm",
+    "release:publish:staging:wave-1": "node scripts/publish-packages.mjs --target npm --stage --tag latest --wave wave-1 --max-packages 25 --confirm",
+    "release:publish:staging:wave-2": "node scripts/publish-packages.mjs --target npm --stage --tag latest --wave wave-2 --max-packages 25 --confirm",
+    "release:publish:npm": "node scripts/publish-packages.mjs --target npm --stage --tag latest --wave auto --max-packages 25 --confirm",
+    "release:publish:npm:wave-1": "node scripts/publish-packages.mjs --target npm --stage --tag latest --wave wave-1 --max-packages 25 --confirm",
+    "release:publish:npm:wave-2": "node scripts/publish-packages.mjs --target npm --stage --tag latest --wave wave-2 --max-packages 25 --confirm",
+    "release:publish:npm:direct": "node scripts/publish-packages.mjs --target npm --no-stage --tag latest --wave auto --max-packages 25 --confirm",
+    "release:publish:github": "node scripts/publish-packages.mjs --target github --no-stage --tag latest --wave all --confirm",
+    "release:publish:all": "node scripts/publish-packages.mjs --target both --stage --tag latest --wave auto --max-packages 25 --confirm"
   },
   "dependencies": {
     "@noble/hashes": "^2.4.0"

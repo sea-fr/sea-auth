@@ -4,21 +4,22 @@
  *
  * Publishes Sea Auth packages in strict topological dependency order from the
  * public open-source repository (https://github.com/sea-fr/sea-auth) to:
- *   1. npm Registry (https://registry.npmjs.org/ or custom NPM_STAGING_REGISTRY)
- *      — configured by default to publish to the `staging` dist-tag (`--tag staging`)
+ *   1. npm Registry (https://registry.npmjs.org/) using `npm stage publish` by default
+ *      (npm's 2FA-deferred Staged Publishing area, supporting `E_STAGE_REQUIRED` tokens)
  *   2. GitHub Packages Registry (https://npm.pkg.github.com/)
  *
  * Respects npm's 25-package per 24-hour rate limit by organizing the 45 topological
  * packages into two dependency-safe waves (<= 25 packages each) and checking the
- * live registry first so already-published versions never consume the 24-hour quota:
+ * live registry + npm staging area first so already-published or already-staged
+ * versions never consume the 24-hour quota:
  *   - Wave 1 (23 packages, Day 1): Core, Bridges, RBAC, Client, all 8 DB adapters,
  *     Drizzle, Prisma, OAuth, Magic Link, OTP, Two-Factor, Passkey, API Keys, JWT, Audit.
  *   - Wave 2 (22 packages, Day 2 / +24h): Enterprise SAML/SCIM/Admin, React/Svelte/Vue/UI,
  *     Social OAuth Providers (Google, GitHub, Microsoft, Facebook), all 10 Framework
  *     Integrations, and Developer CLI.
  *   - Auto Mode (`--wave auto --max-packages 25`, default for npm): Inspects the live
- *     registry, skips any package whose version is already published, and publishes at
- *     most 25 remaining packages in a single 24-hour run.
+ *     registry and staged queue, skips any package whose version is already published or
+ *     staged, and stages at most 25 remaining packages in a single 24-hour run.
  */
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -27,7 +28,8 @@ import path from 'node:path';
 import { findAllWorkspacePackages, verifyWorkspaceReleaseReadiness } from './verify-release.mjs';
 
 export const NPM_DAILY_PACKAGE_LIMIT = 25;
-export const DEFAULT_NPM_PUBLISH_TAG = 'staging';
+export const DEFAULT_NPM_PUBLISH_TAG = 'latest';
+export const DEFAULT_NPM_STAGE_PUBLISH = true;
 
 /**
  * 4-Tier topological dependency order ensuring every upstream dependency is published
@@ -171,9 +173,7 @@ export function selectPackagesForWave(orderedPackages, waveMode = 'all') {
 }
 
 /**
- * Resolves the effective package version for staging or prerelease runs.
- * - If stagingSuffix is empty, returns baseVersion (e.g., "0.1.0") published under `--tag staging`.
- * - If stagingSuffix is provided (e.g., "1" or "staging.1" or "rc.1"), returns e.g. "0.1.0-staging.1".
+ * Resolves the effective package version for optional prerelease suffix runs.
  */
 export function resolveEffectivePackageVersion(baseVersion, stagingSuffix = '') {
   const cleanSuffix = String(stagingSuffix || '').trim().replace(/^-+/, '');
@@ -191,7 +191,10 @@ export function parseCliArgs(argv) {
   let target = 'npm'; // 'npm' | 'staging' | 'github' | 'both'
   let confirm = false;
   let tag = (process.env.NPM_PUBLISH_TAG || DEFAULT_NPM_PUBLISH_TAG).trim() || DEFAULT_NPM_PUBLISH_TAG;
-  let provenance = false; // Default false so staging/private/forked repos never fail OIDC provenance checks
+  let stage = process.env.NPM_STAGE_PUBLISH
+    ? process.env.NPM_STAGE_PUBLISH !== 'false'
+    : DEFAULT_NPM_STAGE_PUBLISH; // Uses `npm stage publish` by default
+  let provenance = false;
   let wave = 'auto'; // 'auto' | 'wave-1' | 'wave-2' | 'all'
   let maxPackages = NPM_DAILY_PACKAGE_LIMIT;
   let delayMs = 1500;
@@ -205,8 +208,10 @@ export function parseCliArgs(argv) {
     const arg = argv[i];
     if (arg === '--confirm') confirm = true;
     else if (arg === '--dry-run') confirm = false;
-    else if (arg === '--staging') {
-      tag = 'staging';
+    else if (arg === '--stage' || arg === '--staging') {
+      stage = true;
+    } else if (arg === '--no-stage' || arg === '--direct-publish') {
+      stage = false;
     } else if (arg === '--production' || arg === '--latest') {
       tag = 'latest';
     } else if (arg === '--no-provenance') provenance = false;
@@ -215,9 +220,9 @@ export function parseCliArgs(argv) {
     else if (arg === '--check-registry') checkRegistry = true;
     else if (arg === '--target' && argv[i + 1]) {
       target = argv[i + 1];
-      if (target === 'staging') {
+      if (target === 'staging' || target === 'stage') {
         target = 'npm';
-        tag = 'staging';
+        stage = true;
       }
       i += 1;
     } else if ((arg === '--tag' || arg === '--channel') && argv[i + 1]) {
@@ -225,9 +230,6 @@ export function parseCliArgs(argv) {
       i += 1;
     } else if (arg === '--staging-suffix' && argv[i + 1]) {
       stagingSuffix = argv[i + 1].trim();
-      if (!tag || tag === 'latest') {
-        tag = 'staging';
-      }
       i += 1;
     } else if (arg === '--registry' && argv[i + 1]) {
       customRegistry = argv[i + 1].trim();
@@ -255,6 +257,7 @@ export function parseCliArgs(argv) {
     target,
     dryRun,
     tag,
+    stage,
     provenance,
     wave,
     maxPackages,
@@ -305,6 +308,27 @@ export function buildCleanNpmEnv() {
   return env;
 }
 
+/**
+ * Resolves the CLI runner for `npm stage publish`.
+ * - If global `npm` supports `npm stage` (npm v12+), uses `npm` directly.
+ * - If global `npm` is older (e.g. npm v10), uses `npx -y npm@latest` so `npm stage publish` works seamlessly.
+ */
+let cachedNpmStageRunner = null;
+export function resolveNpmStageRunner(cleanEnv) {
+  if (cachedNpmStageRunner) return cachedNpmStageRunner;
+  const check = spawnSync('npm', ['stage', '--help'], {
+    stdio: 'pipe',
+    encoding: 'utf8',
+    env: cleanEnv,
+  });
+  if (check.status === 0) {
+    cachedNpmStageRunner = { cmd: 'npm', baseArgs: [] };
+  } else {
+    cachedNpmStageRunner = { cmd: 'npx', baseArgs: ['-y', 'npm@latest'] };
+  }
+  return cachedNpmStageRunner;
+}
+
 function sleepSync(ms) {
   if (ms <= 0) return;
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
@@ -326,6 +350,41 @@ function isPackageVersionPublishedOnRegistry(pkgName, version, registryUrl, clea
   );
   if (res.status !== 0) return false;
   return (res.stdout || '').trim() === version;
+}
+
+/**
+ * Queries `npm stage list --json` once to discover any `pkgName@version` already staged
+ * in npm's staging area so re-runs skip already-staged packages cleanly.
+ */
+function fetchAlreadyStagedSet(registryUrl, cleanEnv) {
+  const stagedSet = new Set();
+  try {
+    const runner = resolveNpmStageRunner(cleanEnv);
+    const res = spawnSync(
+      runner.cmd,
+      [...runner.baseArgs, 'stage', 'list', '--json', '--registry', registryUrl, '--loglevel=error'],
+      {
+        stdio: 'pipe',
+        encoding: 'utf8',
+        env: cleanEnv,
+      }
+    );
+    if (res.status === 0 && res.stdout) {
+      const items = JSON.parse(res.stdout);
+      if (Array.isArray(items)) {
+        for (const item of items) {
+          const name = item.package || item.name;
+          const ver = item.version;
+          if (name && ver) {
+            stagedSet.add(`${name}@${ver}`);
+          }
+        }
+      }
+    }
+  } catch {
+    // Ignore if token or registry does not support stage list
+  }
+  return stagedSet;
 }
 
 function rewriteInternalDependencyVersions(depMap, effectiveVersion, npmScope = '') {
@@ -383,14 +442,13 @@ function formatNpmDiagnosticHint(pkgName, errorSummary) {
   if (/E403/i.test(errorSummary)) {
     return [
       `\n[Diagnostic Hint — Permission / Scope / Package Name (E403)]`,
-      `  npm returned 403 Forbidden while publishing "${pkgName}". Common causes:`,
+      `  npm returned 403 Forbidden while publishing/staging "${pkgName}". Common causes:`,
       `  1. Granular Token Scope: In npmjs.com -> Access Tokens, ensure your token grants "Read and write"`,
-      `     to "All packages" (so both unscoped "sea-auth" and scoped "@sea-auth/*" are allowed) AND`,
-      `     "Bypass two-factor authentication (2FA)" is checked.`,
-      `  2. @sea-auth Organization: If publishing "@sea-auth/*" fails with E403/E404, make sure the`,
+      `     to "All packages" (so both unscoped "sea-auth" and scoped "@sea-auth/*" are allowed).`,
+      `  2. @sea-auth Organization: If staging "@sea-auth/*" fails with E403/E404, make sure the`,
       `     "sea-auth" Organization exists on https://www.npmjs.com/org/create (Free Unlimited Public Packages).`,
       `  3. Unscoped name collision: If npm blocks unscoped "sea-auth" due to similarity with another package`,
-      `     or you want to test under your own npm username/org scope first, pass --npm-scope <your-scope>.`,
+      `     or you want to stage under your own npm username/org scope first, pass --npm-scope <your-scope>.`,
     ].join('\n');
   }
   if (/E404/i.test(errorSummary) && pkgName.startsWith('@')) {
@@ -399,7 +457,7 @@ function formatNpmDiagnosticHint(pkgName, errorSummary) {
       `\n[Diagnostic Hint — Scope Not Found (E404) for ${scopeName}]`,
       `  The scope/organization "${scopeName}" does not exist on npmjs.com yet, or NPM_TOKEN lacks write access.`,
       `  -> Create the free public organization "${scopeName.replace(/^@/, '')}" at https://www.npmjs.com/org/create`,
-      `     OR publish under your personal npm username scope using: --npm-scope <your-npm-username>`,
+      `     OR stage under your personal npm username scope using: --npm-scope <your-npm-username>`,
     ].join('\n');
   }
   return '';
@@ -410,18 +468,9 @@ function formatEotpRemediationMessage(pkgName) {
     `\n================================================================================`,
     `[sea-auth] npm EOTP Error while publishing "${pkgName}"`,
     `================================================================================`,
-    `Why this happened:`,
-    `  The NPM_TOKEN configured in GitHub Secrets is a "Publish" or Granular token`,
-    `  that STILL requires interactive 2FA / browser OTP challenge ("EOTP").`,
-    `  Non-interactive CI runners (GitHub Actions) cannot open a browser or enter 2FA.`,
-    ``,
-    `How to fix permanently for GitHub Actions (Recommended):`,
-    `  1. Open https://www.npmjs.com -> Avatar -> Access Tokens -> Generate New Token`,
-    `     - If using Classic Token: Select type "Automation" (Automation tokens bypass 2FA in CI).`,
-    `     - If using Granular Access Token: Under Permissions -> Packages and scopes,`,
-    `       set Read and Write AND check "Bypass two-factor authentication (2FA)".`,
-    `  2. Copy the new token (npm_...) and update the repository secret:`,
-    `     https://github.com/sea-fr/sea-auth/settings/secrets/actions -> NPM_TOKEN`,
+    `Use \`npm stage publish\` (--stage, enabled by default) to stage packages in CI`,
+    `without an interactive 2FA prompt, then approve them on npmjs.com or via`,
+    `\`npm stage approve <stage-id>\`.`,
     `================================================================================\n`,
   ].join('\n');
 }
@@ -432,11 +481,13 @@ function publishSinglePackageToRegistry({
   registryLabel,
   dryRun,
   tag,
+  stage,
   provenance,
   checkRegistry,
   otp,
   stagingSuffix,
   npmScope,
+  alreadyStagedSet,
   cleanEnv,
 }) {
   const ghOwner = process.env.GITHUB_PACKAGES_SCOPE || 'sea-fr';
@@ -455,8 +506,19 @@ function publishSinglePackageToRegistry({
   }
 
   const effectiveVersion = resolveEffectivePackageVersion(pkgItem.version, stagingSuffix);
+  const useNpmStageCommand = Boolean(stage && registryLabel.startsWith('npm'));
 
   if (!dryRun && checkRegistry) {
+    if (alreadyStagedSet && alreadyStagedSet.has(`${effectiveName}@${effectiveVersion}`)) {
+      return {
+        status: 'SKIPPED_ALREADY_STAGED',
+        registry: registryLabel,
+        package: effectiveName,
+        version: effectiveVersion,
+        tag,
+        countedTowardQuota: false,
+      };
+    }
     if (isPackageVersionPublishedOnRegistry(effectiveName, effectiveVersion, registryUrl, cleanEnv)) {
       return {
         status: 'SKIPPED_ALREADY_ON_REGISTRY',
@@ -472,9 +534,14 @@ function publishSinglePackageToRegistry({
   const isOfficialNpmRegistry = /^https:\/\/registry\.npmjs\.org\/?$/i.test(registryUrl);
   const useProvenance = Boolean(!dryRun && provenance && registryLabel.startsWith('npm') && isOfficialNpmRegistry);
 
-  const buildPublishArgs = (withProvenance) => {
+  const invokePublish = (asStagePublish, withProvenance) => {
+    const runner = asStagePublish
+      ? resolveNpmStageRunner(cleanEnv)
+      : { cmd: 'npm', baseArgs: [] };
+    const subcommands = asStagePublish ? ['stage', 'publish'] : ['publish'];
     const args = [
-      'publish',
+      ...runner.baseArgs,
+      ...subcommands,
       '--access',
       'public',
       '--registry',
@@ -493,7 +560,12 @@ function publishSinglePackageToRegistry({
         args.push('--otp', otp);
       }
     }
-    return args;
+    return spawnSync(runner.cmd, args, {
+      cwd: pkgItem.dir,
+      stdio: 'pipe',
+      encoding: 'utf8',
+      env: cleanEnv,
+    });
   };
 
   const pkgJsonPath = path.join(pkgItem.dir, 'package.json');
@@ -532,15 +604,27 @@ function publishSinglePackageToRegistry({
       modifiedPackageJson = true;
     }
 
-    let res = spawnSync('npm', buildPublishArgs(useProvenance), {
-      cwd: pkgItem.dir,
-      stdio: 'pipe',
-      encoding: 'utf8',
-      env: cleanEnv,
-    });
+    let activeStageMode = useNpmStageCommand;
+    let res = invokePublish(activeStageMode, useProvenance);
 
-    // If provenance generation fails (e.g. private/staging repo, repository URL mismatch, or OIDC permission),
-    // automatically retry without --provenance so staging/CI publishes still succeed.
+    // If direct `npm publish` was requested (--no-stage) but the token requires `npm stage publish`
+    // (E_STAGE_REQUIRED), automatically switch to `npm stage publish`!
+    if (
+      res.status !== 0 &&
+      !activeStageMode &&
+      registryLabel.startsWith('npm') &&
+      /E_STAGE_REQUIRED|npm stage publish|only publish to a staging area/i.test(
+        `${res.stderr || ''}\n${res.stdout || ''}`
+      )
+    ) {
+      console.warn(
+        `[sea-auth] Token requires npm Staged Publishing (E_STAGE_REQUIRED) for ${effectiveName}; switching to \`npm stage publish\`...`
+      );
+      activeStageMode = true;
+      res = invokePublish(true, useProvenance);
+    }
+
+    // If provenance generation fails, retry without --provenance
     if (
       res.status !== 0 &&
       useProvenance &&
@@ -549,14 +633,9 @@ function publishSinglePackageToRegistry({
       )
     ) {
       console.warn(
-        `[sea-auth] Provenance attestation not available in this repository environment for ${effectiveName}; retrying publish without --provenance...`
+        `[sea-auth] Provenance attestation not available for ${effectiveName}; retrying without --provenance...`
       );
-      res = spawnSync('npm', buildPublishArgs(false), {
-        cwd: pkgItem.dir,
-        stdio: 'pipe',
-        encoding: 'utf8',
-        env: cleanEnv,
-      });
+      res = invokePublish(activeStageMode, false);
     }
 
     const stderr = res.stderr || '';
@@ -564,9 +643,13 @@ function publishSinglePackageToRegistry({
     const combinedOutput = `${stderr}\n${stdout}`;
 
     if (res.status !== 0) {
-      if (/previously published versions|cannot publish over|EPUBLISHCONFLICT/i.test(combinedOutput)) {
+      if (
+        /already exists as a staged version|already staged|previously published versions|cannot publish over|EPUBLISHCONFLICT|E409/i.test(
+          combinedOutput
+        )
+      ) {
         return {
-          status: 'SKIPPED_ALREADY_PUBLISHED',
+          status: activeStageMode ? 'SKIPPED_ALREADY_STAGED' : 'SKIPPED_ALREADY_PUBLISHED',
           registry: registryLabel,
           package: effectiveName,
           version: effectiveVersion,
@@ -588,19 +671,21 @@ function publishSinglePackageToRegistry({
       if (/code EOTP|one-time password|npmjs\.com\/auth\/cli/i.test(combinedOutput)) {
         console.error(formatEotpRemediationMessage(effectiveName));
         throw new Error(
-          `npm publish rejected with EOTP (2FA required) on ${effectiveName}. Replace NPM_TOKEN with an npm "Automation" token (or Granular token with "Bypass 2FA" enabled), or supply --otp <6-digit-code>.`
+          `npm publish rejected with EOTP (2FA required) on ${effectiveName}. Run with --stage (\`npm stage publish\`) to stage without 2FA.`
         );
       }
 
       const errorSummary = extractNpmErrorSummary(stderr, stdout);
       const diagnosticHint = formatNpmDiagnosticHint(effectiveName, errorSummary);
+      const cmdDesc = activeStageMode ? 'npm stage publish' : 'npm publish';
       throw new Error(
-        `Failed to publish ${effectiveName}@${effectiveVersion} (tag=${tag}) to ${registryLabel} (exit ${res.status}):\n${errorSummary}${diagnosticHint}`
+        `Failed to run \`${cmdDesc}\` for ${effectiveName}@${effectiveVersion} (tag=${tag}) to ${registryLabel} (exit ${res.status}):\n${errorSummary}${diagnosticHint}`
       );
     }
 
+    const actionVerb = activeStageMode ? 'STAGED' : 'PUBLISHED';
     return {
-      status: dryRun ? `DRY_RUN_OK (@${tag})` : `PUBLISHED (@${tag})`,
+      status: dryRun ? `DRY_RUN_${actionVerb} (@${tag})` : `${actionVerb} (@${tag})`,
       registry: registryLabel,
       package: effectiveName,
       version: effectiveVersion,
@@ -631,8 +716,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   );
 
   console.log(
-    `\nSea Auth Topological Package Publisher (${waveFiltered.length}/${allOrdered.length} packages in wave=${options.wave} · maxPerRun=${options.maxPackages} · target=${options.target} · tag=${options.tag} · version=${sampleVersion} · mode=${
-      options.dryRun ? 'DRY-RUN' : 'LIVE PUBLISH'
+    `\nSea Auth Topological Package Publisher (${waveFiltered.length}/${allOrdered.length} packages in wave=${options.wave} · maxPerRun=${options.maxPackages} · target=${options.target} · command=${
+      options.stage ? 'npm stage publish' : 'npm publish'
+    } · tag=${options.tag} · version=${sampleVersion} · mode=${
+      options.dryRun ? 'DRY-RUN' : 'LIVE'
     })\n`
   );
 
@@ -640,9 +727,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (options.target === 'npm' || options.target === 'both') {
     const npmRegistryUrl = options.customRegistry || 'https://registry.npmjs.org/';
     registries.push({
-      label: options.tag === 'staging' ? 'npm (staging)' : `npm (${options.tag})`,
+      label: options.stage ? 'npm (stage publish)' : `npm (${options.tag})`,
       url: npmRegistryUrl,
       enforceDailyCap: options.wave !== 'all',
+      isNpm: true,
     });
   }
   if (options.target === 'github' || options.target === 'both') {
@@ -650,6 +738,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       label: 'github',
       url: 'https://npm.pkg.github.com/',
       enforceDailyCap: false,
+      isNpm: false,
     });
   }
 
@@ -657,6 +746,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   for (const reg of registries) {
     let publishedInCurrentWindow = 0;
     let rateLimitedOnRegistry = false;
+    const alreadyStagedSet =
+      !options.dryRun && options.checkRegistry && reg.isNpm && options.stage
+        ? fetchAlreadyStagedSet(reg.url, cleanEnv)
+        : new Set();
 
     for (const pkgItem of waveFiltered) {
       const effectiveVersion = resolveEffectivePackageVersion(
@@ -686,11 +779,13 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         registryLabel: reg.label,
         dryRun: options.dryRun,
         tag: options.tag,
+        stage: options.stage,
         provenance: options.provenance,
         checkRegistry: options.checkRegistry,
         otp: options.otp,
         stagingSuffix: options.stagingSuffix,
         npmScope: options.npmScope,
+        alreadyStagedSet,
         cleanEnv,
       });
 
@@ -718,6 +813,13 @@ if (import.meta.url === `file://${process.argv[1]}`) {
 
   console.table(results);
   console.log(
-    `\nCompleted topological publish (${options.dryRun ? 'dry-run verification' : 'live release'} · wave=${options.wave} · tag=${options.tag}).\n`
+    `\nCompleted topological ${options.stage ? 'npm stage publish' : 'publish'} (${
+      options.dryRun ? 'dry-run verification' : 'live execution'
+    } · wave=${options.wave} · tag=${options.tag}).\n`
   );
+  if (!options.dryRun && options.stage && (options.target === 'npm' || options.target === 'both')) {
+    console.log(
+      `Next step: Review and approve your staged packages on https://www.npmjs.com or run \`npx npm@latest stage list\` & \`npx npm@latest stage approve <stage-id>\`.\n`
+    );
+  }
 }
