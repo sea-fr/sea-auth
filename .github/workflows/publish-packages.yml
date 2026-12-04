@@ -47,11 +47,12 @@ on:
         default: ''
         type: string
       wave:
-        description: 'npm 25/24h publish wave (auto=up to 25 unpublished, wave-1=Day 1 [23 pkgs], wave-2=Day 2 [22 pkgs], all=45 pkgs)'
+        description: 'npm 25/24h publish wave (remaining=only unpublished pkgs up to 25, auto=all checked, wave-1=23 pkgs, wave-2=22 pkgs, all=45 pkgs)'
         required: true
-        default: 'auto'
+        default: 'remaining'
         type: choice
         options:
+          - remaining
           - auto
           - wave-1
           - wave-2
@@ -113,7 +114,7 @@ jobs:
           NPM_STAGE_PUBLISH: ${{ inputs.stage_mode != false && 'true' || 'false' }}
           NPM_STAGING_SUFFIX: ${{ inputs.staging_suffix || '' }}
           NPM_SCOPE: ${{ inputs.npm_scope || '' }}
-          WAVE_MODE: ${{ inputs.wave || 'auto' }}
+          WAVE_MODE: ${{ inputs.wave || 'remaining' }}
           MAX_PKGS: ${{ inputs.max_packages || '25' }}
           DRY_RUN: ${{ inputs.dry_run || 'false' }}
         run: |

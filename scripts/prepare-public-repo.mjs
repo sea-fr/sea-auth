@@ -26,6 +26,7 @@ const ROOT_OSS_FILES = [
   'CONTRIBUTING.md',
   'CODE_OF_CONDUCT.md',
   'CHANGELOG.md',
+  'SKILL.md',
   '.env.example',
 ];
 
@@ -101,16 +102,19 @@ export function buildPublicRootPackageJson() {
       bench: 'node scripts/benchmark-phase8.mjs',
       'bench:db': 'node scripts/benchmark-adapters.mjs',
       'release:check': 'node scripts/verify-release.mjs',
+      'release:status': 'node scripts/publish-packages.mjs --target npm --status',
       'release:publish:dry-run': 'node scripts/publish-packages.mjs --target both --stage --tag latest --wave all --dry-run',
-      'release:publish:staging': 'node scripts/publish-packages.mjs --target npm --stage --tag latest --wave auto --max-packages 25 --confirm',
+      'release:publish:remaining:dry-run': 'node scripts/publish-packages.mjs --target npm --stage --tag latest --wave remaining --max-packages 25 --dry-run',
+      'release:publish:remaining': 'node scripts/publish-packages.mjs --target npm --stage --tag latest --wave remaining --max-packages 25 --confirm',
+      'release:publish:staging': 'node scripts/publish-packages.mjs --target npm --stage --tag latest --wave remaining --max-packages 25 --confirm',
       'release:publish:staging:wave-1': 'node scripts/publish-packages.mjs --target npm --stage --tag latest --wave wave-1 --max-packages 25 --confirm',
       'release:publish:staging:wave-2': 'node scripts/publish-packages.mjs --target npm --stage --tag latest --wave wave-2 --max-packages 25 --confirm',
-      'release:publish:npm': 'node scripts/publish-packages.mjs --target npm --stage --tag latest --wave auto --max-packages 25 --confirm',
+      'release:publish:npm': 'node scripts/publish-packages.mjs --target npm --stage --tag latest --wave remaining --max-packages 25 --confirm',
       'release:publish:npm:wave-1': 'node scripts/publish-packages.mjs --target npm --stage --tag latest --wave wave-1 --max-packages 25 --confirm',
       'release:publish:npm:wave-2': 'node scripts/publish-packages.mjs --target npm --stage --tag latest --wave wave-2 --max-packages 25 --confirm',
-      'release:publish:npm:direct': 'node scripts/publish-packages.mjs --target npm --no-stage --tag latest --wave auto --max-packages 25 --confirm',
+      'release:publish:npm:direct': 'node scripts/publish-packages.mjs --target npm --no-stage --tag latest --wave remaining --max-packages 25 --confirm',
       'release:publish:github': 'node scripts/publish-packages.mjs --target github --no-stage --tag latest --wave all --confirm',
-      'release:publish:all': 'node scripts/publish-packages.mjs --target both --stage --tag latest --wave auto --max-packages 25 --confirm',
+      'release:publish:all': 'node scripts/publish-packages.mjs --target both --stage --tag latest --wave remaining --max-packages 25 --confirm',
     },
     dependencies: {
       '@noble/hashes': privatePkg.dependencies['@noble/hashes'],
@@ -296,11 +300,12 @@ on:
         default: ''
         type: string
       wave:
-        description: 'npm 25/24h publish wave (auto=up to 25 unpublished, wave-1=Day 1 [23 pkgs], wave-2=Day 2 [22 pkgs], all=45 pkgs)'
+        description: 'npm 25/24h publish wave (remaining=only unpublished pkgs up to 25, auto=all checked, wave-1=23 pkgs, wave-2=22 pkgs, all=45 pkgs)'
         required: true
-        default: 'auto'
+        default: 'remaining'
         type: choice
         options:
+          - remaining
           - auto
           - wave-1
           - wave-2
@@ -362,7 +367,7 @@ jobs:
           NPM_STAGE_PUBLISH: \${{ inputs.stage_mode != false && 'true' || 'false' }}
           NPM_STAGING_SUFFIX: \${{ inputs.staging_suffix || '' }}
           NPM_SCOPE: \${{ inputs.npm_scope || '' }}
-          WAVE_MODE: \${{ inputs.wave || 'auto' }}
+          WAVE_MODE: \${{ inputs.wave || 'remaining' }}
           MAX_PKGS: \${{ inputs.max_packages || '25' }}
           DRY_RUN: \${{ inputs.dry_run || 'false' }}
         run: |

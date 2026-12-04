@@ -190,12 +190,14 @@ export function resolveEffectivePackageVersion(baseVersion, stagingSuffix = '') 
 export function parseCliArgs(argv) {
   let target = 'npm'; // 'npm' | 'staging' | 'github' | 'both'
   let confirm = false;
+  let statusOnly = false;
+  let onlyUnpublished = false;
   let tag = (process.env.NPM_PUBLISH_TAG || DEFAULT_NPM_PUBLISH_TAG).trim() || DEFAULT_NPM_PUBLISH_TAG;
   let stage = process.env.NPM_STAGE_PUBLISH
     ? process.env.NPM_STAGE_PUBLISH !== 'false'
     : DEFAULT_NPM_STAGE_PUBLISH; // Uses `npm stage publish` by default
   let provenance = false;
-  let wave = 'auto'; // 'auto' | 'wave-1' | 'wave-2' | 'all'
+  let wave = 'auto'; // 'auto' | 'remaining' | 'wave-1' | 'wave-2' | 'all'
   let maxPackages = NPM_DAILY_PACKAGE_LIMIT;
   let delayMs = 1500;
   let checkRegistry = true;
@@ -208,7 +210,10 @@ export function parseCliArgs(argv) {
     const arg = argv[i];
     if (arg === '--confirm') confirm = true;
     else if (arg === '--dry-run') confirm = false;
-    else if (arg === '--stage' || arg === '--staging') {
+    else if (arg === '--status' || arg === '--check-status') statusOnly = true;
+    else if (arg === '--only-unpublished' || arg === '--unpublished' || arg === '--remaining') {
+      onlyUnpublished = true;
+    } else if (arg === '--stage' || arg === '--staging') {
       stage = true;
     } else if (arg === '--no-stage' || arg === '--direct-publish') {
       stage = false;
@@ -239,6 +244,9 @@ export function parseCliArgs(argv) {
       i += 1;
     } else if (arg === '--wave' && argv[i + 1]) {
       wave = argv[i + 1];
+      if (['remaining', 'unpublished', 'missing'].includes(wave.toLowerCase())) {
+        onlyUnpublished = true;
+      }
       i += 1;
     } else if (arg === '--max-packages' && argv[i + 1]) {
       maxPackages = Math.max(1, Number.parseInt(argv[i + 1], 10) || NPM_DAILY_PACKAGE_LIMIT);
@@ -256,6 +264,8 @@ export function parseCliArgs(argv) {
   return {
     target,
     dryRun,
+    statusOnly,
+    onlyUnpublished,
     tag,
     stage,
     provenance,
@@ -475,6 +485,73 @@ function formatEotpRemediationMessage(pkgName) {
   ].join('\n');
 }
 
+export function resolveEffectivePackageName(pkgName, registryLabel, dryRun, npmScope = '') {
+  const ghOwner = process.env.GITHUB_PACKAGES_SCOPE || 'sea-fr';
+  if (registryLabel === 'github' && !dryRun && ghOwner) {
+    return `@${ghOwner}/${
+      pkgName.startsWith('@sea-auth/')
+        ? `sea-auth-${pkgName.slice('@sea-auth/'.length)}`
+        : 'sea-auth'
+    }`;
+  }
+  if (registryLabel.startsWith('npm') && npmScope) {
+    return pkgName.startsWith('@sea-auth/')
+      ? `@${npmScope}/${pkgName.slice('@sea-auth/'.length)}`
+      : `@${npmScope}/sea-auth`;
+  }
+  return pkgName;
+}
+
+/**
+ * Concurrently checks the live npm registry (via HTTP GET on registry.npmjs.org) for all
+ * packages in ~0.5s so both `--status`, `--dry-run`, `--wave remaining`, and live runs
+ * know exactly which package versions are already published without wasting quota.
+ */
+export async function fetchPublishedSetFromRegistry({
+  packages,
+  registryUrl,
+  registryLabel,
+  dryRun = false,
+  stagingSuffix = '',
+  npmScope = '',
+}) {
+  const publishedSet = new Set();
+  if (!/^https:\/\/registry\.npmjs\.org\/?$/i.test(registryUrl)) {
+    return publishedSet;
+  }
+
+  const normalizedBase = registryUrl.replace(/\/+$/, '');
+  await Promise.all(
+    packages.map(async (pkgItem) => {
+      const effectiveName = resolveEffectivePackageName(
+        pkgItem.name,
+        registryLabel,
+        dryRun,
+        npmScope
+      );
+      const effectiveVersion = resolveEffectivePackageVersion(pkgItem.version, stagingSuffix);
+      const encodedName = effectiveName.startsWith('@')
+        ? `@${encodeURIComponent(effectiveName.slice(1))}`
+        : encodeURIComponent(effectiveName);
+
+      try {
+        const res = await fetch(`${normalizedBase}/${encodedName}`, {
+          headers: { accept: 'application/vnd.npm.install-v1+json, application/json' },
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data?.versions && Object.prototype.hasOwnProperty.call(data.versions, effectiveVersion)) {
+          publishedSet.add(`${effectiveName}@${effectiveVersion}`);
+        }
+      } catch {
+        // Fall back gracefully to per-package check if network request fails
+      }
+    })
+  );
+
+  return publishedSet;
+}
+
 function publishSinglePackageToRegistry({
   pkgItem,
   registryUrl,
@@ -487,39 +564,22 @@ function publishSinglePackageToRegistry({
   otp,
   stagingSuffix,
   npmScope,
+  alreadyPublishedSet,
   alreadyStagedSet,
   cleanEnv,
 }) {
-  const ghOwner = process.env.GITHUB_PACKAGES_SCOPE || 'sea-fr';
-  let effectiveName = pkgItem.name;
-
-  if (registryLabel === 'github' && !dryRun && ghOwner) {
-    effectiveName = `@${ghOwner}/${
-      pkgItem.name.startsWith('@sea-auth/')
-        ? `sea-auth-${pkgItem.name.slice('@sea-auth/'.length)}`
-        : 'sea-auth'
-    }`;
-  } else if (registryLabel.startsWith('npm') && npmScope) {
-    effectiveName = pkgItem.name.startsWith('@sea-auth/')
-      ? `@${npmScope}/${pkgItem.name.slice('@sea-auth/'.length)}`
-      : `@${npmScope}/sea-auth`;
-  }
-
+  const effectiveName = resolveEffectivePackageName(
+    pkgItem.name,
+    registryLabel,
+    dryRun,
+    npmScope
+  );
   const effectiveVersion = resolveEffectivePackageVersion(pkgItem.version, stagingSuffix);
+  const pkgSpecKey = `${effectiveName}@${effectiveVersion}`;
   const useNpmStageCommand = Boolean(stage && registryLabel.startsWith('npm'));
 
-  if (!dryRun && checkRegistry) {
-    if (alreadyStagedSet && alreadyStagedSet.has(`${effectiveName}@${effectiveVersion}`)) {
-      return {
-        status: 'SKIPPED_ALREADY_STAGED',
-        registry: registryLabel,
-        package: effectiveName,
-        version: effectiveVersion,
-        tag,
-        countedTowardQuota: false,
-      };
-    }
-    if (isPackageVersionPublishedOnRegistry(effectiveName, effectiveVersion, registryUrl, cleanEnv)) {
+  if (checkRegistry) {
+    if (alreadyPublishedSet && alreadyPublishedSet.has(pkgSpecKey)) {
       return {
         status: 'SKIPPED_ALREADY_ON_REGISTRY',
         registry: registryLabel,
@@ -528,6 +588,31 @@ function publishSinglePackageToRegistry({
         tag,
         countedTowardQuota: false,
       };
+    }
+    if (!dryRun) {
+      if (alreadyStagedSet && alreadyStagedSet.has(pkgSpecKey)) {
+        return {
+          status: 'SKIPPED_ALREADY_STAGED',
+          registry: registryLabel,
+          package: effectiveName,
+          version: effectiveVersion,
+          tag,
+          countedTowardQuota: false,
+        };
+      }
+      if (
+        (!alreadyPublishedSet || !/^https:\/\/registry\.npmjs\.org\/?$/i.test(registryUrl)) &&
+        isPackageVersionPublishedOnRegistry(effectiveName, effectiveVersion, registryUrl, cleanEnv)
+      ) {
+        return {
+          status: 'SKIPPED_ALREADY_ON_REGISTRY',
+          registry: registryLabel,
+          package: effectiveName,
+          version: effectiveVersion,
+          tag,
+          countedTowardQuota: false,
+        };
+      }
     }
   }
 
@@ -699,16 +784,56 @@ function publishSinglePackageToRegistry({
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+async function runCli() {
   const cleanEnv = buildCleanNpmEnv();
   const options = parseCliArgs(process.argv.slice(2));
+  const allOrdered = getTopologicalPublishOrder();
+
+  if (options.statusOnly) {
+    const npmRegistryUrl = options.customRegistry || 'https://registry.npmjs.org/';
+    const publishedSet = await fetchPublishedSetFromRegistry({
+      packages: allOrdered,
+      registryUrl: npmRegistryUrl,
+      registryLabel: 'npm',
+      dryRun: true,
+      stagingSuffix: options.stagingSuffix,
+      npmScope: options.npmScope,
+    });
+    const rows = allOrdered.map((pkgItem) => {
+      const effectiveName = resolveEffectivePackageName(
+        pkgItem.name,
+        'npm',
+        true,
+        options.npmScope
+      );
+      const effectiveVersion = resolveEffectivePackageVersion(
+        pkgItem.version,
+        options.stagingSuffix
+      );
+      const isPublished = publishedSet.has(`${effectiveName}@${effectiveVersion}`);
+      return {
+        wave: `Wave ${pkgItem.wave}`,
+        tier: `Tier ${pkgItem.tier}`,
+        package: effectiveName,
+        version: effectiveVersion,
+        status: isPublished ? 'PUBLISHED' : 'UNPUBLISHED',
+      };
+    });
+    const publishedCount = rows.filter((r) => r.status === 'PUBLISHED').length;
+    const unpublishedCount = rows.length - publishedCount;
+    console.log(
+      `\nSea Auth npm Registry Status (${publishedCount}/${rows.length} published · ${unpublishedCount} unpublished · registry=${npmRegistryUrl})\n`
+    );
+    console.table(rows);
+    return;
+  }
+
   const audit = verifyWorkspaceReleaseReadiness();
   if (audit.issues.length > 0) {
     console.error('[sea-auth] Release readiness check failed before publish:', audit.issues);
     process.exit(1);
   }
 
-  const allOrdered = getTopologicalPublishOrder();
   const waveFiltered = selectPackagesForWave(allOrdered, options.wave);
   const sampleVersion = resolveEffectivePackageVersion(
     waveFiltered[0]?.version || '0.1.0',
@@ -716,7 +841,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   );
 
   console.log(
-    `\nSea Auth Topological Package Publisher (${waveFiltered.length}/${allOrdered.length} packages in wave=${options.wave} · maxPerRun=${options.maxPackages} · target=${options.target} · command=${
+    `\nSea Auth Topological Package Publisher (${waveFiltered.length}/${allOrdered.length} packages in wave=${options.wave}${
+      options.onlyUnpublished ? ' [unpublished-only]' : ''
+    } · maxPerRun=${options.maxPackages} · target=${options.target} · command=${
       options.stage ? 'npm stage publish' : 'npm publish'
     } · tag=${options.tag} · version=${sampleVersion} · mode=${
       options.dryRun ? 'DRY-RUN' : 'LIVE'
@@ -746,12 +873,47 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   for (const reg of registries) {
     let publishedInCurrentWindow = 0;
     let rateLimitedOnRegistry = false;
+
+    const alreadyPublishedSet =
+      options.checkRegistry && reg.isNpm
+        ? await fetchPublishedSetFromRegistry({
+            packages: waveFiltered,
+            registryUrl: reg.url,
+            registryLabel: reg.label,
+            dryRun: options.dryRun,
+            stagingSuffix: options.stagingSuffix,
+            npmScope: options.npmScope,
+          })
+        : new Set();
+
     const alreadyStagedSet =
       !options.dryRun && options.checkRegistry && reg.isNpm && options.stage
         ? fetchAlreadyStagedSet(reg.url, cleanEnv)
         : new Set();
 
-    for (const pkgItem of waveFiltered) {
+    const targetPackages = options.onlyUnpublished
+      ? waveFiltered.filter((pkgItem) => {
+          const effectiveName = resolveEffectivePackageName(
+            pkgItem.name,
+            reg.label,
+            options.dryRun,
+            options.npmScope
+          );
+          const effectiveVersion = resolveEffectivePackageVersion(
+            pkgItem.version,
+            options.stagingSuffix
+          );
+          return !alreadyPublishedSet.has(`${effectiveName}@${effectiveVersion}`);
+        })
+      : waveFiltered;
+
+    if (options.onlyUnpublished) {
+      console.log(
+        `[sea-auth] Filtered to ${targetPackages.length} unpublished package(s) on ${reg.label} (${alreadyPublishedSet.size} already published skipped).\n`
+      );
+    }
+
+    for (const pkgItem of targetPackages) {
       const effectiveVersion = resolveEffectivePackageVersion(
         pkgItem.version,
         options.stagingSuffix
@@ -785,6 +947,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         otp: options.otp,
         stagingSuffix: options.stagingSuffix,
         npmScope: options.npmScope,
+        alreadyPublishedSet,
         alreadyStagedSet,
         cleanEnv,
       });
@@ -822,4 +985,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       `Next step: Review and approve your staged packages on https://www.npmjs.com or run \`npx npm@latest stage list\` & \`npx npm@latest stage approve <stage-id>\`.\n`
     );
   }
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  runCli().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
 }

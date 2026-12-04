@@ -1,21 +1,49 @@
-# Sea Auth — Complete Technical Documentation Corpus (llm-full.txt)
+# Sea Auth — Complete Technical Documentation Corpus (llms-full.txt)
 
-> Authentication Made Simple, Security Made Powerful. Full technical documentation for Sea Auth across all 45 workspace packages: Core Engine, Database Abstraction Layer, Native Drivers, Edge & Serverless Adapters (D1, Turso libSQL, Upstash REST), Drizzle ORM, Prisma ORM, OAuth 2.0/OIDC, Magic Link, Email/Phone OTP, TOTP 2FA, WebAuthn Passkeys, Scoped API Keys, EdDSA/ES256 JWT/JWKS, Hash-Chained Audit Logs, Enterprise SAML 2.0/SCIM 2.0/Admin Impersonation, RBAC/ABAC, 10 Framework Integrations (Seakit, SvelteKit, Next.js, Nuxt, Hono, Elysia, Express, Fastify, ForgeJS, Zee), Client SDK, Frontend Hooks/UI Kits, Starter Kits, Live-DB CI, Changelog, and CLI.
+> Authentication Made Simple, Security Made Powerful. Complete technical documentation for Sea Auth v0.1.0 across all 45 workspace packages.
 
-- **Index File**: https://sea-auth.dev/llm.txt
-- **Full Corpus File**: https://sea-auth.dev/llm-full.txt
+- **Canonical Domain**: https://sea-auth.pages.dev
+- **Master Index**: https://sea-auth.pages.dev/llms.txt
+- **Verified API Index (JSON)**: https://sea-auth.pages.dev/api-index.json
+- **Token-Lean Topic Bundles**: https://sea-auth.pages.dev/llms-core.txt, https://sea-auth.pages.dev/llms-db.txt, https://sea-auth.pages.dev/llms-frameworks.txt, https://sea-auth.pages.dev/llms-plugins.txt, https://sea-auth.pages.dev/llms-frontend.txt, https://sea-auth.pages.dev/llms-security.txt
 - **Total Documentation Pages**: 33
 
----
-## Introduction
+## Global Anti-Hallucination Rules
 
-- **URL**: https://sea-auth.dev/docs/introduction
+- NEVER use `betterAuth(...) / import { betterAuth } from "better-auth"`. USE INSTEAD: `import { SeaAuth, defineConfig } from "sea-auth"; const auth = new SeaAuth(defineConfig({ ... }));`
+- NEVER use `NextAuth(...) / import NextAuth from "next-auth"`. USE INSTEAD: `import { createNextRouteHandler, getServerSession, requireServerSession } from "@sea-auth/nextjs";`
+- NEVER use `new Lucia(...) / import { Lucia } from "lucia"`. USE INSTEAD: `import { SeaAuth } from "sea-auth"; const auth = new SeaAuth({ database, secret });`
+- NEVER use `import { ... } from "sea-auth/adapters/drizzle" or "sea-auth/client" or "sea-auth/react"`. USE INSTEAD: `Import from the dedicated scoped package: "@sea-auth/drizzle", "@sea-auth/prisma", "@sea-auth/client", "@sea-auth/react", etc.`
+- NEVER use `auth.api.getSession(...) / auth.handler(request)`. USE INSTEAD: `Use auth.sessions.validate(...) on core, or mount HTTP handlers via @sea-auth/http (createAuthHandler) or your framework package (@sea-auth/nextjs, @sea-auth/hono, @sea-auth/express, etc.).`
+- NEVER use `import { useAuth } from "@sea-auth/react"`. USE INSTEAD: `import { SeaAuthProvider, useSeaAuth, useSession, useUser, useOrganization, usePermission } from "@sea-auth/react";`
+- NEVER use `import { createSeaAuthClient } from "@sea-auth/client"`. USE INSTEAD: `import { createAuthClient, createClientPlugin, unwrapResult } from "@sea-auth/client";`
+- NEVER use `bcrypt / scrypt default password hashing or raw plaintext session tokens in DB`. USE INSTEAD: `Use built-in Argon2idPasswordHasher / createArgon2idHasher from "sea-auth" and keep session.hashVerifier: true.`
+
+---
+---
+title: "Introduction"
+slug: "introduction"
+category: "Getting Started"
+version: "0.1.0"
+canonical_url: "https://sea-auth.pages.dev/docs/introduction"
+markdown_url: "https://sea-auth.pages.dev/docs/introduction.md"
+topic_bundle: "https://sea-auth.pages.dev/llms-core.txt"
+api_index: "https://sea-auth.pages.dev/api-index.json"
+package: "sea-auth"
+estimated_tokens: 1759
+---
+# Introduction
+
+> Learn what Sea Auth is, its architectural philosophy, and how it keeps your authentication lightweight, type-safe, and database agnostic.
+
+- **Canonical URL**: https://sea-auth.pages.dev/docs/introduction
+- **Markdown URL**: https://sea-auth.pages.dev/docs/introduction.md
+- **Topic Bundle**: https://sea-auth.pages.dev/llms-core.txt
 - **Category**: Getting Started
 - **Package**: `sea-auth`
-- **Exported Symbols**: `SeaAuth`, `SeaAuthEngine`, `createMemoryAdapter`
-- **Summary**: Learn what Sea Auth is, its architectural philosophy, and how it keeps your authentication lightweight, type-safe, and database agnostic.
+- **Package Contract**: https://sea-auth.pages.dev/packages/sea-auth.md
 
-### What is Sea Auth? (`#what-is-sea-auth`)
+## What is Sea Auth?
 
 Sea Auth is a lightweight, modular, TypeScript-first authentication framework designed for modern Node.js (>= 20), Bun, and Web Standard runtimes. It separates authentication logic into a focused Core Engine surrounded by interchangeable database adapters, ORM bridges, optional plugins, and thin framework integrations.
 
@@ -24,27 +52,88 @@ Sea Auth is a lightweight, modular, TypeScript-first authentication framework de
 - Database, ORM & Edge freedom: bring native drivers (PostgreSQL, MySQL, SQLite, MongoDB, Redis), serverless/Edge adapters (Cloudflare D1, Turso libSQL, Upstash REST), Drizzle ORM, or Prisma ORM.
 - Framework agnostic: official thin adapters for Seakit, Hono, Express, Fastify, Elysia, Next.js, Nuxt, SvelteKit, ForgeJS, and Zee plus React, Svelte, and Vue UI bindings.
 
-### Current Workspace Version (v0.1.0) (`#current-release-scope`)
+## Current Workspace Version (v0.1.0)
 
 The workspace implements all 45 TypeScript packages across core, database, ORM, framework, plugin, enterprise SSO/provisioning, and frontend layers—including 6 ready-to-clone starter templates, Live-DB CI validation (PostgreSQL 16, MySQL 8.4, MongoDB 7, Redis 7), 25 Web Standard Edge-compatible packages, serverless adapters (D1, Turso/libSQL, Upstash), reactive React/Svelte/Vue bindings, WCAG AA UI component kits, Scoped API Keys, Asymmetric EdDSA/ES256 JWT + JWKS, Hash-Chained Security Audit Logs, Enterprise SAML 2.0, SCIM 2.0 Directory Provisioning, and Admin Impersonation.
 
+## Verified Exports & Anti-Hallucination Guardrails
+
+- ONLY import symbols that appear in the Verified Exports list or in https://sea-auth.pages.dev/api-index.json.
+- NEVER use subpath imports such as "sea-auth/client", "sea-auth/react", or "sea-auth/adapters/*"; every Sea Auth package exports exclusively from its package root (".").
+- NEVER mix Better Auth (`betterAuth()`, `auth.api.getSession`), NextAuth (`NextAuth()`), or Lucia (`new Lucia()`) APIs into Sea Auth code.
+- For this topic, install and import directly from `sea-auth` (v0.1.0).
+- Verified symbols for this page: `Argon2idPasswordHasher`, `base64ToBytes`, `BruteForceGuard`, `bytesToBase64`, `bytesToBase64Url`, `constantTimeEqual`, `CoreAuthService`, `createArgon2idHasher`, `createEventBus`, `createMemoryAdapter`, `defineConfig`, `definePlugin` (+49 more in /api-index.json).
+
+### Verified Runtime Exports from `sea-auth@0.1.0` (extracted from `.d.ts`)
+
+| Symbol | Kind | Signature |
+| --- | --- | --- |
+| `Argon2idPasswordHasher` | `class` | `class Argon2idPasswordHasher implements PasswordHasher` |
+| `base64ToBytes` | `function` | `function base64ToBytes(input: string): Uint8Array` |
+| `BruteForceGuard` | `class` | `class BruteForceGuard` |
+| `bytesToBase64` | `function` | `function bytesToBase64(bytes: Uint8Array, pad?: boolean): string` |
+| `bytesToBase64Url` | `function` | `function bytesToBase64Url(bytes: Uint8Array): string` |
+| `constantTimeEqual` | `function` | `function constantTimeEqual(a: string \| Uint8Array, b: string \| Uint8Array): boolean` |
+| `CoreAuthService` | `class` | `class CoreAuthService` |
+| `createArgon2idHasher` | `function` | `function createArgon2idHasher(params?: Partial<Argon2idParams>): Argon2idPasswordHasher` |
+| `createEventBus` | `function` | `function createEventBus(options?: EventBusOptions): SeaAuthEventBus` |
+| `createMemoryAdapter` | `function` | `function createMemoryAdapter(): CoreDatabaseAdapter` |
+| `defineConfig` | `function` | `function defineConfig<const TPlugins extends readonly AnySeaAuthPlugin[] = readonly AnySeaAuthPlugin[]>(config: SeaAuthConfig<TPlugins>): S…` |
+| `definePlugin` | `function` | `function definePlugin<const TId extends string, TOptions = undefined, TExtension extends Record<string, unknown> = Record<string, unknown>>…` |
+| `ERROR_CATALOG` | `const` | `const ERROR_CATALOG: Readonly<Record<SeaAuthErrorCode, ErrorDescriptor>>` |
+| `extractSessionToken` | `function` | `function extractSessionToken(headers: HeadersInput \| undefined, cookieName: string, allowBearerToken?: boolean): string \| undefined` |
+| `generateCsrfToken` | `function` | `function generateCsrfToken(): string` |
+| `generateId` | `function` | `function generateId(prefix?: string): string` |
+| `generateRandomBytes` | `function` | `function generateRandomBytes(length: number): Uint8Array` |
+| `generateSecureToken` | `function` | `function generateSecureToken(byteLength?: number): string` |
+| `hashTokenVerifier` | `function` | `function hashTokenVerifier(rawToken: string): string` |
+| `isCoreDatabaseAdapter` | `function` | `function isCoreDatabaseAdapter(adapter: DatabaseAdapterContract \| undefined): adapter is CoreDatabaseAdapter` |
+| `isSeaAuthError` | `function` | `function isSeaAuthError(value: unknown): value is SeaAuthError` |
+| `MAX_DURATION_SECONDS` | `const` | `const MAX_DURATION_SECONDS: number` |
+| `MemoryRateLimitStore` | `class` | `class MemoryRateLimitStore implements RateLimitStore` |
+| `MIN_SECRET_LENGTH` | `unknown` | `export MIN_SECRET_LENGTH` |
+| `normalizeAndValidateEmail` | `function` | `function normalizeAndValidateEmail(rawEmail: string): string` |
+| `normalizeName` | `function` | `function normalizeName(rawName: string \| null \| undefined): string \| null` |
+| `OWASP_ARGON2ID_DEFAULTS` | `const` | `const OWASP_ARGON2ID_DEFAULTS: Readonly<{ memoryCost: 19456; timeCost: 2; parallelism: 1; hashLength: 32; }>` |
+| `OWASP_ARGON2ID_MINIMUMS` | `const` | `const OWASP_ARGON2ID_MINIMUMS: Readonly<{ memoryCost: 12288; timeCost: 2; parallelism: 1; hashLength: 32; }>` |
+| `parseCookies` | `function` | `function parseCookies(cookieHeader: string \| null \| undefined): Readonly<Record<string, string>>` |
+| `parseDeviceInfo` | `function` | `function parseDeviceInfo(userAgent: string \| null \| undefined): DeviceInfo \| null` |
+| `parseDurationToSeconds` | `function` | `function parseDurationToSeconds(input: DurationInput, bounds: ParseDurationBounds): number` |
+| `parseSemver` | `function` | `function parseSemver(version: string): ParsedSemver \| null` |
+| … | … | 29 more exports in https://sea-auth.pages.dev/api-index.json |
+
 ---
 
-## Installation
+---
+title: "Installation"
+slug: "installation"
+category: "Getting Started"
+version: "0.1.0"
+canonical_url: "https://sea-auth.pages.dev/docs/installation"
+markdown_url: "https://sea-auth.pages.dev/docs/installation.md"
+topic_bundle: "https://sea-auth.pages.dev/llms-core.txt"
+api_index: "https://sea-auth.pages.dev/api-index.json"
+package: "sea-auth"
+estimated_tokens: 1749
+---
+# Installation
 
-- **URL**: https://sea-auth.dev/docs/installation
+> Install Sea Auth Core alongside your preferred database driver or ORM, framework adapter, client SDK, and CLI.
+
+- **Canonical URL**: https://sea-auth.pages.dev/docs/installation
+- **Markdown URL**: https://sea-auth.pages.dev/docs/installation.md
+- **Topic Bundle**: https://sea-auth.pages.dev/llms-core.txt
 - **Category**: Getting Started
 - **Package**: `sea-auth`
-- **Exported Symbols**: `sea-auth`, `@sea-auth/http`, `@sea-auth/client`, `@sea-auth/cli`
-- **Summary**: Install Sea Auth Core alongside your preferred database driver or ORM, framework adapter, client SDK, and CLI.
+- **Package Contract**: https://sea-auth.pages.dev/packages/sea-auth.md
 
-### Runtime Requirements (`#requirements`)
+## Runtime Requirements
 
 - Node.js >= 20.0.0 (Web Crypto API and Fetch API available globally) or Bun.
 - TypeScript >= 5.4 recommended with strict mode enabled.
 - A cryptographically random SEA_AUTH_SECRET environment variable of at least 32 characters.
 
-### Install Core & Modular Packages (`#install-packages`)
+## Install Core & Modular Packages
 
 ```bash
 // File: Terminal
@@ -66,7 +155,7 @@ npm install @sea-auth/client          # + @sea-auth/react | @sea-auth/svelte | @
 npm install -D @sea-auth/cli
 ```
 
-### Scaffold Project Files with CLI (`#scaffold-with-cli`)
+## Scaffold Project Files with CLI
 
 ```bash
 // File: Terminal
@@ -75,17 +164,78 @@ npx sea-auth init --framework seakit --db postgres --plugins oauth,rbac
 
 The init command creates src/auth.ts, src/auth-client.ts, and appends secret-free placeholders to .env.example without overwriting existing files unless --force is passed.
 
+## Verified Exports & Anti-Hallucination Guardrails
+
+- ONLY import symbols that appear in the Verified Exports list or in https://sea-auth.pages.dev/api-index.json.
+- NEVER use subpath imports such as "sea-auth/client", "sea-auth/react", or "sea-auth/adapters/*"; every Sea Auth package exports exclusively from its package root (".").
+- NEVER mix Better Auth (`betterAuth()`, `auth.api.getSession`), NextAuth (`NextAuth()`), or Lucia (`new Lucia()`) APIs into Sea Auth code.
+- For this topic, install and import directly from `sea-auth` (v0.1.0).
+- Verified symbols for this page: `Argon2idPasswordHasher`, `base64ToBytes`, `BruteForceGuard`, `bytesToBase64`, `bytesToBase64Url`, `constantTimeEqual`, `CoreAuthService`, `createArgon2idHasher`, `createEventBus`, `createMemoryAdapter`, `defineConfig`, `definePlugin` (+49 more in /api-index.json).
+
+### Verified Runtime Exports from `sea-auth@0.1.0` (extracted from `.d.ts`)
+
+| Symbol | Kind | Signature |
+| --- | --- | --- |
+| `Argon2idPasswordHasher` | `class` | `class Argon2idPasswordHasher implements PasswordHasher` |
+| `base64ToBytes` | `function` | `function base64ToBytes(input: string): Uint8Array` |
+| `BruteForceGuard` | `class` | `class BruteForceGuard` |
+| `bytesToBase64` | `function` | `function bytesToBase64(bytes: Uint8Array, pad?: boolean): string` |
+| `bytesToBase64Url` | `function` | `function bytesToBase64Url(bytes: Uint8Array): string` |
+| `constantTimeEqual` | `function` | `function constantTimeEqual(a: string \| Uint8Array, b: string \| Uint8Array): boolean` |
+| `CoreAuthService` | `class` | `class CoreAuthService` |
+| `createArgon2idHasher` | `function` | `function createArgon2idHasher(params?: Partial<Argon2idParams>): Argon2idPasswordHasher` |
+| `createEventBus` | `function` | `function createEventBus(options?: EventBusOptions): SeaAuthEventBus` |
+| `createMemoryAdapter` | `function` | `function createMemoryAdapter(): CoreDatabaseAdapter` |
+| `defineConfig` | `function` | `function defineConfig<const TPlugins extends readonly AnySeaAuthPlugin[] = readonly AnySeaAuthPlugin[]>(config: SeaAuthConfig<TPlugins>): S…` |
+| `definePlugin` | `function` | `function definePlugin<const TId extends string, TOptions = undefined, TExtension extends Record<string, unknown> = Record<string, unknown>>…` |
+| `ERROR_CATALOG` | `const` | `const ERROR_CATALOG: Readonly<Record<SeaAuthErrorCode, ErrorDescriptor>>` |
+| `extractSessionToken` | `function` | `function extractSessionToken(headers: HeadersInput \| undefined, cookieName: string, allowBearerToken?: boolean): string \| undefined` |
+| `generateCsrfToken` | `function` | `function generateCsrfToken(): string` |
+| `generateId` | `function` | `function generateId(prefix?: string): string` |
+| `generateRandomBytes` | `function` | `function generateRandomBytes(length: number): Uint8Array` |
+| `generateSecureToken` | `function` | `function generateSecureToken(byteLength?: number): string` |
+| `hashTokenVerifier` | `function` | `function hashTokenVerifier(rawToken: string): string` |
+| `isCoreDatabaseAdapter` | `function` | `function isCoreDatabaseAdapter(adapter: DatabaseAdapterContract \| undefined): adapter is CoreDatabaseAdapter` |
+| `isSeaAuthError` | `function` | `function isSeaAuthError(value: unknown): value is SeaAuthError` |
+| `MAX_DURATION_SECONDS` | `const` | `const MAX_DURATION_SECONDS: number` |
+| `MemoryRateLimitStore` | `class` | `class MemoryRateLimitStore implements RateLimitStore` |
+| `MIN_SECRET_LENGTH` | `unknown` | `export MIN_SECRET_LENGTH` |
+| `normalizeAndValidateEmail` | `function` | `function normalizeAndValidateEmail(rawEmail: string): string` |
+| `normalizeName` | `function` | `function normalizeName(rawName: string \| null \| undefined): string \| null` |
+| `OWASP_ARGON2ID_DEFAULTS` | `const` | `const OWASP_ARGON2ID_DEFAULTS: Readonly<{ memoryCost: 19456; timeCost: 2; parallelism: 1; hashLength: 32; }>` |
+| `OWASP_ARGON2ID_MINIMUMS` | `const` | `const OWASP_ARGON2ID_MINIMUMS: Readonly<{ memoryCost: 12288; timeCost: 2; parallelism: 1; hashLength: 32; }>` |
+| `parseCookies` | `function` | `function parseCookies(cookieHeader: string \| null \| undefined): Readonly<Record<string, string>>` |
+| `parseDeviceInfo` | `function` | `function parseDeviceInfo(userAgent: string \| null \| undefined): DeviceInfo \| null` |
+| `parseDurationToSeconds` | `function` | `function parseDurationToSeconds(input: DurationInput, bounds: ParseDurationBounds): number` |
+| `parseSemver` | `function` | `function parseSemver(version: string): ParsedSemver \| null` |
+| … | … | 29 more exports in https://sea-auth.pages.dev/api-index.json |
+
 ---
 
-## Quick Start
+---
+title: "Quick Start"
+slug: "quick-start"
+category: "Getting Started"
+version: "0.1.0"
+canonical_url: "https://sea-auth.pages.dev/docs/quick-start"
+markdown_url: "https://sea-auth.pages.dev/docs/quick-start.md"
+topic_bundle: "https://sea-auth.pages.dev/llms-core.txt"
+api_index: "https://sea-auth.pages.dev/api-index.json"
+package: "sea-auth"
+estimated_tokens: 1758
+---
+# Quick Start
 
-- **URL**: https://sea-auth.dev/docs/quick-start
+> Initialize Sea Auth, create a user, sign in, verify a session, and mount HTTP authentication routes in under five minutes.
+
+- **Canonical URL**: https://sea-auth.pages.dev/docs/quick-start
+- **Markdown URL**: https://sea-auth.pages.dev/docs/quick-start.md
+- **Topic Bundle**: https://sea-auth.pages.dev/llms-core.txt
 - **Category**: Getting Started
 - **Package**: `sea-auth`
-- **Exported Symbols**: `SeaAuth`, `createMemoryAdapter`, `createAuthHandler`, `createAuthClient`
-- **Summary**: Initialize Sea Auth, create a user, sign in, verify a session, and mount HTTP authentication routes in under five minutes.
+- **Package Contract**: https://sea-auth.pages.dev/packages/sea-auth.md
 
-### 1. Configure the Core Engine (`#configure-engine`)
+## 1. Configure the Core Engine
 
 ```ts
 // File: src/auth.ts
@@ -106,7 +256,7 @@ export const auth = SeaAuth({
 
 > **Production persistence**: createMemoryAdapter() is intended for local development and tests. Always pass a persistent database adapter (native driver, Drizzle, or Prisma) in production.
 
-### 2. Execute Your First Authentication Flow (`#first-auth-flow`)
+## 2. Execute Your First Authentication Flow
 
 ```ts
 // File: src/example-flow.ts
@@ -128,7 +278,7 @@ console.log(verified?.user.email, verified?.session.id);
 await auth.signOut({ token: signedUp.token });
 ```
 
-### 3. Expose HTTP Endpoints & Connect the Client SDK (`#mount-http-and-client`)
+## 3. Expose HTTP Endpoints & Connect the Client SDK
 
 ```ts
 // File: src/auth-client.ts
@@ -145,17 +295,78 @@ const { data, error } = await authClient.signIn({
 });
 ```
 
+## Verified Exports & Anti-Hallucination Guardrails
+
+- ONLY import symbols that appear in the Verified Exports list or in https://sea-auth.pages.dev/api-index.json.
+- NEVER use subpath imports such as "sea-auth/client", "sea-auth/react", or "sea-auth/adapters/*"; every Sea Auth package exports exclusively from its package root (".").
+- NEVER mix Better Auth (`betterAuth()`, `auth.api.getSession`), NextAuth (`NextAuth()`), or Lucia (`new Lucia()`) APIs into Sea Auth code.
+- For this topic, install and import directly from `sea-auth` (v0.1.0).
+- Verified symbols for this page: `Argon2idPasswordHasher`, `base64ToBytes`, `BruteForceGuard`, `bytesToBase64`, `bytesToBase64Url`, `constantTimeEqual`, `CoreAuthService`, `createArgon2idHasher`, `createEventBus`, `createMemoryAdapter`, `defineConfig`, `definePlugin` (+49 more in /api-index.json).
+
+### Verified Runtime Exports from `sea-auth@0.1.0` (extracted from `.d.ts`)
+
+| Symbol | Kind | Signature |
+| --- | --- | --- |
+| `Argon2idPasswordHasher` | `class` | `class Argon2idPasswordHasher implements PasswordHasher` |
+| `base64ToBytes` | `function` | `function base64ToBytes(input: string): Uint8Array` |
+| `BruteForceGuard` | `class` | `class BruteForceGuard` |
+| `bytesToBase64` | `function` | `function bytesToBase64(bytes: Uint8Array, pad?: boolean): string` |
+| `bytesToBase64Url` | `function` | `function bytesToBase64Url(bytes: Uint8Array): string` |
+| `constantTimeEqual` | `function` | `function constantTimeEqual(a: string \| Uint8Array, b: string \| Uint8Array): boolean` |
+| `CoreAuthService` | `class` | `class CoreAuthService` |
+| `createArgon2idHasher` | `function` | `function createArgon2idHasher(params?: Partial<Argon2idParams>): Argon2idPasswordHasher` |
+| `createEventBus` | `function` | `function createEventBus(options?: EventBusOptions): SeaAuthEventBus` |
+| `createMemoryAdapter` | `function` | `function createMemoryAdapter(): CoreDatabaseAdapter` |
+| `defineConfig` | `function` | `function defineConfig<const TPlugins extends readonly AnySeaAuthPlugin[] = readonly AnySeaAuthPlugin[]>(config: SeaAuthConfig<TPlugins>): S…` |
+| `definePlugin` | `function` | `function definePlugin<const TId extends string, TOptions = undefined, TExtension extends Record<string, unknown> = Record<string, unknown>>…` |
+| `ERROR_CATALOG` | `const` | `const ERROR_CATALOG: Readonly<Record<SeaAuthErrorCode, ErrorDescriptor>>` |
+| `extractSessionToken` | `function` | `function extractSessionToken(headers: HeadersInput \| undefined, cookieName: string, allowBearerToken?: boolean): string \| undefined` |
+| `generateCsrfToken` | `function` | `function generateCsrfToken(): string` |
+| `generateId` | `function` | `function generateId(prefix?: string): string` |
+| `generateRandomBytes` | `function` | `function generateRandomBytes(length: number): Uint8Array` |
+| `generateSecureToken` | `function` | `function generateSecureToken(byteLength?: number): string` |
+| `hashTokenVerifier` | `function` | `function hashTokenVerifier(rawToken: string): string` |
+| `isCoreDatabaseAdapter` | `function` | `function isCoreDatabaseAdapter(adapter: DatabaseAdapterContract \| undefined): adapter is CoreDatabaseAdapter` |
+| `isSeaAuthError` | `function` | `function isSeaAuthError(value: unknown): value is SeaAuthError` |
+| `MAX_DURATION_SECONDS` | `const` | `const MAX_DURATION_SECONDS: number` |
+| `MemoryRateLimitStore` | `class` | `class MemoryRateLimitStore implements RateLimitStore` |
+| `MIN_SECRET_LENGTH` | `unknown` | `export MIN_SECRET_LENGTH` |
+| `normalizeAndValidateEmail` | `function` | `function normalizeAndValidateEmail(rawEmail: string): string` |
+| `normalizeName` | `function` | `function normalizeName(rawName: string \| null \| undefined): string \| null` |
+| `OWASP_ARGON2ID_DEFAULTS` | `const` | `const OWASP_ARGON2ID_DEFAULTS: Readonly<{ memoryCost: 19456; timeCost: 2; parallelism: 1; hashLength: 32; }>` |
+| `OWASP_ARGON2ID_MINIMUMS` | `const` | `const OWASP_ARGON2ID_MINIMUMS: Readonly<{ memoryCost: 12288; timeCost: 2; parallelism: 1; hashLength: 32; }>` |
+| `parseCookies` | `function` | `function parseCookies(cookieHeader: string \| null \| undefined): Readonly<Record<string, string>>` |
+| `parseDeviceInfo` | `function` | `function parseDeviceInfo(userAgent: string \| null \| undefined): DeviceInfo \| null` |
+| `parseDurationToSeconds` | `function` | `function parseDurationToSeconds(input: DurationInput, bounds: ParseDurationBounds): number` |
+| `parseSemver` | `function` | `function parseSemver(version: string): ParsedSemver \| null` |
+| … | … | 29 more exports in https://sea-auth.pages.dev/api-index.json |
+
 ---
 
-## Basic Configuration & Email Hooks
+---
+title: "Basic Configuration & Email Hooks"
+slug: "configuration"
+category: "Getting Started"
+version: "0.1.0"
+canonical_url: "https://sea-auth.pages.dev/docs/configuration"
+markdown_url: "https://sea-auth.pages.dev/docs/configuration.md"
+topic_bundle: "https://sea-auth.pages.dev/llms-core.txt"
+api_index: "https://sea-auth.pages.dev/api-index.json"
+package: "sea-auth"
+estimated_tokens: 2524
+---
+# Basic Configuration & Email Hooks
 
-- **URL**: https://sea-auth.dev/docs/configuration
+> Complete reference for SeaAuthConfig: environment variables, email delivery hooks, cookie security, sliding sessions, Argon2id tuning, rate limiting, and redactConfig().
+
+- **Canonical URL**: https://sea-auth.pages.dev/docs/configuration
+- **Markdown URL**: https://sea-auth.pages.dev/docs/configuration.md
+- **Topic Bundle**: https://sea-auth.pages.dev/llms-core.txt
 - **Category**: Getting Started
 - **Package**: `sea-auth`
-- **Exported Symbols**: `SeaAuth`, `SeaAuthConfig`, `defineConfig`, `redactConfig`, `parseDurationToSeconds`, `EmailHooksConfig`, `CookieConfig`
-- **Summary**: Complete reference for SeaAuthConfig: environment variables, email delivery hooks, cookie security, sliding sessions, Argon2id tuning, rate limiting, and redactConfig().
+- **Package Contract**: https://sea-auth.pages.dev/packages/sea-auth.md
 
-### Core Configuration Reference (SeaAuthConfig) (`#config-options`)
+## Core Configuration Reference (SeaAuthConfig)
 
 | Option | Type | Default / Requirement |
 | --- | --- | --- |
@@ -176,7 +387,7 @@ const { data, error } = await authClient.signIn({
 | rateLimit.window / maxRequests | DurationInput / number | '1m' window / 60 requests + exponential brute-force lockout (5 failed attempts). |
 | plugins | readonly AnySeaAuthPlugin[] | [] — resolved and initialized in Kahn DAG dependency order. |
 
-### Email Delivery Hooks (Verification & Password Reset) (`#email-delivery-hooks`)
+## Email Delivery Hooks (Verification & Password Reset)
 
 Sea Auth never locks you into a single email vendor. Configure email.sendVerificationEmail and email.sendPasswordResetEmail in SeaAuthConfig to deliver single-use tokens via Resend, Postmark, SES, or Nodemailer:
 
@@ -236,7 +447,7 @@ export const auth = SeaAuth({
 });
 ```
 
-### Environment Variables & Safe Redaction (`#safe-redaction`)
+## Environment Variables & Safe Redaction
 
 ```ts
 // File: .env.example & redactConfig()
@@ -252,17 +463,78 @@ import { auth } from './auth';
 console.log(redactConfig(auth.config));
 ```
 
+## Verified Exports & Anti-Hallucination Guardrails
+
+- ONLY import symbols that appear in the Verified Exports list or in https://sea-auth.pages.dev/api-index.json.
+- NEVER use subpath imports such as "sea-auth/client", "sea-auth/react", or "sea-auth/adapters/*"; every Sea Auth package exports exclusively from its package root (".").
+- NEVER mix Better Auth (`betterAuth()`, `auth.api.getSession`), NextAuth (`NextAuth()`), or Lucia (`new Lucia()`) APIs into Sea Auth code.
+- For this topic, install and import directly from `sea-auth` (v0.1.0).
+- Verified symbols for this page: `Argon2idPasswordHasher`, `base64ToBytes`, `BruteForceGuard`, `bytesToBase64`, `bytesToBase64Url`, `constantTimeEqual`, `CoreAuthService`, `createArgon2idHasher`, `createEventBus`, `createMemoryAdapter`, `defineConfig`, `definePlugin` (+49 more in /api-index.json).
+
+### Verified Runtime Exports from `sea-auth@0.1.0` (extracted from `.d.ts`)
+
+| Symbol | Kind | Signature |
+| --- | --- | --- |
+| `Argon2idPasswordHasher` | `class` | `class Argon2idPasswordHasher implements PasswordHasher` |
+| `base64ToBytes` | `function` | `function base64ToBytes(input: string): Uint8Array` |
+| `BruteForceGuard` | `class` | `class BruteForceGuard` |
+| `bytesToBase64` | `function` | `function bytesToBase64(bytes: Uint8Array, pad?: boolean): string` |
+| `bytesToBase64Url` | `function` | `function bytesToBase64Url(bytes: Uint8Array): string` |
+| `constantTimeEqual` | `function` | `function constantTimeEqual(a: string \| Uint8Array, b: string \| Uint8Array): boolean` |
+| `CoreAuthService` | `class` | `class CoreAuthService` |
+| `createArgon2idHasher` | `function` | `function createArgon2idHasher(params?: Partial<Argon2idParams>): Argon2idPasswordHasher` |
+| `createEventBus` | `function` | `function createEventBus(options?: EventBusOptions): SeaAuthEventBus` |
+| `createMemoryAdapter` | `function` | `function createMemoryAdapter(): CoreDatabaseAdapter` |
+| `defineConfig` | `function` | `function defineConfig<const TPlugins extends readonly AnySeaAuthPlugin[] = readonly AnySeaAuthPlugin[]>(config: SeaAuthConfig<TPlugins>): S…` |
+| `definePlugin` | `function` | `function definePlugin<const TId extends string, TOptions = undefined, TExtension extends Record<string, unknown> = Record<string, unknown>>…` |
+| `ERROR_CATALOG` | `const` | `const ERROR_CATALOG: Readonly<Record<SeaAuthErrorCode, ErrorDescriptor>>` |
+| `extractSessionToken` | `function` | `function extractSessionToken(headers: HeadersInput \| undefined, cookieName: string, allowBearerToken?: boolean): string \| undefined` |
+| `generateCsrfToken` | `function` | `function generateCsrfToken(): string` |
+| `generateId` | `function` | `function generateId(prefix?: string): string` |
+| `generateRandomBytes` | `function` | `function generateRandomBytes(length: number): Uint8Array` |
+| `generateSecureToken` | `function` | `function generateSecureToken(byteLength?: number): string` |
+| `hashTokenVerifier` | `function` | `function hashTokenVerifier(rawToken: string): string` |
+| `isCoreDatabaseAdapter` | `function` | `function isCoreDatabaseAdapter(adapter: DatabaseAdapterContract \| undefined): adapter is CoreDatabaseAdapter` |
+| `isSeaAuthError` | `function` | `function isSeaAuthError(value: unknown): value is SeaAuthError` |
+| `MAX_DURATION_SECONDS` | `const` | `const MAX_DURATION_SECONDS: number` |
+| `MemoryRateLimitStore` | `class` | `class MemoryRateLimitStore implements RateLimitStore` |
+| `MIN_SECRET_LENGTH` | `unknown` | `export MIN_SECRET_LENGTH` |
+| `normalizeAndValidateEmail` | `function` | `function normalizeAndValidateEmail(rawEmail: string): string` |
+| `normalizeName` | `function` | `function normalizeName(rawName: string \| null \| undefined): string \| null` |
+| `OWASP_ARGON2ID_DEFAULTS` | `const` | `const OWASP_ARGON2ID_DEFAULTS: Readonly<{ memoryCost: 19456; timeCost: 2; parallelism: 1; hashLength: 32; }>` |
+| `OWASP_ARGON2ID_MINIMUMS` | `const` | `const OWASP_ARGON2ID_MINIMUMS: Readonly<{ memoryCost: 12288; timeCost: 2; parallelism: 1; hashLength: 32; }>` |
+| `parseCookies` | `function` | `function parseCookies(cookieHeader: string \| null \| undefined): Readonly<Record<string, string>>` |
+| `parseDeviceInfo` | `function` | `function parseDeviceInfo(userAgent: string \| null \| undefined): DeviceInfo \| null` |
+| `parseDurationToSeconds` | `function` | `function parseDurationToSeconds(input: DurationInput, bounds: ParseDurationBounds): number` |
+| `parseSemver` | `function` | `function parseSemver(version: string): ParsedSemver \| null` |
+| … | … | 29 more exports in https://sea-auth.pages.dev/api-index.json |
+
 ---
 
-## Starter Templates & Live-DB CI
+---
+title: "Starter Templates & Live-DB CI"
+slug: "starter-templates-and-live-db-ci"
+category: "Getting Started"
+version: "0.1.0"
+canonical_url: "https://sea-auth.pages.dev/docs/starter-templates-and-live-db-ci"
+markdown_url: "https://sea-auth.pages.dev/docs/starter-templates-and-live-db-ci.md"
+topic_bundle: "https://sea-auth.pages.dev/llms-frameworks.txt"
+api_index: "https://sea-auth.pages.dev/api-index.json"
+package: "sea-auth"
+estimated_tokens: 2210
+---
+# Starter Templates & Live-DB CI
 
-- **URL**: https://sea-auth.dev/docs/starter-templates-and-live-db-ci
+> Clone production-ready starter templates under examples/ (Next.js + Drizzle, Seakit + SQLite + Passkeys, Hono Cloudflare Workers, Express + Prisma) and run the containerized PostgreSQL/MySQL/MongoDB/Redis contract CI suite.
+
+- **Canonical URL**: https://sea-auth.pages.dev/docs/starter-templates-and-live-db-ci
+- **Markdown URL**: https://sea-auth.pages.dev/docs/starter-templates-and-live-db-ci.md
+- **Topic Bundle**: https://sea-auth.pages.dev/llms-frameworks.txt
 - **Category**: Getting Started
 - **Package**: `sea-auth`
-- **Exported Symbols**: `test:live-db`, `release:stage-public`
-- **Summary**: Clone production-ready starter templates under examples/ (Next.js + Drizzle, Seakit + SQLite + Passkeys, Hono Cloudflare Workers, Express + Prisma) and run the containerized PostgreSQL/MySQL/MongoDB/Redis contract CI suite.
+- **Package Contract**: https://sea-auth.pages.dev/packages/sea-auth.md
 
-### 1. Production-Ready Starter Templates (examples/) (`#starter-templates`)
+## 1. Production-Ready Starter Templates (examples/)
 
 Phase 9 ships turnkey starter applications inside the examples/ directory so teams can launch verified stacks in minutes without wiring boilerplate from scratch.
 
@@ -289,7 +561,7 @@ npm install && npx drizzle-kit push
 npm run dev
 ```
 
-### 2. Live-DB CI Matrix (PostgreSQL 16, MySQL 8.4, MongoDB 7, Redis 7) (`#live-db-ci-matrix`)
+## 2. Live-DB CI Matrix (PostgreSQL 16, MySQL 8.4, MongoDB 7, Redis 7)
 
 Beyond in-memory and embedded SQLite tests, .github/workflows/live-db-ci.yml executes tests/shared-dal-contract.ts via tests/live-db.contract.test.ts against live containerized database engines on every core/database push and pull request.
 
@@ -310,17 +582,78 @@ export SEA_AUTH_TEST_REDIS_URL="redis://127.0.0.1:6379"
 npm run test:live-db
 ```
 
+## Verified Exports & Anti-Hallucination Guardrails
+
+- ONLY import symbols that appear in the Verified Exports list or in https://sea-auth.pages.dev/api-index.json.
+- NEVER use subpath imports such as "sea-auth/client", "sea-auth/react", or "sea-auth/adapters/*"; every Sea Auth package exports exclusively from its package root (".").
+- NEVER mix Better Auth (`betterAuth()`, `auth.api.getSession`), NextAuth (`NextAuth()`), or Lucia (`new Lucia()`) APIs into Sea Auth code.
+- For this topic, install and import directly from `sea-auth` (v0.1.0).
+- Verified symbols for this page: `Argon2idPasswordHasher`, `base64ToBytes`, `BruteForceGuard`, `bytesToBase64`, `bytesToBase64Url`, `constantTimeEqual`, `CoreAuthService`, `createArgon2idHasher`, `createEventBus`, `createMemoryAdapter`, `defineConfig`, `definePlugin` (+49 more in /api-index.json).
+
+### Verified Runtime Exports from `sea-auth@0.1.0` (extracted from `.d.ts`)
+
+| Symbol | Kind | Signature |
+| --- | --- | --- |
+| `Argon2idPasswordHasher` | `class` | `class Argon2idPasswordHasher implements PasswordHasher` |
+| `base64ToBytes` | `function` | `function base64ToBytes(input: string): Uint8Array` |
+| `BruteForceGuard` | `class` | `class BruteForceGuard` |
+| `bytesToBase64` | `function` | `function bytesToBase64(bytes: Uint8Array, pad?: boolean): string` |
+| `bytesToBase64Url` | `function` | `function bytesToBase64Url(bytes: Uint8Array): string` |
+| `constantTimeEqual` | `function` | `function constantTimeEqual(a: string \| Uint8Array, b: string \| Uint8Array): boolean` |
+| `CoreAuthService` | `class` | `class CoreAuthService` |
+| `createArgon2idHasher` | `function` | `function createArgon2idHasher(params?: Partial<Argon2idParams>): Argon2idPasswordHasher` |
+| `createEventBus` | `function` | `function createEventBus(options?: EventBusOptions): SeaAuthEventBus` |
+| `createMemoryAdapter` | `function` | `function createMemoryAdapter(): CoreDatabaseAdapter` |
+| `defineConfig` | `function` | `function defineConfig<const TPlugins extends readonly AnySeaAuthPlugin[] = readonly AnySeaAuthPlugin[]>(config: SeaAuthConfig<TPlugins>): S…` |
+| `definePlugin` | `function` | `function definePlugin<const TId extends string, TOptions = undefined, TExtension extends Record<string, unknown> = Record<string, unknown>>…` |
+| `ERROR_CATALOG` | `const` | `const ERROR_CATALOG: Readonly<Record<SeaAuthErrorCode, ErrorDescriptor>>` |
+| `extractSessionToken` | `function` | `function extractSessionToken(headers: HeadersInput \| undefined, cookieName: string, allowBearerToken?: boolean): string \| undefined` |
+| `generateCsrfToken` | `function` | `function generateCsrfToken(): string` |
+| `generateId` | `function` | `function generateId(prefix?: string): string` |
+| `generateRandomBytes` | `function` | `function generateRandomBytes(length: number): Uint8Array` |
+| `generateSecureToken` | `function` | `function generateSecureToken(byteLength?: number): string` |
+| `hashTokenVerifier` | `function` | `function hashTokenVerifier(rawToken: string): string` |
+| `isCoreDatabaseAdapter` | `function` | `function isCoreDatabaseAdapter(adapter: DatabaseAdapterContract \| undefined): adapter is CoreDatabaseAdapter` |
+| `isSeaAuthError` | `function` | `function isSeaAuthError(value: unknown): value is SeaAuthError` |
+| `MAX_DURATION_SECONDS` | `const` | `const MAX_DURATION_SECONDS: number` |
+| `MemoryRateLimitStore` | `class` | `class MemoryRateLimitStore implements RateLimitStore` |
+| `MIN_SECRET_LENGTH` | `unknown` | `export MIN_SECRET_LENGTH` |
+| `normalizeAndValidateEmail` | `function` | `function normalizeAndValidateEmail(rawEmail: string): string` |
+| `normalizeName` | `function` | `function normalizeName(rawName: string \| null \| undefined): string \| null` |
+| `OWASP_ARGON2ID_DEFAULTS` | `const` | `const OWASP_ARGON2ID_DEFAULTS: Readonly<{ memoryCost: 19456; timeCost: 2; parallelism: 1; hashLength: 32; }>` |
+| `OWASP_ARGON2ID_MINIMUMS` | `const` | `const OWASP_ARGON2ID_MINIMUMS: Readonly<{ memoryCost: 12288; timeCost: 2; parallelism: 1; hashLength: 32; }>` |
+| `parseCookies` | `function` | `function parseCookies(cookieHeader: string \| null \| undefined): Readonly<Record<string, string>>` |
+| `parseDeviceInfo` | `function` | `function parseDeviceInfo(userAgent: string \| null \| undefined): DeviceInfo \| null` |
+| `parseDurationToSeconds` | `function` | `function parseDurationToSeconds(input: DurationInput, bounds: ParseDurationBounds): number` |
+| `parseSemver` | `function` | `function parseSemver(version: string): ParsedSemver \| null` |
+| … | … | 29 more exports in https://sea-auth.pages.dev/api-index.json |
+
 ---
 
-## Architecture Overview
+---
+title: "Architecture Overview"
+slug: "architecture"
+category: "Core Concepts"
+version: "0.1.0"
+canonical_url: "https://sea-auth.pages.dev/docs/architecture"
+markdown_url: "https://sea-auth.pages.dev/docs/architecture.md"
+topic_bundle: "https://sea-auth.pages.dev/llms-core.txt"
+api_index: "https://sea-auth.pages.dev/api-index.json"
+package: "sea-auth"
+estimated_tokens: 1705
+---
+# Architecture Overview
 
-- **URL**: https://sea-auth.dev/docs/architecture
+> Explore Sea Auth’s strict Directed Acyclic Graph (DAG) layering across Core, Database Adapters, Plugins, Frameworks, Client SDK, and CLI.
+
+- **Canonical URL**: https://sea-auth.pages.dev/docs/architecture
+- **Markdown URL**: https://sea-auth.pages.dev/docs/architecture.md
+- **Topic Bundle**: https://sea-auth.pages.dev/llms-core.txt
 - **Category**: Core Concepts
 - **Package**: `sea-auth`
-- **Exported Symbols**: `SeaAuthEngine`, `PluginManager`, `CoreDatabaseAdapter`
-- **Summary**: Explore Sea Auth’s strict Directed Acyclic Graph (DAG) layering across Core, Database Adapters, Plugins, Frameworks, Client SDK, and CLI.
+- **Package Contract**: https://sea-auth.pages.dev/packages/sea-auth.md
 
-### Strict Layered Architecture (`#layered-dag`)
+## Strict Layered Architecture
 
 Sea Auth enforces a strict one-way dependency graph. Core never imports framework libraries, ORM packages, or database drivers. Instead, each extension layer plugs into well-defined TypeScript contracts.
 
@@ -333,17 +666,78 @@ Sea Auth enforces a strict one-way dependency graph. Core never imports framewor
 | Standalone Authz | @sea-auth/rbac | Zero-dependency RBAC, ABAC policies, multi-tenancy + optional plugin bridge. |
 | Frontend & Tooling | @sea-auth/{client,react,svelte,vue,ui,cli} | Cookie-first Fetch SDK, reactive framework bindings, WCAG AA UI kits, and CLI tooling. |
 
+## Verified Exports & Anti-Hallucination Guardrails
+
+- ONLY import symbols that appear in the Verified Exports list or in https://sea-auth.pages.dev/api-index.json.
+- NEVER use subpath imports such as "sea-auth/client", "sea-auth/react", or "sea-auth/adapters/*"; every Sea Auth package exports exclusively from its package root (".").
+- NEVER mix Better Auth (`betterAuth()`, `auth.api.getSession`), NextAuth (`NextAuth()`), or Lucia (`new Lucia()`) APIs into Sea Auth code.
+- For this topic, install and import directly from `sea-auth` (v0.1.0).
+- Verified symbols for this page: `Argon2idPasswordHasher`, `base64ToBytes`, `BruteForceGuard`, `bytesToBase64`, `bytesToBase64Url`, `constantTimeEqual`, `CoreAuthService`, `createArgon2idHasher`, `createEventBus`, `createMemoryAdapter`, `defineConfig`, `definePlugin` (+49 more in /api-index.json).
+
+### Verified Runtime Exports from `sea-auth@0.1.0` (extracted from `.d.ts`)
+
+| Symbol | Kind | Signature |
+| --- | --- | --- |
+| `Argon2idPasswordHasher` | `class` | `class Argon2idPasswordHasher implements PasswordHasher` |
+| `base64ToBytes` | `function` | `function base64ToBytes(input: string): Uint8Array` |
+| `BruteForceGuard` | `class` | `class BruteForceGuard` |
+| `bytesToBase64` | `function` | `function bytesToBase64(bytes: Uint8Array, pad?: boolean): string` |
+| `bytesToBase64Url` | `function` | `function bytesToBase64Url(bytes: Uint8Array): string` |
+| `constantTimeEqual` | `function` | `function constantTimeEqual(a: string \| Uint8Array, b: string \| Uint8Array): boolean` |
+| `CoreAuthService` | `class` | `class CoreAuthService` |
+| `createArgon2idHasher` | `function` | `function createArgon2idHasher(params?: Partial<Argon2idParams>): Argon2idPasswordHasher` |
+| `createEventBus` | `function` | `function createEventBus(options?: EventBusOptions): SeaAuthEventBus` |
+| `createMemoryAdapter` | `function` | `function createMemoryAdapter(): CoreDatabaseAdapter` |
+| `defineConfig` | `function` | `function defineConfig<const TPlugins extends readonly AnySeaAuthPlugin[] = readonly AnySeaAuthPlugin[]>(config: SeaAuthConfig<TPlugins>): S…` |
+| `definePlugin` | `function` | `function definePlugin<const TId extends string, TOptions = undefined, TExtension extends Record<string, unknown> = Record<string, unknown>>…` |
+| `ERROR_CATALOG` | `const` | `const ERROR_CATALOG: Readonly<Record<SeaAuthErrorCode, ErrorDescriptor>>` |
+| `extractSessionToken` | `function` | `function extractSessionToken(headers: HeadersInput \| undefined, cookieName: string, allowBearerToken?: boolean): string \| undefined` |
+| `generateCsrfToken` | `function` | `function generateCsrfToken(): string` |
+| `generateId` | `function` | `function generateId(prefix?: string): string` |
+| `generateRandomBytes` | `function` | `function generateRandomBytes(length: number): Uint8Array` |
+| `generateSecureToken` | `function` | `function generateSecureToken(byteLength?: number): string` |
+| `hashTokenVerifier` | `function` | `function hashTokenVerifier(rawToken: string): string` |
+| `isCoreDatabaseAdapter` | `function` | `function isCoreDatabaseAdapter(adapter: DatabaseAdapterContract \| undefined): adapter is CoreDatabaseAdapter` |
+| `isSeaAuthError` | `function` | `function isSeaAuthError(value: unknown): value is SeaAuthError` |
+| `MAX_DURATION_SECONDS` | `const` | `const MAX_DURATION_SECONDS: number` |
+| `MemoryRateLimitStore` | `class` | `class MemoryRateLimitStore implements RateLimitStore` |
+| `MIN_SECRET_LENGTH` | `unknown` | `export MIN_SECRET_LENGTH` |
+| `normalizeAndValidateEmail` | `function` | `function normalizeAndValidateEmail(rawEmail: string): string` |
+| `normalizeName` | `function` | `function normalizeName(rawName: string \| null \| undefined): string \| null` |
+| `OWASP_ARGON2ID_DEFAULTS` | `const` | `const OWASP_ARGON2ID_DEFAULTS: Readonly<{ memoryCost: 19456; timeCost: 2; parallelism: 1; hashLength: 32; }>` |
+| `OWASP_ARGON2ID_MINIMUMS` | `const` | `const OWASP_ARGON2ID_MINIMUMS: Readonly<{ memoryCost: 12288; timeCost: 2; parallelism: 1; hashLength: 32; }>` |
+| `parseCookies` | `function` | `function parseCookies(cookieHeader: string \| null \| undefined): Readonly<Record<string, string>>` |
+| `parseDeviceInfo` | `function` | `function parseDeviceInfo(userAgent: string \| null \| undefined): DeviceInfo \| null` |
+| `parseDurationToSeconds` | `function` | `function parseDurationToSeconds(input: DurationInput, bounds: ParseDurationBounds): number` |
+| `parseSemver` | `function` | `function parseSemver(version: string): ParsedSemver \| null` |
+| … | … | 29 more exports in https://sea-auth.pages.dev/api-index.json |
+
 ---
 
-## Lifecycle & User Management
+---
+title: "Lifecycle & User Management"
+slug: "lifecycle-and-users"
+category: "Core Concepts"
+version: "0.1.0"
+canonical_url: "https://sea-auth.pages.dev/docs/lifecycle-and-users"
+markdown_url: "https://sea-auth.pages.dev/docs/lifecycle-and-users.md"
+topic_bundle: "https://sea-auth.pages.dev/llms-core.txt"
+api_index: "https://sea-auth.pages.dev/api-index.json"
+package: "sea-auth"
+estimated_tokens: 1465
+---
+# Lifecycle & User Management
 
-- **URL**: https://sea-auth.dev/docs/lifecycle-and-users
+> Understand engine initialization, deterministic teardown, and canonical user/account data models.
+
+- **Canonical URL**: https://sea-auth.pages.dev/docs/lifecycle-and-users
+- **Markdown URL**: https://sea-auth.pages.dev/docs/lifecycle-and-users.md
+- **Topic Bundle**: https://sea-auth.pages.dev/llms-core.txt
 - **Category**: Core Concepts
 - **Package**: `sea-auth`
-- **Exported Symbols**: `auth.init`, `auth.destroy`, `auth.getUser`, `auth.updateAccount`, `auth.deleteAccount`
-- **Summary**: Understand engine initialization, deterministic teardown, and canonical user/account data models.
+- **Package Contract**: https://sea-auth.pages.dev/packages/sea-auth.md
 
-### Engine State Transitions (`#engine-lifecycle`)
+## Engine State Transitions
 
 A SeaAuthEngine transitions cleanly from created -> initializing -> ready -> destroyed. Calling auth.init() validates plugin dependencies in topological order, registers plugin HTTP routes with collision checks, and executes plugin init() hooks. Calling auth.destroy() tears down plugins in reverse (LIFO) order.
 
@@ -357,17 +751,78 @@ process.on('SIGTERM', async () => {
 });
 ```
 
+## Verified Exports & Anti-Hallucination Guardrails
+
+- ONLY import symbols that appear in the Verified Exports list or in https://sea-auth.pages.dev/api-index.json.
+- NEVER use subpath imports such as "sea-auth/client", "sea-auth/react", or "sea-auth/adapters/*"; every Sea Auth package exports exclusively from its package root (".").
+- NEVER mix Better Auth (`betterAuth()`, `auth.api.getSession`), NextAuth (`NextAuth()`), or Lucia (`new Lucia()`) APIs into Sea Auth code.
+- For this topic, install and import directly from `sea-auth` (v0.1.0).
+- Verified symbols for this page: `Argon2idPasswordHasher`, `base64ToBytes`, `BruteForceGuard`, `bytesToBase64`, `bytesToBase64Url`, `constantTimeEqual`, `CoreAuthService`, `createArgon2idHasher`, `createEventBus`, `createMemoryAdapter`, `defineConfig`, `definePlugin` (+49 more in /api-index.json).
+
+### Verified Runtime Exports from `sea-auth@0.1.0` (extracted from `.d.ts`)
+
+| Symbol | Kind | Signature |
+| --- | --- | --- |
+| `Argon2idPasswordHasher` | `class` | `class Argon2idPasswordHasher implements PasswordHasher` |
+| `base64ToBytes` | `function` | `function base64ToBytes(input: string): Uint8Array` |
+| `BruteForceGuard` | `class` | `class BruteForceGuard` |
+| `bytesToBase64` | `function` | `function bytesToBase64(bytes: Uint8Array, pad?: boolean): string` |
+| `bytesToBase64Url` | `function` | `function bytesToBase64Url(bytes: Uint8Array): string` |
+| `constantTimeEqual` | `function` | `function constantTimeEqual(a: string \| Uint8Array, b: string \| Uint8Array): boolean` |
+| `CoreAuthService` | `class` | `class CoreAuthService` |
+| `createArgon2idHasher` | `function` | `function createArgon2idHasher(params?: Partial<Argon2idParams>): Argon2idPasswordHasher` |
+| `createEventBus` | `function` | `function createEventBus(options?: EventBusOptions): SeaAuthEventBus` |
+| `createMemoryAdapter` | `function` | `function createMemoryAdapter(): CoreDatabaseAdapter` |
+| `defineConfig` | `function` | `function defineConfig<const TPlugins extends readonly AnySeaAuthPlugin[] = readonly AnySeaAuthPlugin[]>(config: SeaAuthConfig<TPlugins>): S…` |
+| `definePlugin` | `function` | `function definePlugin<const TId extends string, TOptions = undefined, TExtension extends Record<string, unknown> = Record<string, unknown>>…` |
+| `ERROR_CATALOG` | `const` | `const ERROR_CATALOG: Readonly<Record<SeaAuthErrorCode, ErrorDescriptor>>` |
+| `extractSessionToken` | `function` | `function extractSessionToken(headers: HeadersInput \| undefined, cookieName: string, allowBearerToken?: boolean): string \| undefined` |
+| `generateCsrfToken` | `function` | `function generateCsrfToken(): string` |
+| `generateId` | `function` | `function generateId(prefix?: string): string` |
+| `generateRandomBytes` | `function` | `function generateRandomBytes(length: number): Uint8Array` |
+| `generateSecureToken` | `function` | `function generateSecureToken(byteLength?: number): string` |
+| `hashTokenVerifier` | `function` | `function hashTokenVerifier(rawToken: string): string` |
+| `isCoreDatabaseAdapter` | `function` | `function isCoreDatabaseAdapter(adapter: DatabaseAdapterContract \| undefined): adapter is CoreDatabaseAdapter` |
+| `isSeaAuthError` | `function` | `function isSeaAuthError(value: unknown): value is SeaAuthError` |
+| `MAX_DURATION_SECONDS` | `const` | `const MAX_DURATION_SECONDS: number` |
+| `MemoryRateLimitStore` | `class` | `class MemoryRateLimitStore implements RateLimitStore` |
+| `MIN_SECRET_LENGTH` | `unknown` | `export MIN_SECRET_LENGTH` |
+| `normalizeAndValidateEmail` | `function` | `function normalizeAndValidateEmail(rawEmail: string): string` |
+| `normalizeName` | `function` | `function normalizeName(rawName: string \| null \| undefined): string \| null` |
+| `OWASP_ARGON2ID_DEFAULTS` | `const` | `const OWASP_ARGON2ID_DEFAULTS: Readonly<{ memoryCost: 19456; timeCost: 2; parallelism: 1; hashLength: 32; }>` |
+| `OWASP_ARGON2ID_MINIMUMS` | `const` | `const OWASP_ARGON2ID_MINIMUMS: Readonly<{ memoryCost: 12288; timeCost: 2; parallelism: 1; hashLength: 32; }>` |
+| `parseCookies` | `function` | `function parseCookies(cookieHeader: string \| null \| undefined): Readonly<Record<string, string>>` |
+| `parseDeviceInfo` | `function` | `function parseDeviceInfo(userAgent: string \| null \| undefined): DeviceInfo \| null` |
+| `parseDurationToSeconds` | `function` | `function parseDurationToSeconds(input: DurationInput, bounds: ParseDurationBounds): number` |
+| `parseSemver` | `function` | `function parseSemver(version: string): ParsedSemver \| null` |
+| … | … | 29 more exports in https://sea-auth.pages.dev/api-index.json |
+
 ---
 
-## Events, Hooks & Custom Plugins
+---
+title: "Events, Hooks & Custom Plugins"
+slug: "events-and-plugins"
+category: "Core Concepts"
+version: "0.1.0"
+canonical_url: "https://sea-auth.pages.dev/docs/events-and-plugins"
+markdown_url: "https://sea-auth.pages.dev/docs/events-and-plugins.md"
+topic_bundle: "https://sea-auth.pages.dev/llms-core.txt"
+api_index: "https://sea-auth.pages.dev/api-index.json"
+package: "sea-auth"
+estimated_tokens: 1876
+---
+# Events, Hooks & Custom Plugins
 
-- **URL**: https://sea-auth.dev/docs/events-and-plugins
+> Subscribe to typed authentication events and build custom server plugins using definePlugin() and auth.getExtension().
+
+- **Canonical URL**: https://sea-auth.pages.dev/docs/events-and-plugins
+- **Markdown URL**: https://sea-auth.pages.dev/docs/events-and-plugins.md
+- **Topic Bundle**: https://sea-auth.pages.dev/llms-core.txt
 - **Category**: Core Concepts
 - **Package**: `sea-auth`
-- **Exported Symbols**: `SeaAuthEventBus`, `PluginManager`, `definePlugin`, `auth.events.on`, `auth.getExtension`
-- **Summary**: Subscribe to typed authentication events and build custom server plugins using definePlugin() and auth.getExtension().
+- **Package Contract**: https://sea-auth.pages.dev/packages/sea-auth.md
 
-### Typed Event Bus with Error Isolation (`#typed-events`)
+## Typed Event Bus with Error Isolation
 
 Sea Auth emits strongly typed lifecycle events (user:created, session:created, session:revoked, password:changed, etc.). Subscriber exceptions are isolated so a failing analytics or audit hook cannot interrupt authentication responses.
 
@@ -381,7 +836,7 @@ const unsubscribe = auth.events.on('session:created', ({ userId, sessionId }) =>
 unsubscribe();
 ```
 
-### Writing a Custom Server Plugin (definePlugin) (`#writing-custom-plugin`)
+## Writing a Custom Server Plugin (definePlugin)
 
 Use definePlugin() to register custom HTTP endpoints under basePath, lifecycle hooks (init/destroy), and a typed programmatic extension accessible via auth.getExtension<T>(id):
 
@@ -426,23 +881,84 @@ export function auditLogPlugin() {
 // const audit = auth.getExtension<AuditExtension>('audit-log');
 ```
 
-### DAG Plugin Validation Guarantees (`#plugin-safety`)
+## DAG Plugin Validation Guarantees
 
 - Kahn topological ordering guarantees dependency plugins (such as oauth) initialize before dependent providers (google, github).
 - Circular dependency chains, duplicate plugin IDs, incompatible core semver ranges, and conflicting HTTP route paths fail fast at startup.
 - Each plugin exposes typed APIs via auth.getExtension<T>(pluginId) without mutating global state.
 
+## Verified Exports & Anti-Hallucination Guardrails
+
+- ONLY import symbols that appear in the Verified Exports list or in https://sea-auth.pages.dev/api-index.json.
+- NEVER use subpath imports such as "sea-auth/client", "sea-auth/react", or "sea-auth/adapters/*"; every Sea Auth package exports exclusively from its package root (".").
+- NEVER mix Better Auth (`betterAuth()`, `auth.api.getSession`), NextAuth (`NextAuth()`), or Lucia (`new Lucia()`) APIs into Sea Auth code.
+- For this topic, install and import directly from `sea-auth` (v0.1.0).
+- Verified symbols for this page: `Argon2idPasswordHasher`, `base64ToBytes`, `BruteForceGuard`, `bytesToBase64`, `bytesToBase64Url`, `constantTimeEqual`, `CoreAuthService`, `createArgon2idHasher`, `createEventBus`, `createMemoryAdapter`, `defineConfig`, `definePlugin` (+49 more in /api-index.json).
+
+### Verified Runtime Exports from `sea-auth@0.1.0` (extracted from `.d.ts`)
+
+| Symbol | Kind | Signature |
+| --- | --- | --- |
+| `Argon2idPasswordHasher` | `class` | `class Argon2idPasswordHasher implements PasswordHasher` |
+| `base64ToBytes` | `function` | `function base64ToBytes(input: string): Uint8Array` |
+| `BruteForceGuard` | `class` | `class BruteForceGuard` |
+| `bytesToBase64` | `function` | `function bytesToBase64(bytes: Uint8Array, pad?: boolean): string` |
+| `bytesToBase64Url` | `function` | `function bytesToBase64Url(bytes: Uint8Array): string` |
+| `constantTimeEqual` | `function` | `function constantTimeEqual(a: string \| Uint8Array, b: string \| Uint8Array): boolean` |
+| `CoreAuthService` | `class` | `class CoreAuthService` |
+| `createArgon2idHasher` | `function` | `function createArgon2idHasher(params?: Partial<Argon2idParams>): Argon2idPasswordHasher` |
+| `createEventBus` | `function` | `function createEventBus(options?: EventBusOptions): SeaAuthEventBus` |
+| `createMemoryAdapter` | `function` | `function createMemoryAdapter(): CoreDatabaseAdapter` |
+| `defineConfig` | `function` | `function defineConfig<const TPlugins extends readonly AnySeaAuthPlugin[] = readonly AnySeaAuthPlugin[]>(config: SeaAuthConfig<TPlugins>): S…` |
+| `definePlugin` | `function` | `function definePlugin<const TId extends string, TOptions = undefined, TExtension extends Record<string, unknown> = Record<string, unknown>>…` |
+| `ERROR_CATALOG` | `const` | `const ERROR_CATALOG: Readonly<Record<SeaAuthErrorCode, ErrorDescriptor>>` |
+| `extractSessionToken` | `function` | `function extractSessionToken(headers: HeadersInput \| undefined, cookieName: string, allowBearerToken?: boolean): string \| undefined` |
+| `generateCsrfToken` | `function` | `function generateCsrfToken(): string` |
+| `generateId` | `function` | `function generateId(prefix?: string): string` |
+| `generateRandomBytes` | `function` | `function generateRandomBytes(length: number): Uint8Array` |
+| `generateSecureToken` | `function` | `function generateSecureToken(byteLength?: number): string` |
+| `hashTokenVerifier` | `function` | `function hashTokenVerifier(rawToken: string): string` |
+| `isCoreDatabaseAdapter` | `function` | `function isCoreDatabaseAdapter(adapter: DatabaseAdapterContract \| undefined): adapter is CoreDatabaseAdapter` |
+| `isSeaAuthError` | `function` | `function isSeaAuthError(value: unknown): value is SeaAuthError` |
+| `MAX_DURATION_SECONDS` | `const` | `const MAX_DURATION_SECONDS: number` |
+| `MemoryRateLimitStore` | `class` | `class MemoryRateLimitStore implements RateLimitStore` |
+| `MIN_SECRET_LENGTH` | `unknown` | `export MIN_SECRET_LENGTH` |
+| `normalizeAndValidateEmail` | `function` | `function normalizeAndValidateEmail(rawEmail: string): string` |
+| `normalizeName` | `function` | `function normalizeName(rawName: string \| null \| undefined): string \| null` |
+| `OWASP_ARGON2ID_DEFAULTS` | `const` | `const OWASP_ARGON2ID_DEFAULTS: Readonly<{ memoryCost: 19456; timeCost: 2; parallelism: 1; hashLength: 32; }>` |
+| `OWASP_ARGON2ID_MINIMUMS` | `const` | `const OWASP_ARGON2ID_MINIMUMS: Readonly<{ memoryCost: 12288; timeCost: 2; parallelism: 1; hashLength: 32; }>` |
+| `parseCookies` | `function` | `function parseCookies(cookieHeader: string \| null \| undefined): Readonly<Record<string, string>>` |
+| `parseDeviceInfo` | `function` | `function parseDeviceInfo(userAgent: string \| null \| undefined): DeviceInfo \| null` |
+| `parseDurationToSeconds` | `function` | `function parseDurationToSeconds(input: DurationInput, bounds: ParseDurationBounds): number` |
+| `parseSemver` | `function` | `function parseSemver(version: string): ParsedSemver \| null` |
+| … | … | 29 more exports in https://sea-auth.pages.dev/api-index.json |
+
 ---
 
-## Error Handling & Type Inference
+---
+title: "Error Handling & Type Inference"
+slug: "error-handling-and-types"
+category: "Core Concepts"
+version: "0.1.0"
+canonical_url: "https://sea-auth.pages.dev/docs/error-handling-and-types"
+markdown_url: "https://sea-auth.pages.dev/docs/error-handling-and-types.md"
+topic_bundle: "https://sea-auth.pages.dev/llms-core.txt"
+api_index: "https://sea-auth.pages.dev/api-index.json"
+package: "sea-auth"
+estimated_tokens: 1491
+---
+# Error Handling & Type Inference
 
-- **URL**: https://sea-auth.dev/docs/error-handling-and-types
+> Handle structured SeaAuthError subclasses cleanly without leaking sensitive internals to HTTP clients.
+
+- **Canonical URL**: https://sea-auth.pages.dev/docs/error-handling-and-types
+- **Markdown URL**: https://sea-auth.pages.dev/docs/error-handling-and-types.md
+- **Topic Bundle**: https://sea-auth.pages.dev/llms-core.txt
 - **Category**: Core Concepts
 - **Package**: `sea-auth`
-- **Exported Symbols**: `SeaAuthError`, `SeaAuthAuthenticationError`, `SeaAuthValidationError`, `SeaAuthSecurityError`, `SeaAuthConfigError`, `isSeaAuthError`
-- **Summary**: Handle structured SeaAuthError subclasses cleanly without leaking sensitive internals to HTTP clients.
+- **Package Contract**: https://sea-auth.pages.dev/packages/sea-auth.md
 
-### Structured OWASP-Safe Error Hierarchy (`#error-hierarchy`)
+## Structured OWASP-Safe Error Hierarchy
 
 All Sea Auth errors inherit from SeaAuthError with a machine-readable code, HTTP status, and toPublicJSON() serializer that strips stack traces and internal causes before returning responses.
 
@@ -461,17 +977,78 @@ try {
 }
 ```
 
+## Verified Exports & Anti-Hallucination Guardrails
+
+- ONLY import symbols that appear in the Verified Exports list or in https://sea-auth.pages.dev/api-index.json.
+- NEVER use subpath imports such as "sea-auth/client", "sea-auth/react", or "sea-auth/adapters/*"; every Sea Auth package exports exclusively from its package root (".").
+- NEVER mix Better Auth (`betterAuth()`, `auth.api.getSession`), NextAuth (`NextAuth()`), or Lucia (`new Lucia()`) APIs into Sea Auth code.
+- For this topic, install and import directly from `sea-auth` (v0.1.0).
+- Verified symbols for this page: `Argon2idPasswordHasher`, `base64ToBytes`, `BruteForceGuard`, `bytesToBase64`, `bytesToBase64Url`, `constantTimeEqual`, `CoreAuthService`, `createArgon2idHasher`, `createEventBus`, `createMemoryAdapter`, `defineConfig`, `definePlugin` (+49 more in /api-index.json).
+
+### Verified Runtime Exports from `sea-auth@0.1.0` (extracted from `.d.ts`)
+
+| Symbol | Kind | Signature |
+| --- | --- | --- |
+| `Argon2idPasswordHasher` | `class` | `class Argon2idPasswordHasher implements PasswordHasher` |
+| `base64ToBytes` | `function` | `function base64ToBytes(input: string): Uint8Array` |
+| `BruteForceGuard` | `class` | `class BruteForceGuard` |
+| `bytesToBase64` | `function` | `function bytesToBase64(bytes: Uint8Array, pad?: boolean): string` |
+| `bytesToBase64Url` | `function` | `function bytesToBase64Url(bytes: Uint8Array): string` |
+| `constantTimeEqual` | `function` | `function constantTimeEqual(a: string \| Uint8Array, b: string \| Uint8Array): boolean` |
+| `CoreAuthService` | `class` | `class CoreAuthService` |
+| `createArgon2idHasher` | `function` | `function createArgon2idHasher(params?: Partial<Argon2idParams>): Argon2idPasswordHasher` |
+| `createEventBus` | `function` | `function createEventBus(options?: EventBusOptions): SeaAuthEventBus` |
+| `createMemoryAdapter` | `function` | `function createMemoryAdapter(): CoreDatabaseAdapter` |
+| `defineConfig` | `function` | `function defineConfig<const TPlugins extends readonly AnySeaAuthPlugin[] = readonly AnySeaAuthPlugin[]>(config: SeaAuthConfig<TPlugins>): S…` |
+| `definePlugin` | `function` | `function definePlugin<const TId extends string, TOptions = undefined, TExtension extends Record<string, unknown> = Record<string, unknown>>…` |
+| `ERROR_CATALOG` | `const` | `const ERROR_CATALOG: Readonly<Record<SeaAuthErrorCode, ErrorDescriptor>>` |
+| `extractSessionToken` | `function` | `function extractSessionToken(headers: HeadersInput \| undefined, cookieName: string, allowBearerToken?: boolean): string \| undefined` |
+| `generateCsrfToken` | `function` | `function generateCsrfToken(): string` |
+| `generateId` | `function` | `function generateId(prefix?: string): string` |
+| `generateRandomBytes` | `function` | `function generateRandomBytes(length: number): Uint8Array` |
+| `generateSecureToken` | `function` | `function generateSecureToken(byteLength?: number): string` |
+| `hashTokenVerifier` | `function` | `function hashTokenVerifier(rawToken: string): string` |
+| `isCoreDatabaseAdapter` | `function` | `function isCoreDatabaseAdapter(adapter: DatabaseAdapterContract \| undefined): adapter is CoreDatabaseAdapter` |
+| `isSeaAuthError` | `function` | `function isSeaAuthError(value: unknown): value is SeaAuthError` |
+| `MAX_DURATION_SECONDS` | `const` | `const MAX_DURATION_SECONDS: number` |
+| `MemoryRateLimitStore` | `class` | `class MemoryRateLimitStore implements RateLimitStore` |
+| `MIN_SECRET_LENGTH` | `unknown` | `export MIN_SECRET_LENGTH` |
+| `normalizeAndValidateEmail` | `function` | `function normalizeAndValidateEmail(rawEmail: string): string` |
+| `normalizeName` | `function` | `function normalizeName(rawName: string \| null \| undefined): string \| null` |
+| `OWASP_ARGON2ID_DEFAULTS` | `const` | `const OWASP_ARGON2ID_DEFAULTS: Readonly<{ memoryCost: 19456; timeCost: 2; parallelism: 1; hashLength: 32; }>` |
+| `OWASP_ARGON2ID_MINIMUMS` | `const` | `const OWASP_ARGON2ID_MINIMUMS: Readonly<{ memoryCost: 12288; timeCost: 2; parallelism: 1; hashLength: 32; }>` |
+| `parseCookies` | `function` | `function parseCookies(cookieHeader: string \| null \| undefined): Readonly<Record<string, string>>` |
+| `parseDeviceInfo` | `function` | `function parseDeviceInfo(userAgent: string \| null \| undefined): DeviceInfo \| null` |
+| `parseDurationToSeconds` | `function` | `function parseDurationToSeconds(input: DurationInput, bounds: ParseDurationBounds): number` |
+| `parseSemver` | `function` | `function parseSemver(version: string): ParsedSemver \| null` |
+| … | … | 29 more exports in https://sea-auth.pages.dev/api-index.json |
+
 ---
 
-## Core Authentication Flows
+---
+title: "Core Authentication Flows"
+slug: "authentication-flows"
+category: "Authentication"
+version: "0.1.0"
+canonical_url: "https://sea-auth.pages.dev/docs/authentication-flows"
+markdown_url: "https://sea-auth.pages.dev/docs/authentication-flows.md"
+topic_bundle: "https://sea-auth.pages.dev/llms-core.txt"
+api_index: "https://sea-auth.pages.dev/api-index.json"
+package: "sea-auth"
+estimated_tokens: 1843
+---
+# Core Authentication Flows
 
-- **URL**: https://sea-auth.dev/docs/authentication-flows
+> Complete guide to verified Core methods: signUp, signIn, signOut, getUser, getSession, password reset, email verification, and account management.
+
+- **Canonical URL**: https://sea-auth.pages.dev/docs/authentication-flows
+- **Markdown URL**: https://sea-auth.pages.dev/docs/authentication-flows.md
+- **Topic Bundle**: https://sea-auth.pages.dev/llms-core.txt
 - **Category**: Authentication
 - **Package**: `sea-auth`
-- **Exported Symbols**: `signUp`, `signIn`, `signOut`, `getUser`, `getSession`, `changePassword`, `requestPasswordReset`, `resetPassword`, `requestEmailVerification`, `verifyEmail`, `updateAccount`, `deleteAccount`
-- **Summary**: Complete guide to verified Core methods: signUp, signIn, signOut, getUser, getSession, password reset, email verification, and account management.
+- **Package Contract**: https://sea-auth.pages.dev/packages/sea-auth.md
 
-### Sign Up, Sign In & Sign Out (`#sign-up-in-out`)
+## Sign Up, Sign In & Sign Out
 
 ```ts
 // File: src/auth-actions.ts
@@ -492,7 +1069,7 @@ const signedIn = await auth.signIn({
 const signedOut = await auth.signOut({ token: signedIn.token });
 ```
 
-### Password Management & Email Verification (`#password-and-verification`)
+## Password Management & Email Verification
 
 ```ts
 // File: src/credentials.ts
@@ -518,7 +1095,7 @@ await auth.requestEmailVerification({ token: signedIn.token });
 await auth.verifyEmail({ token: emailVerificationToken });
 ```
 
-### User Lookup & Account Management (`#account-management`)
+## User Lookup & Account Management
 
 ```ts
 // File: src/account.ts
@@ -537,17 +1114,78 @@ await auth.deleteAccount({
 });
 ```
 
+## Verified Exports & Anti-Hallucination Guardrails
+
+- ONLY import symbols that appear in the Verified Exports list or in https://sea-auth.pages.dev/api-index.json.
+- NEVER use subpath imports such as "sea-auth/client", "sea-auth/react", or "sea-auth/adapters/*"; every Sea Auth package exports exclusively from its package root (".").
+- NEVER mix Better Auth (`betterAuth()`, `auth.api.getSession`), NextAuth (`NextAuth()`), or Lucia (`new Lucia()`) APIs into Sea Auth code.
+- For this topic, install and import directly from `sea-auth` (v0.1.0).
+- Verified symbols for this page: `Argon2idPasswordHasher`, `base64ToBytes`, `BruteForceGuard`, `bytesToBase64`, `bytesToBase64Url`, `constantTimeEqual`, `CoreAuthService`, `createArgon2idHasher`, `createEventBus`, `createMemoryAdapter`, `defineConfig`, `definePlugin` (+49 more in /api-index.json).
+
+### Verified Runtime Exports from `sea-auth@0.1.0` (extracted from `.d.ts`)
+
+| Symbol | Kind | Signature |
+| --- | --- | --- |
+| `Argon2idPasswordHasher` | `class` | `class Argon2idPasswordHasher implements PasswordHasher` |
+| `base64ToBytes` | `function` | `function base64ToBytes(input: string): Uint8Array` |
+| `BruteForceGuard` | `class` | `class BruteForceGuard` |
+| `bytesToBase64` | `function` | `function bytesToBase64(bytes: Uint8Array, pad?: boolean): string` |
+| `bytesToBase64Url` | `function` | `function bytesToBase64Url(bytes: Uint8Array): string` |
+| `constantTimeEqual` | `function` | `function constantTimeEqual(a: string \| Uint8Array, b: string \| Uint8Array): boolean` |
+| `CoreAuthService` | `class` | `class CoreAuthService` |
+| `createArgon2idHasher` | `function` | `function createArgon2idHasher(params?: Partial<Argon2idParams>): Argon2idPasswordHasher` |
+| `createEventBus` | `function` | `function createEventBus(options?: EventBusOptions): SeaAuthEventBus` |
+| `createMemoryAdapter` | `function` | `function createMemoryAdapter(): CoreDatabaseAdapter` |
+| `defineConfig` | `function` | `function defineConfig<const TPlugins extends readonly AnySeaAuthPlugin[] = readonly AnySeaAuthPlugin[]>(config: SeaAuthConfig<TPlugins>): S…` |
+| `definePlugin` | `function` | `function definePlugin<const TId extends string, TOptions = undefined, TExtension extends Record<string, unknown> = Record<string, unknown>>…` |
+| `ERROR_CATALOG` | `const` | `const ERROR_CATALOG: Readonly<Record<SeaAuthErrorCode, ErrorDescriptor>>` |
+| `extractSessionToken` | `function` | `function extractSessionToken(headers: HeadersInput \| undefined, cookieName: string, allowBearerToken?: boolean): string \| undefined` |
+| `generateCsrfToken` | `function` | `function generateCsrfToken(): string` |
+| `generateId` | `function` | `function generateId(prefix?: string): string` |
+| `generateRandomBytes` | `function` | `function generateRandomBytes(length: number): Uint8Array` |
+| `generateSecureToken` | `function` | `function generateSecureToken(byteLength?: number): string` |
+| `hashTokenVerifier` | `function` | `function hashTokenVerifier(rawToken: string): string` |
+| `isCoreDatabaseAdapter` | `function` | `function isCoreDatabaseAdapter(adapter: DatabaseAdapterContract \| undefined): adapter is CoreDatabaseAdapter` |
+| `isSeaAuthError` | `function` | `function isSeaAuthError(value: unknown): value is SeaAuthError` |
+| `MAX_DURATION_SECONDS` | `const` | `const MAX_DURATION_SECONDS: number` |
+| `MemoryRateLimitStore` | `class` | `class MemoryRateLimitStore implements RateLimitStore` |
+| `MIN_SECRET_LENGTH` | `unknown` | `export MIN_SECRET_LENGTH` |
+| `normalizeAndValidateEmail` | `function` | `function normalizeAndValidateEmail(rawEmail: string): string` |
+| `normalizeName` | `function` | `function normalizeName(rawName: string \| null \| undefined): string \| null` |
+| `OWASP_ARGON2ID_DEFAULTS` | `const` | `const OWASP_ARGON2ID_DEFAULTS: Readonly<{ memoryCost: 19456; timeCost: 2; parallelism: 1; hashLength: 32; }>` |
+| `OWASP_ARGON2ID_MINIMUMS` | `const` | `const OWASP_ARGON2ID_MINIMUMS: Readonly<{ memoryCost: 12288; timeCost: 2; parallelism: 1; hashLength: 32; }>` |
+| `parseCookies` | `function` | `function parseCookies(cookieHeader: string \| null \| undefined): Readonly<Record<string, string>>` |
+| `parseDeviceInfo` | `function` | `function parseDeviceInfo(userAgent: string \| null \| undefined): DeviceInfo \| null` |
+| `parseDurationToSeconds` | `function` | `function parseDurationToSeconds(input: DurationInput, bounds: ParseDurationBounds): number` |
+| `parseSemver` | `function` | `function parseSemver(version: string): ParsedSemver \| null` |
+| … | … | 29 more exports in https://sea-auth.pages.dev/api-index.json |
+
 ---
 
-## Sessions, Devices & Cookies
+---
+title: "Sessions, Devices & Cookies"
+slug: "sessions-and-cookies"
+category: "Session Management"
+version: "0.1.0"
+canonical_url: "https://sea-auth.pages.dev/docs/sessions-and-cookies"
+markdown_url: "https://sea-auth.pages.dev/docs/sessions-and-cookies.md"
+topic_bundle: "https://sea-auth.pages.dev/llms-core.txt"
+api_index: "https://sea-auth.pages.dev/api-index.json"
+package: "sea-auth"
+estimated_tokens: 1719
+---
+# Sessions, Devices & Cookies
 
-- **URL**: https://sea-auth.dev/docs/sessions-and-cookies
+> Server-side hashed session creation, validation, sliding/absolute expiration, token rotation, multi-device revocation, and cookie hardening.
+
+- **Canonical URL**: https://sea-auth.pages.dev/docs/sessions-and-cookies
+- **Markdown URL**: https://sea-auth.pages.dev/docs/sessions-and-cookies.md
+- **Topic Bundle**: https://sea-auth.pages.dev/llms-core.txt
 - **Category**: Session Management
 - **Package**: `sea-auth`
-- **Exported Symbols**: `getSession`, `refreshSession`, `listSessions`, `revokeSession`, `revokeAllSessions`, `serializeSessionCookie`, `parseCookieHeader`
-- **Summary**: Server-side hashed session creation, validation, sliding/absolute expiration, token rotation, multi-device revocation, and cookie hardening.
+- **Package Contract**: https://sea-auth.pages.dev/packages/sea-auth.md
 
-### How Server-Side Sessions Work (`#server-side-sessions`)
+## How Server-Side Sessions Work
 
 Sea Auth issues 256-bit cryptographically random session tokens and persists only their SHA-256 hash verifier in your database or Redis store. If a read-only database backup is exposed, attackers still cannot forge valid session cookies.
 
@@ -555,7 +1193,7 @@ Sea Auth issues 256-bit cryptographically random session tokens and persists onl
 - Session rotation: refreshSession({ rotateToken: true }) atomically replaces the token verifier and emits a fresh Set-Cookie header.
 - Device metadata: user-agent strings are parsed into structured device summaries stored per session.
 
-### Multi-Device Inspection & Revocation (`#multi-device-revocation`)
+## Multi-Device Inspection & Revocation
 
 ```ts
 // File: src/sessions.ts
@@ -575,21 +1213,82 @@ await auth.revokeAllSessions({
 });
 ```
 
-### Secure Cookie Defaults (`#cookie-hardening`)
+## Secure Cookie Defaults
 
 Session cookies default to HttpOnly, SameSite=Lax (configurable), Path=/, and Secure=true in production (HTTPS). All HTTP auth responses include Cache-Control: no-store, X-Content-Type-Options: nosniff, and Vary: Cookie, Origin.
 
+## Verified Exports & Anti-Hallucination Guardrails
+
+- ONLY import symbols that appear in the Verified Exports list or in https://sea-auth.pages.dev/api-index.json.
+- NEVER use subpath imports such as "sea-auth/client", "sea-auth/react", or "sea-auth/adapters/*"; every Sea Auth package exports exclusively from its package root (".").
+- NEVER mix Better Auth (`betterAuth()`, `auth.api.getSession`), NextAuth (`NextAuth()`), or Lucia (`new Lucia()`) APIs into Sea Auth code.
+- For this topic, install and import directly from `sea-auth` (v0.1.0).
+- Verified symbols for this page: `Argon2idPasswordHasher`, `base64ToBytes`, `BruteForceGuard`, `bytesToBase64`, `bytesToBase64Url`, `constantTimeEqual`, `CoreAuthService`, `createArgon2idHasher`, `createEventBus`, `createMemoryAdapter`, `defineConfig`, `definePlugin` (+49 more in /api-index.json).
+
+### Verified Runtime Exports from `sea-auth@0.1.0` (extracted from `.d.ts`)
+
+| Symbol | Kind | Signature |
+| --- | --- | --- |
+| `Argon2idPasswordHasher` | `class` | `class Argon2idPasswordHasher implements PasswordHasher` |
+| `base64ToBytes` | `function` | `function base64ToBytes(input: string): Uint8Array` |
+| `BruteForceGuard` | `class` | `class BruteForceGuard` |
+| `bytesToBase64` | `function` | `function bytesToBase64(bytes: Uint8Array, pad?: boolean): string` |
+| `bytesToBase64Url` | `function` | `function bytesToBase64Url(bytes: Uint8Array): string` |
+| `constantTimeEqual` | `function` | `function constantTimeEqual(a: string \| Uint8Array, b: string \| Uint8Array): boolean` |
+| `CoreAuthService` | `class` | `class CoreAuthService` |
+| `createArgon2idHasher` | `function` | `function createArgon2idHasher(params?: Partial<Argon2idParams>): Argon2idPasswordHasher` |
+| `createEventBus` | `function` | `function createEventBus(options?: EventBusOptions): SeaAuthEventBus` |
+| `createMemoryAdapter` | `function` | `function createMemoryAdapter(): CoreDatabaseAdapter` |
+| `defineConfig` | `function` | `function defineConfig<const TPlugins extends readonly AnySeaAuthPlugin[] = readonly AnySeaAuthPlugin[]>(config: SeaAuthConfig<TPlugins>): S…` |
+| `definePlugin` | `function` | `function definePlugin<const TId extends string, TOptions = undefined, TExtension extends Record<string, unknown> = Record<string, unknown>>…` |
+| `ERROR_CATALOG` | `const` | `const ERROR_CATALOG: Readonly<Record<SeaAuthErrorCode, ErrorDescriptor>>` |
+| `extractSessionToken` | `function` | `function extractSessionToken(headers: HeadersInput \| undefined, cookieName: string, allowBearerToken?: boolean): string \| undefined` |
+| `generateCsrfToken` | `function` | `function generateCsrfToken(): string` |
+| `generateId` | `function` | `function generateId(prefix?: string): string` |
+| `generateRandomBytes` | `function` | `function generateRandomBytes(length: number): Uint8Array` |
+| `generateSecureToken` | `function` | `function generateSecureToken(byteLength?: number): string` |
+| `hashTokenVerifier` | `function` | `function hashTokenVerifier(rawToken: string): string` |
+| `isCoreDatabaseAdapter` | `function` | `function isCoreDatabaseAdapter(adapter: DatabaseAdapterContract \| undefined): adapter is CoreDatabaseAdapter` |
+| `isSeaAuthError` | `function` | `function isSeaAuthError(value: unknown): value is SeaAuthError` |
+| `MAX_DURATION_SECONDS` | `const` | `const MAX_DURATION_SECONDS: number` |
+| `MemoryRateLimitStore` | `class` | `class MemoryRateLimitStore implements RateLimitStore` |
+| `MIN_SECRET_LENGTH` | `unknown` | `export MIN_SECRET_LENGTH` |
+| `normalizeAndValidateEmail` | `function` | `function normalizeAndValidateEmail(rawEmail: string): string` |
+| `normalizeName` | `function` | `function normalizeName(rawName: string \| null \| undefined): string \| null` |
+| `OWASP_ARGON2ID_DEFAULTS` | `const` | `const OWASP_ARGON2ID_DEFAULTS: Readonly<{ memoryCost: 19456; timeCost: 2; parallelism: 1; hashLength: 32; }>` |
+| `OWASP_ARGON2ID_MINIMUMS` | `const` | `const OWASP_ARGON2ID_MINIMUMS: Readonly<{ memoryCost: 12288; timeCost: 2; parallelism: 1; hashLength: 32; }>` |
+| `parseCookies` | `function` | `function parseCookies(cookieHeader: string \| null \| undefined): Readonly<Record<string, string>>` |
+| `parseDeviceInfo` | `function` | `function parseDeviceInfo(userAgent: string \| null \| undefined): DeviceInfo \| null` |
+| `parseDurationToSeconds` | `function` | `function parseDurationToSeconds(input: DurationInput, bounds: ParseDurationBounds): number` |
+| `parseSemver` | `function` | `function parseSemver(version: string): ParsedSemver \| null` |
+| … | … | 29 more exports in https://sea-auth.pages.dev/api-index.json |
+
 ---
 
-## Database Abstraction Layer
+---
+title: "Database Abstraction Layer"
+slug: "database-overview"
+category: "Database"
+version: "0.1.0"
+canonical_url: "https://sea-auth.pages.dev/docs/database-overview"
+markdown_url: "https://sea-auth.pages.dev/docs/database-overview.md"
+topic_bundle: "https://sea-auth.pages.dev/llms-db.txt"
+api_index: "https://sea-auth.pages.dev/api-index.json"
+package: "@sea-auth/adapters"
+estimated_tokens: 1776
+---
+# Database Abstraction Layer
 
-- **URL**: https://sea-auth.dev/docs/database-overview
+> Use Sea Auth with native database drivers, Drizzle ORM, or Prisma ORM through a single consistent CoreDatabaseAdapter contract.
+
+- **Canonical URL**: https://sea-auth.pages.dev/docs/database-overview
+- **Markdown URL**: https://sea-auth.pages.dev/docs/database-overview.md
+- **Topic Bundle**: https://sea-auth.pages.dev/llms-db.txt
 - **Category**: Database
 - **Package**: `@sea-auth/adapters`
-- **Exported Symbols**: `CoreDatabaseAdapter`, `CORE_TABLES`, `SqlMigrationRunner`, `generateCoreSqlMigrations`
-- **Summary**: Use Sea Auth with native database drivers, Drizzle ORM, or Prisma ORM through a single consistent CoreDatabaseAdapter contract.
+- **Package Contract**: https://sea-auth.pages.dev/packages/adapters.md
 
-### Three Supported Database Approaches (`#three-access-modes`)
+## Three Supported Database Approaches
 
 Sea Auth separates persistence from authentication through CoreDatabaseAdapter. Choose the access pattern that matches your application without changing a single line of auth logic:
 
@@ -600,24 +1299,84 @@ Sea Auth separates persistence from authentication through CoreDatabaseAdapter. 
 | Drizzle ORM | @sea-auth/drizzle | PostgreSQL, MySQL, SQLite |
 | Prisma ORM (v5 / v6) | @sea-auth/prisma | PostgreSQL, MySQL, SQLite, MongoDB |
 
-### Canonical Schema Tables (`#canonical-tables`)
+## Canonical Schema Tables
 
 - sea_auth_users: primary user record, normalized email uniqueness, Argon2id password hash, verification state, JSON metadata.
 - sea_auth_sessions: SHA-256 token hash, sliding & absolute expiration, IP/user-agent/device metadata.
 - sea_auth_verification_tokens: single-use hashed email verification and password reset tokens.
 - sea_auth_accounts: linked OAuth / external provider accounts (optional repository used by @sea-auth/oauth).
 
+## Verified Exports & Anti-Hallucination Guardrails
+
+- ONLY import symbols that appear in the Verified Exports list or in https://sea-auth.pages.dev/api-index.json.
+- NEVER use subpath imports such as "sea-auth/client", "sea-auth/react", or "sea-auth/adapters/*"; every Sea Auth package exports exclusively from its package root (".").
+- NEVER mix Better Auth (`betterAuth()`, `auth.api.getSession`), NextAuth (`NextAuth()`), or Lucia (`new Lucia()`) APIs into Sea Auth code.
+- For this topic, install and import directly from `@sea-auth/adapters` (v0.1.0).
+- Verified symbols for this page: `ACCOUNT_DEFAULT_FIELDS`, `assertSafeSqlIdentifier`, `assertStrictString`, `CORE_TABLES`, `generateCoreSqlMigrations`, `generateCreateTableSql`, `generateDrizzleSchema`, `generateMigrationsTableSql`, `generatePrismaSchema`, `mapCanonicalToExternal`, `mapExternalToAccount`, `mapExternalToSession` (+20 more in /api-index.json).
+
+### Verified Runtime Exports from `@sea-auth/adapters@0.1.0` (extracted from `.d.ts`)
+
+| Symbol | Kind | Signature |
+| --- | --- | --- |
+| `ACCOUNT_DEFAULT_FIELDS` | `const` | `const ACCOUNT_DEFAULT_FIELDS: FieldMap<AccountFieldKey>` |
+| `assertSafeSqlIdentifier` | `function` | `function assertSafeSqlIdentifier(value: string, label: string): string` |
+| `assertStrictString` | `function` | `function assertStrictString(value: unknown, fieldName: string): string` |
+| `CORE_TABLES` | `const` | `const CORE_TABLES: readonly SchemaTableDefinition[]` |
+| `generateCoreSqlMigrations` | `function` | `function generateCoreSqlMigrations(dialect: SqlDialect, options?: TableNameOptions, extraTables?: readonly SchemaTableDefinition[]): readon…` |
+| `generateCreateTableSql` | `function` | `function generateCreateTableSql(dialect: SqlDialect, table: SchemaTableDefinition, tables: ResolvedTableNames): readonly string[]` |
+| `generateDrizzleSchema` | `function` | `function generateDrizzleSchema(options: DrizzleSchemaGeneratorOptions): GeneratedSchemaResult` |
+| `generateMigrationsTableSql` | `function` | `function generateMigrationsTableSql(dialect: SqlDialect, tables: ResolvedTableNames): string` |
+| `generatePrismaSchema` | `function` | `function generatePrismaSchema(options: PrismaSchemaGeneratorOptions): GeneratedPrismaSchemaResult` |
+| `mapCanonicalToExternal` | `function` | `function mapCanonicalToExternal<TKeys extends string>(values: Partial<Record<TKeys, unknown>>, fieldMap: FieldMap<TKeys>): Record<string, u…` |
+| `mapExternalToAccount` | `function` | `function mapExternalToAccount(raw: Readonly<Record<string, unknown>>, fields: FieldMap<AccountFieldKey>): AccountRecord` |
+| `mapExternalToSession` | `function` | `function mapExternalToSession(raw: Readonly<Record<string, unknown>>, fields: FieldMap<SessionFieldKey>): SessionRecord` |
+| `mapExternalToUser` | `function` | `function mapExternalToUser(raw: Readonly<Record<string, unknown>>, fields: FieldMap<UserFieldKey>): UserRecord` |
+| `mapExternalToVerification` | `function` | `function mapExternalToVerification(raw: Readonly<Record<string, unknown>>, fields: FieldMap<VerificationFieldKey>): VerificationTokenRecord` |
+| `mapSessionRow` | `function` | `function mapSessionRow(row: Readonly<Record<string, unknown>>): SessionRecord` |
+| `mapUserRow` | `function` | `function mapUserRow(row: Readonly<Record<string, unknown>>): UserRecord` |
+| `mapVerificationTokenRow` | `function` | `function mapVerificationTokenRow(row: Readonly<Record<string, unknown>>): VerificationTokenRecord` |
+| `mergeDrizzleSchema` | `function` | `function mergeDrizzleSchema(existingSource: string, options: SchemaMergeOptions): GeneratedSchemaResult` |
+| `mergePrismaSchema` | `function` | `function mergePrismaSchema(existingSource: string, options: PrismaSchemaMergeOptions): GeneratedPrismaSchemaResult` |
+| `parseJsonColumn` | `function` | `function parseJsonColumn<T>(value: unknown): T \| null` |
+| `resolveAllFieldMaps` | `function` | `function resolveAllFieldMaps(options?: OrmFieldMappingOptions): ResolvedOrmFieldMaps` |
+| `resolveModelFieldMap` | `function` | `function resolveModelFieldMap<TKeys extends string>(modelName: string, defaults: FieldMap<TKeys>, overrides?: Partial<Record<TKeys, string>…` |
+| `resolveTableNames` | `function` | `function resolveTableNames(options?: TableNameOptions): ResolvedTableNames` |
+| `serializeJsonColumn` | `function` | `function serializeJsonColumn(value: unknown): string \| null` |
+| `SESSION_DEFAULT_FIELDS` | `const` | `const SESSION_DEFAULT_FIELDS: FieldMap<SessionFieldKey>` |
+| `SqlMigrationRunner` | `class` | `class SqlMigrationRunner` |
+| `toBoolean` | `function` | `function toBoolean(value: unknown): boolean` |
+| `toDate` | `function` | `function toDate(value: unknown): Date` |
+| `toNullableDate` | `function` | `function toNullableDate(value: unknown): Date \| null` |
+| `USER_DEFAULT_FIELDS` | `const` | `const USER_DEFAULT_FIELDS: FieldMap<UserFieldKey>` |
+| `validatePrismaSchemaSyntax` | `function` | `function validatePrismaSchemaSyntax(schema: string):` |
+| `VERIFICATION_DEFAULT_FIELDS` | `const` | `const VERIFICATION_DEFAULT_FIELDS: FieldMap<VerificationFieldKey>` |
+
 ---
 
-## Native Database Drivers & Redis
+---
+title: "Native Database Drivers & Redis"
+slug: "native-drivers"
+category: "Database"
+version: "0.1.0"
+canonical_url: "https://sea-auth.pages.dev/docs/native-drivers"
+markdown_url: "https://sea-auth.pages.dev/docs/native-drivers.md"
+topic_bundle: "https://sea-auth.pages.dev/llms-db.txt"
+api_index: "https://sea-auth.pages.dev/api-index.json"
+package: "@sea-auth/postgres"
+estimated_tokens: 749
+---
+# Native Database Drivers & Redis
 
-- **URL**: https://sea-auth.dev/docs/native-drivers
+> Configure PostgreSQL, MySQL, SQLite, MongoDB, and Redis hybrid session storage with parameterized queries and transactions.
+
+- **Canonical URL**: https://sea-auth.pages.dev/docs/native-drivers
+- **Markdown URL**: https://sea-auth.pages.dev/docs/native-drivers.md
+- **Topic Bundle**: https://sea-auth.pages.dev/llms-db.txt
 - **Category**: Database
 - **Package**: `@sea-auth/postgres`
-- **Exported Symbols**: `createPostgresAdapter`, `createMySqlAdapter`, `createSqliteAdapter`, `createMongoAdapter`, `createHybridRedisAdapter`, `createRedisRateLimitStore`
-- **Summary**: Configure PostgreSQL, MySQL, SQLite, MongoDB, and Redis hybrid session storage with parameterized queries and transactions.
+- **Package Contract**: https://sea-auth.pages.dev/packages/postgres.md
 
-### PostgreSQL & SQLite (`#postgres-and-sqlite`)
+## PostgreSQL & SQLite
 
 ```ts
 // File: src/db/native.ts
@@ -639,7 +1398,7 @@ export const auth = SeaAuth({
 });
 ```
 
-### MySQL, MongoDB & Hybrid Redis (`#mysql-mongodb-redis`)
+## MySQL, MongoDB & Hybrid Redis
 
 ```ts
 // File: src/db/hybrid-redis.ts
@@ -659,17 +1418,46 @@ const rateLimitStore = createRedisRateLimitStore({ redis: redisClient });
 
 > **Migration ownership for native SQL drivers**: Use SqlMigrationRunner from @sea-auth/adapters or run `npx sea-auth migrate --dialect postgres --action sql` to export deterministic SQL DDL migrations.
 
+## Verified Exports & Anti-Hallucination Guardrails
+
+- ONLY import symbols that appear in the Verified Exports list or in https://sea-auth.pages.dev/api-index.json.
+- NEVER use subpath imports such as "sea-auth/client", "sea-auth/react", or "sea-auth/adapters/*"; every Sea Auth package exports exclusively from its package root (".").
+- NEVER mix Better Auth (`betterAuth()`, `auth.api.getSession`), NextAuth (`NextAuth()`), or Lucia (`new Lucia()`) APIs into Sea Auth code.
+- For this topic, install and import directly from `@sea-auth/postgres` (v0.1.0).
+- Verified symbols for this page: `createPostgresAdapter`.
+
+### Verified Runtime Exports from `@sea-auth/postgres@0.1.0` (extracted from `.d.ts`)
+
+| Symbol | Kind | Signature |
+| --- | --- | --- |
+| `createPostgresAdapter` | `function` | `function createPostgresAdapter(pool: PgPoolLike, options?: PostgresAdapterOptions): PostgresDatabaseAdapter` |
+
 ---
 
-## Edge & Serverless Databases (D1, Turso, Upstash)
+---
+title: "Edge & Serverless Databases (D1, Turso, Upstash)"
+slug: "edge-and-serverless-databases"
+category: "Database"
+version: "0.1.0"
+canonical_url: "https://sea-auth.pages.dev/docs/edge-and-serverless-databases"
+markdown_url: "https://sea-auth.pages.dev/docs/edge-and-serverless-databases.md"
+topic_bundle: "https://sea-auth.pages.dev/llms-db.txt"
+api_index: "https://sea-auth.pages.dev/api-index.json"
+package: "@sea-auth/d1"
+estimated_tokens: 1374
+---
+# Edge & Serverless Databases (D1, Turso, Upstash)
 
-- **URL**: https://sea-auth.dev/docs/edge-and-serverless-databases
+> Deploy Sea Auth across Cloudflare Workers, Vercel Edge, Deno, and Bun using 25 Web Standard Edge packages alongside Cloudflare D1, Turso/libSQL, and HTTP-based Upstash Redis REST.
+
+- **Canonical URL**: https://sea-auth.pages.dev/docs/edge-and-serverless-databases
+- **Markdown URL**: https://sea-auth.pages.dev/docs/edge-and-serverless-databases.md
+- **Topic Bundle**: https://sea-auth.pages.dev/llms-db.txt
 - **Category**: Database
 - **Package**: `@sea-auth/d1`
-- **Exported Symbols**: `createD1Adapter`, `createLibSqlAdapter`, `createUpstashRedisClient`, `createUpstashSessionRepository`, `createUpstashRateLimitStore`, `createHybridUpstashAdapter`
-- **Summary**: Deploy Sea Auth across Cloudflare Workers, Vercel Edge, Deno, and Bun using 25 Web Standard Edge packages alongside Cloudflare D1, Turso/libSQL, and HTTP-based Upstash Redis REST.
+- **Package Contract**: https://sea-auth.pages.dev/packages/d1.md
 
-### 1. Web Standard Edge Runtime Compatibility (`#web-standard-edge-runtime`)
+## 1. Web Standard Edge Runtime Compatibility
 
 All 25 Edge-targeted packages (sea-auth, @sea-auth/adapters, @sea-auth/http, @sea-auth/hono, @sea-auth/seakit, @sea-auth/oauth + provider plugins, @sea-auth/magic-link, @sea-auth/otp, @sea-auth/two-factor, @sea-auth/passkey, @sea-auth/api-keys, @sea-auth/jwt, @sea-auth/audit, @sea-auth/saml, @sea-auth/scim, @sea-auth/admin, @sea-auth/rbac, @sea-auth/client, and the 3 serverless adapters) use pure Web Crypto and Web Standard Fetch APIs with zero node:* built-in imports, zero Node Buffer globals, and zero process lookups.
 
@@ -679,7 +1467,7 @@ All 25 Edge-targeted packages (sea-auth, @sea-auth/adapters, @sea-auth/http, @se
 | @sea-auth/libsql | Turso / libSQL (HTTP, WebSocket, Embedded Replicas) | Works with @libsql/client and @libsql/client/web, interactive transaction("write"), PRAGMA foreign_keys, replica .sync() |
 | @sea-auth/upstash | Upstash Redis REST (Workers / Vercel Edge / Deno) | Pure Web Standard fetch() REST client + .pipeline() with zero TCP sockets, session repository, and distributed RateLimitStore |
 
-### 2. Cloudflare D1 Adapter (@sea-auth/d1) (`#cloudflare-d1-setup`)
+## 2. Cloudflare D1 Adapter (@sea-auth/d1)
 
 ```ts
 // File: src/worker.ts (Hono + Cloudflare D1 + Upstash Rate Limiter)
@@ -721,7 +1509,7 @@ app.get('/api/me', requireHonoAuth(), (c) => c.json({ user: c.get('seaAuthUser')
 export default app;
 ```
 
-### 3. Turso / libSQL & Hybrid Upstash Sessions (`#turso-libsql-and-upstash-hybrid`)
+## 3. Turso / libSQL & Hybrid Upstash Sessions
 
 ```ts
 // File: src/edge-db.ts (@sea-auth/libsql + @sea-auth/upstash)
@@ -755,17 +1543,46 @@ export const edgeDatabase = createHybridUpstashAdapter(primaryDb, upstashRedis, 
 
 > **Edge Runtime Verification Guarantee**: tests/edge-compatibility.test.ts continuously bundles all 25 Edge packages via esbuild platform: "neutral" and runs end-to-end SeaAuth + Hono + D1 + Upstash + OAuth PKCE S256 smoke tests inside a strict vm sandbox stripped of Buffer, process, and require.
 
+## Verified Exports & Anti-Hallucination Guardrails
+
+- ONLY import symbols that appear in the Verified Exports list or in https://sea-auth.pages.dev/api-index.json.
+- NEVER use subpath imports such as "sea-auth/client", "sea-auth/react", or "sea-auth/adapters/*"; every Sea Auth package exports exclusively from its package root (".").
+- NEVER mix Better Auth (`betterAuth()`, `auth.api.getSession`), NextAuth (`NextAuth()`), or Lucia (`new Lucia()`) APIs into Sea Auth code.
+- For this topic, install and import directly from `@sea-auth/d1` (v0.1.0).
+- Verified symbols for this page: `createD1Adapter`.
+
+### Verified Runtime Exports from `@sea-auth/d1@0.1.0` (extracted from `.d.ts`)
+
+| Symbol | Kind | Signature |
+| --- | --- | --- |
+| `createD1Adapter` | `function` | `function createD1Adapter(db: D1DatabaseLike, options?: D1AdapterOptions): D1DatabaseAdapter` |
+
 ---
 
-## Drizzle ORM Integration
+---
+title: "Drizzle ORM Integration"
+slug: "drizzle-orm"
+category: "ORM Integrations"
+version: "0.1.0"
+canonical_url: "https://sea-auth.pages.dev/docs/drizzle-orm"
+markdown_url: "https://sea-auth.pages.dev/docs/drizzle-orm.md"
+topic_bundle: "https://sea-auth.pages.dev/llms-db.txt"
+api_index: "https://sea-auth.pages.dev/api-index.json"
+package: "@sea-auth/drizzle"
+estimated_tokens: 1025
+---
+# Drizzle ORM Integration
 
-- **URL**: https://sea-auth.dev/docs/drizzle-orm
+> Reuse your existing Drizzle db instance with PostgreSQL, MySQL, or SQLite, custom table/field mapping, native transactions, and Drizzle Kit migrations.
+
+- **Canonical URL**: https://sea-auth.pages.dev/docs/drizzle-orm
+- **Markdown URL**: https://sea-auth.pages.dev/docs/drizzle-orm.md
+- **Topic Bundle**: https://sea-auth.pages.dev/llms-db.txt
 - **Category**: ORM Integrations
 - **Package**: `@sea-auth/drizzle`
-- **Exported Symbols**: `drizzleAdapter`, `generateDrizzleSchema`, `mergeDrizzleSchema`
-- **Summary**: Reuse your existing Drizzle db instance with PostgreSQL, MySQL, or SQLite, custom table/field mapping, native transactions, and Drizzle Kit migrations.
+- **Package Contract**: https://sea-auth.pages.dev/packages/drizzle.md
 
-### Installation & Schema Generation (`#drizzle-install`)
+## Installation & Schema Generation
 
 ```bash
 // File: Terminal
@@ -775,7 +1592,7 @@ npx sea-auth generate --orm drizzle --provider postgres --out src/db/auth-schema
 
 The CLI merge-safely appends missing Sea Auth tables into an existing Drizzle schema file without overwriting your application tables.
 
-### Adapter Initialization & Custom Table Mapping (`#drizzle-setup`)
+## Adapter Initialization & Custom Table Mapping
 
 ```ts
 // File: src/auth.ts
@@ -800,17 +1617,55 @@ export const auth = SeaAuth({
 
 > **Migration ownership (Drizzle Kit)**: When using @sea-auth/drizzle, Drizzle Kit owns all database migrations (`drizzle-kit generate` / `drizzle-kit migrate`). Do not run Sea Auth native SQL migrations against Drizzle-managed tables.
 
+## Verified Exports & Anti-Hallucination Guardrails
+
+- ONLY import symbols that appear in the Verified Exports list or in https://sea-auth.pages.dev/api-index.json.
+- NEVER use subpath imports such as "sea-auth/client", "sea-auth/react", or "sea-auth/adapters/*"; every Sea Auth package exports exclusively from its package root (".").
+- NEVER mix Better Auth (`betterAuth()`, `auth.api.getSession`), NextAuth (`NextAuth()`), or Lucia (`new Lucia()`) APIs into Sea Auth code.
+- For this topic, install and import directly from `@sea-auth/drizzle` (v0.1.0).
+- Verified symbols for this page: `drizzleAdapter`, `executeDrizzleTransaction`, `generateDrizzleSchema`, `getDrizzleColumn`, `getDrizzleDialectCapabilities`, `isDrizzleUniqueConstraintError`, `mergeDrizzleSchema`, `resolveDrizzleMapping`, `wrapDrizzleError`.
+- Import `drizzleAdapter` from `@sea-auth/drizzle` and `prismaAdapter` from `@sea-auth/prisma` (NOT from `sea-auth`).
+
+### Verified Runtime Exports from `@sea-auth/drizzle@0.1.0` (extracted from `.d.ts`)
+
+| Symbol | Kind | Signature |
+| --- | --- | --- |
+| `drizzleAdapter` | `function` | `function drizzleAdapter<TDb extends DrizzleDbLike, TSchema extends Record<string, unknown> = Record<string, unknown>, TUser extends Drizzle…` |
+| `executeDrizzleTransaction` | `function` | `function executeDrizzleTransaction<T>(db: DrizzleDbLike, provider: DrizzleProvider, createTxAdapter: (txDb: DrizzleDbLike) => CoreDatabaseA…` |
+| `generateDrizzleSchema` | `unknown` | `export generateDrizzleSchema` |
+| `getDrizzleColumn` | `function` | `function getDrizzleColumn(table: DrizzleTableLike, fieldName: string, modelName: string): Column` |
+| `getDrizzleDialectCapabilities` | `function` | `function getDrizzleDialectCapabilities(provider: DrizzleProvider): DrizzleDialectCapabilities` |
+| `isDrizzleUniqueConstraintError` | `function` | `function isDrizzleUniqueConstraintError(err: unknown, provider: DrizzleProvider): boolean` |
+| `mergeDrizzleSchema` | `unknown` | `export mergeDrizzleSchema` |
+| `resolveDrizzleMapping` | `function` | `function resolveDrizzleMapping(options: DrizzleAdapterOptions): ResolvedDrizzleMapping` |
+| `wrapDrizzleError` | `function` | `function wrapDrizzleError(err: unknown, provider: DrizzleProvider, context: string): never` |
+
 ---
 
-## Prisma ORM Integration
+---
+title: "Prisma ORM Integration"
+slug: "prisma-orm"
+category: "ORM Integrations"
+version: "0.1.0"
+canonical_url: "https://sea-auth.pages.dev/docs/prisma-orm"
+markdown_url: "https://sea-auth.pages.dev/docs/prisma-orm.md"
+topic_bundle: "https://sea-auth.pages.dev/llms-db.txt"
+api_index: "https://sea-auth.pages.dev/api-index.json"
+package: "@sea-auth/prisma"
+estimated_tokens: 1138
+---
+# Prisma ORM Integration
 
-- **URL**: https://sea-auth.dev/docs/prisma-orm
+> Connect Sea Auth to your existing PrismaClient across PostgreSQL, MySQL, SQLite, and MongoDB with Prisma Migrate ownership.
+
+- **Canonical URL**: https://sea-auth.pages.dev/docs/prisma-orm
+- **Markdown URL**: https://sea-auth.pages.dev/docs/prisma-orm.md
+- **Topic Bundle**: https://sea-auth.pages.dev/llms-db.txt
 - **Category**: ORM Integrations
 - **Package**: `@sea-auth/prisma`
-- **Exported Symbols**: `prismaAdapter`, `generatePrismaSchema`, `mergePrismaSchema`
-- **Summary**: Connect Sea Auth to your existing PrismaClient across PostgreSQL, MySQL, SQLite, and MongoDB with Prisma Migrate ownership.
+- **Package Contract**: https://sea-auth.pages.dev/packages/prisma.md
 
-### Installation & Merge-Safe Schema Generation (`#prisma-install`)
+## Installation & Merge-Safe Schema Generation
 
 ```bash
 // File: Terminal
@@ -821,7 +1676,7 @@ npx prisma migrate dev --name add_sea_auth
 
 Supported Prisma providers include postgres, mysql, sqlite, and mongodb (with `@id @map("_id")` generation). Prisma v5 and v6 are supported via peerDependency `@prisma/client >=5.0.0 <7.0.0`.
 
-### Adapter Initialization & Transactions (`#prisma-setup`)
+## Adapter Initialization & Transactions
 
 ```ts
 // File: src/auth.ts
@@ -841,17 +1696,59 @@ export const auth = SeaAuth({
 
 > **Migration ownership (Prisma Migrate)**: Prisma owns schema evolution via `prisma migrate dev` (SQL) or `prisma db push` (MongoDB). Interactive `$transaction` is used automatically for atomic operations.
 
+## Verified Exports & Anti-Hallucination Guardrails
+
+- ONLY import symbols that appear in the Verified Exports list or in https://sea-auth.pages.dev/api-index.json.
+- NEVER use subpath imports such as "sea-auth/client", "sea-auth/react", or "sea-auth/adapters/*"; every Sea Auth package exports exclusively from its package root (".").
+- NEVER mix Better Auth (`betterAuth()`, `auth.api.getSession`), NextAuth (`NextAuth()`), or Lucia (`new Lucia()`) APIs into Sea Auth code.
+- For this topic, install and import directly from `@sea-auth/prisma` (v0.1.0).
+- Verified symbols for this page: `executePrismaTransaction`, `generatePrismaSchema`, `getPrismaDelegate`, `getPrismaProviderCapabilities`, `isPrismaDelegate`, `isPrismaNotFoundError`, `isPrismaTransactionError`, `isPrismaUniqueConstraintError`, `mergePrismaSchema`, `prismaAdapter`, `resolvePrismaMapping`, `validatePrismaSchemaSyntax` (+1 more in /api-index.json).
+- Import `drizzleAdapter` from `@sea-auth/drizzle` and `prismaAdapter` from `@sea-auth/prisma` (NOT from `sea-auth`).
+
+### Verified Runtime Exports from `@sea-auth/prisma@0.1.0` (extracted from `.d.ts`)
+
+| Symbol | Kind | Signature |
+| --- | --- | --- |
+| `executePrismaTransaction` | `function` | `function executePrismaTransaction<T>(prisma: PrismaClientLike, provider: PrismaProvider, createTxAdapter: (txClient: PrismaClientLike) => C…` |
+| `generatePrismaSchema` | `unknown` | `export generatePrismaSchema` |
+| `getPrismaDelegate` | `function` | `function getPrismaDelegate(client: PrismaClientLike, delegateName: string, modelRole: string): PrismaModelDelegateLike` |
+| `getPrismaProviderCapabilities` | `function` | `function getPrismaProviderCapabilities(provider: PrismaProvider): PrismaProviderCapabilities` |
+| `isPrismaDelegate` | `function` | `function isPrismaDelegate(value: unknown): value is PrismaModelDelegateLike` |
+| `isPrismaNotFoundError` | `function` | `function isPrismaNotFoundError(err: unknown): boolean` |
+| `isPrismaTransactionError` | `function` | `function isPrismaTransactionError(err: unknown): boolean` |
+| `isPrismaUniqueConstraintError` | `function` | `function isPrismaUniqueConstraintError(err: unknown): boolean` |
+| `mergePrismaSchema` | `unknown` | `export mergePrismaSchema` |
+| `prismaAdapter` | `function` | `function prismaAdapter(prisma: PrismaClientLike, options: PrismaAdapterOptions): PrismaDatabaseAdapter` |
+| `resolvePrismaMapping` | `function` | `function resolvePrismaMapping(client: PrismaClientLike, options: PrismaAdapterOptions): ResolvedPrismaMapping` |
+| `validatePrismaSchemaSyntax` | `unknown` | `export validatePrismaSchemaSyntax` |
+| `wrapPrismaError` | `function` | `function wrapPrismaError(err: unknown, provider: PrismaProvider, context: string): never` |
+
 ---
 
-## OAuth 2.0, OIDC & Social Providers
+---
+title: "OAuth 2.0, OIDC & Social Providers"
+slug: "oauth-and-providers"
+category: "Plugins"
+version: "0.1.0"
+canonical_url: "https://sea-auth.pages.dev/docs/oauth-and-providers"
+markdown_url: "https://sea-auth.pages.dev/docs/oauth-and-providers.md"
+topic_bundle: "https://sea-auth.pages.dev/llms-plugins.txt"
+api_index: "https://sea-auth.pages.dev/api-index.json"
+package: "@sea-auth/oauth"
+estimated_tokens: 1579
+---
+# OAuth 2.0, OIDC & Social Providers
 
-- **URL**: https://sea-auth.dev/docs/oauth-and-providers
+> Add Google, GitHub, Microsoft, Facebook, or custom OIDC sign-in with mandatory PKCE S256, callback handling, and account linking/unlinking.
+
+- **Canonical URL**: https://sea-auth.pages.dev/docs/oauth-and-providers
+- **Markdown URL**: https://sea-auth.pages.dev/docs/oauth-and-providers.md
+- **Topic Bundle**: https://sea-auth.pages.dev/llms-plugins.txt
 - **Category**: Plugins
 - **Package**: `@sea-auth/oauth`
-- **Exported Symbols**: `oauthPlugin`, `googlePlugin`, `githubPlugin`, `microsoftPlugin`, `facebookPlugin`, `OAuthExtension`, `verifyOidcIdToken`
-- **Summary**: Add Google, GitHub, Microsoft, Facebook, or custom OIDC sign-in with mandatory PKCE S256, callback handling, and account linking/unlinking.
+- **Package Contract**: https://sea-auth.pages.dev/packages/oauth.md
 
-### 1. Server Configuration & Official Providers (`#oauth-setup`)
+## 1. Server Configuration & Official Providers
 
 Register oauthPlugin() alongside official provider plugins (@sea-auth/google, @sea-auth/github, @sea-auth/microsoft, @sea-auth/facebook) or custom OAuthProviderConfig entries. Each provider automatically exposes GET /api/auth/oauth/:provider/authorize and GET /api/auth/oauth/:provider/callback.
 
@@ -898,7 +1795,7 @@ export const auth = SeaAuth({
 });
 ```
 
-### 2. Browser Redirect, Account Linking & Unlinking (`#oauth-client-and-account-linking`)
+## 2. Browser Redirect, Account Linking & Unlinking
 
 ```ts
 // File: src/oauth-usage.ts (Client Redirect & Server Account Management)
@@ -929,24 +1826,60 @@ const linkGoogle = await oauth.createAuthorizationUrl({
 await oauth.unlinkAccount(currentUserId, 'github', githubAccountId);
 ```
 
-### 3. Security Invariants (`#oauth-security-notes`)
+## 3. Security Invariants
 
 - PKCE S256 is mandatory on every authorization flow; single-use hashed state and nonce are bound strictly to providerId to block provider mix-up attacks.
 - OIDC ID tokens are verified asymmetrically using Web Crypto JWKS (RS256/ES256/PS256); alg: "none" is unconditionally rejected.
 - Microsoft (@sea-auth/microsoft) supports tenant configuration, and Facebook (@sea-auth/facebook) signs Graph API calls with HMAC-SHA256 appsecret_proof.
 - Account unlinking rejects requests that would lock a user out without a password or another linked provider.
 
+## Verified Exports & Anti-Hallucination Guardrails
+
+- ONLY import symbols that appear in the Verified Exports list or in https://sea-auth.pages.dev/api-index.json.
+- NEVER use subpath imports such as "sea-auth/client", "sea-auth/react", or "sea-auth/adapters/*"; every Sea Auth package exports exclusively from its package root (".").
+- NEVER mix Better Auth (`betterAuth()`, `auth.api.getSession`), NextAuth (`NextAuth()`), or Lucia (`new Lucia()`) APIs into Sea Auth code.
+- For this topic, install and import directly from `@sea-auth/oauth` (v0.1.0).
+- Verified symbols for this page: `assertSafeProviderUrl`, `base64UrlToBytes`, `computePkceChallengeS256`, `createMemoryOAuthStateStore`, `generatePkcePair`, `oauthPlugin`, `verifyOidcIdToken`, `verifyPkceS256`.
+
+### Verified Runtime Exports from `@sea-auth/oauth@0.1.0` (extracted from `.d.ts`)
+
+| Symbol | Kind | Signature |
+| --- | --- | --- |
+| `assertSafeProviderUrl` | `function` | `function assertSafeProviderUrl(rawUrl: string, allowLocalhost?: boolean): URL` |
+| `base64UrlToBytes` | `function` | `function base64UrlToBytes(input: string): Uint8Array` |
+| `computePkceChallengeS256` | `function` | `function computePkceChallengeS256(codeVerifier: string): Promise<string>` |
+| `createMemoryOAuthStateStore` | `function` | `function createMemoryOAuthStateStore(): OAuthStateStore` |
+| `generatePkcePair` | `function` | `function generatePkcePair(): Promise<PkcePair>` |
+| `oauthPlugin` | `function` | `function oauthPlugin(options?: OAuthPluginOptions): SeaAuthPlugin<'oauth', OAuthPluginOptions, OAuthExtension>` |
+| `verifyOidcIdToken` | `function` | `function verifyOidcIdToken(options: VerifyOidcIdTokenOptions): Promise<VerifiedOidcClaims>` |
+| `verifyPkceS256` | `function` | `function verifyPkceS256(codeVerifier: string, expectedChallenge: string): Promise<boolean>` |
+
 ---
 
-## Magic Link, OTP, Two-Factor & Passkeys
+---
+title: "Magic Link, OTP, Two-Factor & Passkeys"
+slug: "passwordless-and-mfa"
+category: "Plugins"
+version: "0.1.0"
+canonical_url: "https://sea-auth.pages.dev/docs/passwordless-and-mfa"
+markdown_url: "https://sea-auth.pages.dev/docs/passwordless-and-mfa.md"
+topic_bundle: "https://sea-auth.pages.dev/llms-plugins.txt"
+api_index: "https://sea-auth.pages.dev/api-index.json"
+package: "@sea-auth/two-factor"
+estimated_tokens: 1912
+---
+# Magic Link, OTP, Two-Factor & Passkeys
 
-- **URL**: https://sea-auth.dev/docs/passwordless-and-mfa
+> Complete server configuration and client SDK flows for Magic Links, Email/Phone OTP, RFC 6238 TOTP 2FA with backup codes, and WebAuthn Passkeys.
+
+- **Canonical URL**: https://sea-auth.pages.dev/docs/passwordless-and-mfa
+- **Markdown URL**: https://sea-auth.pages.dev/docs/passwordless-and-mfa.md
+- **Topic Bundle**: https://sea-auth.pages.dev/llms-plugins.txt
 - **Category**: Plugins
 - **Package**: `@sea-auth/two-factor`
-- **Exported Symbols**: `magicLinkPlugin`, `otpPlugin`, `emailOtpPlugin`, `phoneOtpPlugin`, `twoFactorPlugin`, `passkeyPlugin`
-- **Summary**: Complete server configuration and client SDK flows for Magic Links, Email/Phone OTP, RFC 6238 TOTP 2FA with backup codes, and WebAuthn Passkeys.
+- **Package Contract**: https://sea-auth.pages.dev/packages/two-factor.md
 
-### 1. Magic Link & Email/Phone OTP (Server + Client Flow) (`#magic-link-and-otp`)
+## 1. Magic Link & Email/Phone OTP (Server + Client Flow)
 
 ```ts
 // File: src/auth-passwordless.ts
@@ -987,7 +1920,7 @@ await authClient.otp.sendEmail({ email: 'ada@example.com', purpose: 'sign-in' })
 await authClient.otp.verifyEmail({ email: 'ada@example.com', code: '482910', purpose: 'sign-in' });
 ```
 
-### 2. Two-Factor Authentication (TOTP Setup, 2-Step Login & Backup Codes) (`#totp-enrollment-and-challenge`)
+## 2. Two-Factor Authentication (TOTP Setup, 2-Step Login & Backup Codes)
 
 @sea-auth/two-factor encrypts TOTP secrets at rest with AES-256-GCM derived from SEA_AUTH_SECRET, prevents same-step replay attacks, and issues 10 single-use SHA-256 hashed backup recovery codes upon confirmation.
 
@@ -1016,7 +1949,7 @@ const sessionRes = await authClient.twoFactor.verify({
 });
 ```
 
-### 3. Passkeys (WebAuthn / FIDO2 Registration & Sign-In Ceremony) (`#webauthn-passkey-flow`)
+## 3. Passkeys (WebAuthn / FIDO2 Registration & Sign-In Ceremony)
 
 @sea-auth/passkey verifies ES256 (-7) and RS256 (-257) Web Crypto signatures, rpIdHash, user presence/verification flags, and monotonic signCount clone detection.
 
@@ -1061,17 +1994,56 @@ await authClient.passkey.verifyAuthentication({
 });
 ```
 
+## Verified Exports & Anti-Hallucination Guardrails
+
+- ONLY import symbols that appear in the Verified Exports list or in https://sea-auth.pages.dev/api-index.json.
+- NEVER use subpath imports such as "sea-auth/client", "sea-auth/react", or "sea-auth/adapters/*"; every Sea Auth package exports exclusively from its package root (".").
+- NEVER mix Better Auth (`betterAuth()`, `auth.api.getSession`), NextAuth (`NextAuth()`), or Lucia (`new Lucia()`) APIs into Sea Auth code.
+- For this topic, install and import directly from `@sea-auth/two-factor` (v0.1.0).
+- Verified symbols for this page: `buildTotpUri`, `createMemoryTwoFactorStore`, `decodeBase32`, `decryptTotpSecret`, `encodeBase32`, `encryptTotpSecret`, `generateHotp`, `generateTotp`, `generateTotpSecret`, `twoFactorPlugin`, `verifyTotp`.
+
+### Verified Runtime Exports from `@sea-auth/two-factor@0.1.0` (extracted from `.d.ts`)
+
+| Symbol | Kind | Signature |
+| --- | --- | --- |
+| `buildTotpUri` | `function` | `function buildTotpUri(params:` |
+| `createMemoryTwoFactorStore` | `function` | `function createMemoryTwoFactorStore(): TwoFactorStore` |
+| `decodeBase32` | `function` | `function decodeBase32(input: string): Uint8Array` |
+| `decryptTotpSecret` | `function` | `function decryptTotpSecret(ciphertext: string, masterSecret: string): Promise<string>` |
+| `encodeBase32` | `function` | `function encodeBase32(bytes: Uint8Array): string` |
+| `encryptTotpSecret` | `function` | `function encryptTotpSecret(plaintextSecret: string, masterSecret: string): Promise<string>` |
+| `generateHotp` | `function` | `function generateHotp(secretBase32: string, counter: number, options?:` |
+| `generateTotp` | `function` | `function generateTotp(secretBase32: string, options?: TotpOptions): Promise<` |
+| `generateTotpSecret` | `function` | `function generateTotpSecret(byteLength?: number): string` |
+| `twoFactorPlugin` | `function` | `function twoFactorPlugin(options?: TwoFactorPluginOptions): SeaAuthPlugin<'two-factor', TwoFactorPluginOptions, TwoFactorExtension>` |
+| `verifyTotp` | `function` | `function verifyTotp(secretBase32: string, candidateCode: string, options?: TotpOptions &` |
+
 ---
 
-## Authorization, RBAC & Multi-Tenancy
+---
+title: "Authorization, RBAC & Multi-Tenancy"
+slug: "authorization-rbac"
+category: "Plugins"
+version: "0.1.0"
+canonical_url: "https://sea-auth.pages.dev/docs/authorization-rbac"
+markdown_url: "https://sea-auth.pages.dev/docs/authorization-rbac.md"
+topic_bundle: "https://sea-auth.pages.dev/llms-plugins.txt"
+api_index: "https://sea-auth.pages.dev/api-index.json"
+package: "@sea-auth/rbac"
+estimated_tokens: 1525
+---
+# Authorization, RBAC & Multi-Tenancy
 
-- **URL**: https://sea-auth.dev/docs/authorization-rbac
+> Use @sea-auth/rbac standalone (zero runtime dependencies) or as a full-stack Sea Auth plugin with DAG role inheritance, ABAC policies, organizations, teams, and invitations.
+
+- **Canonical URL**: https://sea-auth.pages.dev/docs/authorization-rbac
+- **Markdown URL**: https://sea-auth.pages.dev/docs/authorization-rbac.md
+- **Topic Bundle**: https://sea-auth.pages.dev/llms-plugins.txt
 - **Category**: Plugins
 - **Package**: `@sea-auth/rbac`
-- **Exported Symbols**: `createRbac`, `defineAccessControl`, `rbacPlugin`, `DEFAULT_SAAS_ROLES`, `RbacEngine`
-- **Summary**: Use @sea-auth/rbac standalone (zero runtime dependencies) or as a full-stack Sea Auth plugin with DAG role inheritance, ABAC policies, organizations, teams, and invitations.
+- **Package Contract**: https://sea-auth.pages.dev/packages/rbac.md
 
-### 1. Standalone Zero-Dependency RBAC & ABAC Policy Engine (`#standalone-rbac`)
+## 1. Standalone Zero-Dependency RBAC & ABAC Policy Engine
 
 ```ts
 // File: src/rbac.ts
@@ -1098,7 +2070,7 @@ export const rbac = createRbac({
 export const permissionChecker = rbac.toSeakitChecker();
 ```
 
-### 2. Multi-Tenant Organizations, Teams & Invitations (Server + Client SDK) (`#rbac-plugin-and-multi-tenancy`)
+## 2. Multi-Tenant Organizations, Teams & Invitations (Server + Client SDK)
 
 When registered via rbacPlugin({ engine: rbac }), Sea Auth exposes multi-tenant organization and permission endpoints (/api/auth/rbac/*) that integrate directly with authClient.rbac:
 
@@ -1136,24 +2108,69 @@ const check = await authClient.rbac.check({
 });
 ```
 
-### 3. Multi-Tenant Security Guarantees (`#rbac-guarantees`)
+## 3. Multi-Tenant Security Guarantees
 
 - Circular role inheritance is rejected at initialization via DFS cycle detection.
 - Explicit deny overrides wildcard (*) permissions and policy errors fail closed.
 - Cross-tenant resource and team mismatches are unconditionally denied.
 - Rank ceilings prevent privilege escalation, and the sole organization owner cannot be removed or demoted.
 
+## Verified Exports & Anti-Hallucination Guardrails
+
+- ONLY import symbols that appear in the Verified Exports list or in https://sea-auth.pages.dev/api-index.json.
+- NEVER use subpath imports such as "sea-auth/client", "sea-auth/react", or "sea-auth/adapters/*"; every Sea Auth package exports exclusively from its package root (".").
+- NEVER mix Better Auth (`betterAuth()`, `auth.api.getSession`), NextAuth (`NextAuth()`), or Lucia (`new Lucia()`) APIs into Sea Auth code.
+- For this topic, install and import directly from `@sea-auth/rbac` (v0.1.0).
+- Verified symbols for this page: `compileRoleRegistry`, `createMemoryRbacStore`, `createRbac`, `DEFAULT_SAAS_ROLES`, `DEFAULT_SAAS_STATEMENTS`, `defineAccessControl`, `generateEntityId`, `generateOpaqueToken`, `matchesPermission`, `normalizeSlug`, `parsePermission`, `RbacAuthorizationError` (+5 more in /api-index.json).
+
+### Verified Runtime Exports from `@sea-auth/rbac@0.1.0` (extracted from `.d.ts`)
+
+| Symbol | Kind | Signature |
+| --- | --- | --- |
+| `compileRoleRegistry` | `function` | `function compileRoleRegistry<TPermission extends string>(roles: RoleMap<TPermission>): ReadonlyMap<string, CompiledRole<TPermission>>` |
+| `createMemoryRbacStore` | `function` | `function createMemoryRbacStore(): RbacStore` |
+| `createRbac` | `function` | `function createRbac<TPermission extends string = string>(options?: CreateRbacOptions<TPermission>): RbacEngine<TPermission>` |
+| `DEFAULT_SAAS_ROLES` | `const` | `const DEFAULT_SAAS_ROLES: RoleMap<DefaultSaasPermission>` |
+| `DEFAULT_SAAS_STATEMENTS` | `const` | `const DEFAULT_SAAS_STATEMENTS: { readonly organization: readonly ['read', 'update', 'delete']; readonly member: readonly ['read', 'invite',…` |
+| `defineAccessControl` | `function` | `function defineAccessControl<const TStatements extends ResourceStatements>(statements: TStatements): AccessControlBuilder<TStatements>` |
+| `generateEntityId` | `function` | `function generateEntityId(prefix: string): string` |
+| `generateOpaqueToken` | `function` | `function generateOpaqueToken(byteLength?: number): string` |
+| `matchesPermission` | `function` | `function matchesPermission(pattern: string, requested: string): boolean` |
+| `normalizeSlug` | `function` | `function normalizeSlug(raw: string): string` |
+| `parsePermission` | `function` | `function parsePermission(permission: string): ParsedPermission` |
+| `RbacAuthorizationError` | `class` | `class RbacAuthorizationError extends RbacError` |
+| `RbacConfigurationError` | `class` | `class RbacConfigurationError extends RbacError` |
+| `RbacEngine` | `class` | `class RbacEngine <TPermission extends string = string>` |
+| `RbacError` | `class` | `class RbacError extends Error` |
+| `rbacPlugin` | `function` | `function rbacPlugin<TPermission extends string = string>(options?: RbacPluginOptions<TPermission>): SeaAuthPlugin<'rbac', RbacPluginOptions…` |
+| `sha256HexAsync` | `function` | `function sha256HexAsync(input: string): Promise<string>` |
+
 ---
 
-## API Keys, JWT / JWKS & Audit Logs
+---
+title: "API Keys, JWT / JWKS & Audit Logs"
+slug: "api-security-and-audit"
+category: "Plugins"
+version: "0.1.0"
+canonical_url: "https://sea-auth.pages.dev/docs/api-security-and-audit"
+markdown_url: "https://sea-auth.pages.dev/docs/api-security-and-audit.md"
+topic_bundle: "https://sea-auth.pages.dev/llms-plugins.txt"
+api_index: "https://sea-auth.pages.dev/api-index.json"
+package: "@sea-auth/api-keys"
+estimated_tokens: 1864
+---
+# API Keys, JWT / JWKS & Audit Logs
 
-- **URL**: https://sea-auth.dev/docs/api-security-and-audit
+> Production-hardened machine-to-machine API keys (@sea-auth/api-keys), stateless EdDSA/ES256 JWTs with automatic JWKS rotation (@sea-auth/jwt), and tamper-evident hash-chained security audit logs (@sea-auth/audit).
+
+- **Canonical URL**: https://sea-auth.pages.dev/docs/api-security-and-audit
+- **Markdown URL**: https://sea-auth.pages.dev/docs/api-security-and-audit.md
+- **Topic Bundle**: https://sea-auth.pages.dev/llms-plugins.txt
 - **Category**: Plugins
 - **Package**: `@sea-auth/api-keys`
-- **Exported Symbols**: `apiKeysPlugin`, `createMemoryApiKeyStore`, `extractApiKeyFromHeaders`, `jwtPlugin`, `verifyJwtAccessToken`, `createRemoteJwksVerifier`, `assertSafeJwksUrl`, `auditPlugin`, `verifyAuditChain`, `sanitizeAuditMetadata`, `createSqlAuditStore`, `createWebhookAuditSink`, `verifyAuditWebhookSignature`
-- **Summary**: Production-hardened machine-to-machine API keys (@sea-auth/api-keys), stateless EdDSA/ES256 JWTs with automatic JWKS rotation (@sea-auth/jwt), and tamper-evident hash-chained security audit logs (@sea-auth/audit).
+- **Package Contract**: https://sea-auth.pages.dev/packages/api-keys.md
 
-### 1. Scoped API Keys & Service Tokens (@sea-auth/api-keys) (`#scoped-api-keys`)
+## 1. Scoped API Keys & Service Tokens (@sea-auth/api-keys)
 
 apiKeysPlugin issues personal access tokens and service-account credentials with identifiable prefixes (e.g. sa_live_... or sa_svc_...). Plaintext tokens are returned once upon creation and persisted exclusively as SHA-256 digests (keyHash) alongside organization boundaries, per-key sliding-window rate limits, and optional live least-privilege checks via @sea-auth/rbac.
 
@@ -1207,7 +2224,7 @@ const issuedKey = await apiKeys.createKey({
 | POST /api-keys/revoke · POST /api-keys/rotate | Owner-verified session | Revoke a key or atomically rotate into a new secret with remaining TTL. |
 | POST /api-keys/verify | API gateway / bearer | Verify key hash, expiration, revocation, org scope, RBAC permission, and per-key rate limit. |
 
-### 2. Stateless EdDSA/ES256 JWTs & JWKS Auto-Rotation (@sea-auth/jwt) (`#stateless-jwt-and-jwks`)
+## 2. Stateless EdDSA/ES256 JWTs & JWKS Auto-Rotation (@sea-auth/jwt)
 
 jwtPlugin issues short-lived compact JWT access tokens signed via Web Crypto EdDSA (Ed25519) or ES256 (P-256) without calling external binaries. Signing keys rotate automatically while keeping previous public keys in /.well-known/jwks.json during the grace window so downstream microservices verify tokens without downtime.
 
@@ -1229,7 +2246,7 @@ const claims = await verifyAccessToken(bearerToken);
 console.log(claims.sub, claims.org_id, claims.scope);
 ```
 
-### 3. Tamper-Evident Audit Trail, Webhooks & OpenTelemetry (@sea-auth/audit) (`#audit-logs-and-otel`)
+## 3. Tamper-Evident Audit Trail, Webhooks & OpenTelemetry (@sea-auth/audit)
 
 auditPlugin subscribes to SeaAuthEventBus events (sign-ins, failures, password/MFA changes, session revocations, API key mutations, and JWT key rotations), recursively redacts sensitive fields (password, token, secret, apiKey, cookie), and links sequential entries in a SHA-256 cryptographic hash chain verifiable via verifyAuditChain().
 
@@ -1263,17 +2280,53 @@ export const audit = auditPlugin({
 // const check = await auditExt.verifyIntegrity();
 ```
 
+## Verified Exports & Anti-Hallucination Guardrails
+
+- ONLY import symbols that appear in the Verified Exports list or in https://sea-auth.pages.dev/api-index.json.
+- NEVER use subpath imports such as "sea-auth/client", "sea-auth/react", or "sea-auth/adapters/*"; every Sea Auth package exports exclusively from its package root (".").
+- NEVER mix Better Auth (`betterAuth()`, `auth.api.getSession`), NextAuth (`NextAuth()`), or Lucia (`new Lucia()`) APIs into Sea Auth code.
+- For this topic, install and import directly from `@sea-auth/api-keys` (v0.1.0).
+- Verified symbols for this page: `apiKeysPlugin`, `assertValidPrefix`, `createMemoryApiKeyStore`, `extractApiKeyFromHeaders`, `hasAllApiKeyScopes`, `matchesApiKeyScope`, `normalizeScopes`, `toPublicApiKey`.
+
+### Verified Runtime Exports from `@sea-auth/api-keys@0.1.0` (extracted from `.d.ts`)
+
+| Symbol | Kind | Signature |
+| --- | --- | --- |
+| `apiKeysPlugin` | `function` | `function apiKeysPlugin(options?: ApiKeysPluginOptions): SeaAuthPlugin<'api-keys', ApiKeysPluginOptions, ApiKeysExtension>` |
+| `assertValidPrefix` | `function` | `function assertValidPrefix(prefix: string): string` |
+| `createMemoryApiKeyStore` | `function` | `function createMemoryApiKeyStore(): ApiKeyStore` |
+| `extractApiKeyFromHeaders` | `function` | `function extractApiKeyFromHeaders(input: Request \| Headers, headerNames?: readonly string[]): string \| null` |
+| `hasAllApiKeyScopes` | `function` | `function hasAllApiKeyScopes(grantedScopes: readonly string[], requiredPermissions: readonly string[]): boolean` |
+| `matchesApiKeyScope` | `function` | `function matchesApiKeyScope(grantedScope: string, requiredPermission: string): boolean` |
+| `normalizeScopes` | `function` | `function normalizeScopes(scopes: readonly string[] \| undefined): readonly string[]` |
+| `toPublicApiKey` | `function` | `function toPublicApiKey(record: ApiKeyRecord): PublicApiKeyRecord` |
+
 ---
 
-## Sea Framework (Seakit)
+---
+title: "Sea Framework (Seakit)"
+slug: "seakit"
+category: "Framework Integrations"
+version: "0.1.0"
+canonical_url: "https://sea-auth.pages.dev/docs/seakit"
+markdown_url: "https://sea-auth.pages.dev/docs/seakit.md"
+topic_bundle: "https://sea-auth.pages.dev/llms-frameworks.txt"
+api_index: "https://sea-auth.pages.dev/api-index.json"
+package: "@sea-auth/seakit"
+estimated_tokens: 1296
+---
+# Sea Framework (Seakit)
 
-- **URL**: https://sea-auth.dev/docs/seakit
+> First-class native integration built on @sea/kit and @sea/server/kit with sequence()-composable handles, event.locals hydration, +server.ts endpoints, and RBAC guards.
+
+- **Canonical URL**: https://sea-auth.pages.dev/docs/seakit
+- **Markdown URL**: https://sea-auth.pages.dev/docs/seakit.md
+- **Topic Bundle**: https://sea-auth.pages.dev/llms-frameworks.txt
 - **Category**: Framework Integrations
 - **Package**: `@sea-auth/seakit`
-- **Exported Symbols**: `createSeaAuthHandle`, `createSeaAuthEndpoint`, `requireSession`, `requirePermission`, `SeakitAppLocals`
-- **Summary**: First-class native integration built on @sea/kit and @sea/server/kit with sequence()-composable handles, event.locals hydration, +server.ts endpoints, and RBAC guards.
+- **Package Contract**: https://sea-auth.pages.dev/packages/seakit.md
 
-### 1. Auth Handle Middleware (src/hooks.server.ts) & App.Locals Typing (`#seakit-hooks-middleware`)
+## 1. Auth Handle Middleware (src/hooks.server.ts) & App.Locals Typing
 
 createSeaAuthHandle(auth, options) acts as the central Seakit server middleware hook. On every incoming request it resolves the session cookie, populates event.locals.user, event.locals.session, and event.locals.auth, appends sliding-session Set-Cookie headers automatically, and (by default when handleAuthRoutes: true) serves all /api/auth/* endpoints directly.
 
@@ -1311,7 +2364,7 @@ declare global {
 export {};
 ```
 
-### 2. Dedicated +server.ts Endpoint, Protected Loaders & Form Actions (`#seakit-endpoint-and-guards`)
+## 2. Dedicated +server.ts Endpoint, Protected Loaders & Form Actions
 
 ```ts
 // File: src/routes/api/auth/[...all]/+server.ts (Optional Dedicated Route)
@@ -1358,17 +2411,51 @@ export const actions = {
 };
 ```
 
+## Verified Exports & Anti-Hallucination Guardrails
+
+- ONLY import symbols that appear in the Verified Exports list or in https://sea-auth.pages.dev/api-index.json.
+- NEVER use subpath imports such as "sea-auth/client", "sea-auth/react", or "sea-auth/adapters/*"; every Sea Auth package exports exclusively from its package root (".").
+- NEVER mix Better Auth (`betterAuth()`, `auth.api.getSession`), NextAuth (`NextAuth()`), or Lucia (`new Lucia()`) APIs into Sea Auth code.
+- For this topic, install and import directly from `@sea-auth/seakit` (v0.1.0).
+- Verified symbols for this page: `createSeaAuthEndpoint`, `createSeaAuthHandle`, `requirePermission`, `requireSession`, `SeakitAuthHttpError`, `SeakitAuthRedirect`.
+
+### Verified Runtime Exports from `@sea-auth/seakit@0.1.0` (extracted from `.d.ts`)
+
+| Symbol | Kind | Signature |
+| --- | --- | --- |
+| `createSeaAuthEndpoint` | `function` | `function createSeaAuthEndpoint(auth: AnySeaAuthEngine, options?: AuthHandlerOptions): SeakitServerRouteModule` |
+| `createSeaAuthHandle` | `function` | `function createSeaAuthHandle(auth: AnySeaAuthEngine, options?: SeakitHandleOptions): SeakitHandle` |
+| `requirePermission` | `function` | `function requirePermission(event: SeakitRequestEvent, permission: string, options?: RequirePermissionOptions): Promise<` |
+| `requireSession` | `function` | `function requireSession(event: SeakitRequestEvent, options?: RequireSessionOptions):` |
+| `SeakitAuthHttpError` | `class` | `class SeakitAuthHttpError extends Error implements SeakitHttpErrorLike` |
+| `SeakitAuthRedirect` | `class` | `class SeakitAuthRedirect implements SeakitRedirectLike` |
+
 ---
 
-## Hono & Elysia
+---
+title: "Hono & Elysia"
+slug: "hono-and-elysia"
+category: "Framework Integrations"
+version: "0.1.0"
+canonical_url: "https://sea-auth.pages.dev/docs/hono-and-elysia"
+markdown_url: "https://sea-auth.pages.dev/docs/hono-and-elysia.md"
+topic_bundle: "https://sea-auth.pages.dev/llms-frameworks.txt"
+api_index: "https://sea-auth.pages.dev/api-index.json"
+package: "@sea-auth/hono"
+estimated_tokens: 977
+---
+# Hono & Elysia
 
-- **URL**: https://sea-auth.dev/docs/hono-and-elysia
+> Web Standard session middleware, context derivation, and open-redirect-safe route guards for Hono and Elysia.
+
+- **Canonical URL**: https://sea-auth.pages.dev/docs/hono-and-elysia
+- **Markdown URL**: https://sea-auth.pages.dev/docs/hono-and-elysia.md
+- **Topic Bundle**: https://sea-auth.pages.dev/llms-frameworks.txt
 - **Category**: Framework Integrations
 - **Package**: `@sea-auth/hono`
-- **Exported Symbols**: `createHonoAuthMiddleware`, `createHonoAuthHandler`, `requireHonoAuth`, `SeaAuthHonoVariables`, `createElysiaAuthPlugin`, `createElysiaAuthDerive`, `createElysiaAuthHandler`, `requireElysiaAuth`
-- **Summary**: Web Standard session middleware, context derivation, and open-redirect-safe route guards for Hono and Elysia.
+- **Package Contract**: https://sea-auth.pages.dev/packages/hono.md
 
-### Hono Middleware, Context Variables & Route Guards (`#hono-setup`)
+## Hono Middleware, Context Variables & Route Guards
 
 createHonoAuthMiddleware(auth) resolves the active session on every request, sets c.get("seaAuthUser"), c.get("seaAuthSession"), and c.get("seaAuth"), and appends sliding-session Set-Cookie headers onto the outgoing Response.
 
@@ -1404,7 +2491,7 @@ app.get('/dashboard', requireHonoAuth({ redirectTo: '/login' }), (c) => {
 });
 ```
 
-### Elysia Plugin, Context Derivation & beforeHandle Guard (`#elysia-setup`)
+## Elysia Plugin, Context Derivation & beforeHandle Guard
 
 createElysiaAuthPlugin(auth) mounts /api/auth/* and registers createElysiaAuthDerive(auth) so every route receives { seaAuth, seaAuthUser, seaAuthSession } in its context.
 
@@ -1435,17 +2522,48 @@ const app = new Elysia()
   );
 ```
 
+## Verified Exports & Anti-Hallucination Guardrails
+
+- ONLY import symbols that appear in the Verified Exports list or in https://sea-auth.pages.dev/api-index.json.
+- NEVER use subpath imports such as "sea-auth/client", "sea-auth/react", or "sea-auth/adapters/*"; every Sea Auth package exports exclusively from its package root (".").
+- NEVER mix Better Auth (`betterAuth()`, `auth.api.getSession`), NextAuth (`NextAuth()`), or Lucia (`new Lucia()`) APIs into Sea Auth code.
+- For this topic, install and import directly from `@sea-auth/hono` (v0.1.0).
+- Verified symbols for this page: `createHonoAuthHandler`, `createHonoAuthMiddleware`, `requireHonoAuth`.
+
+### Verified Runtime Exports from `@sea-auth/hono@0.1.0` (extracted from `.d.ts`)
+
+| Symbol | Kind | Signature |
+| --- | --- | --- |
+| `createHonoAuthHandler` | `function` | `function createHonoAuthHandler(auth: AnySeaAuthEngine, options?: AuthHandlerOptions): HonoRouteHandler` |
+| `createHonoAuthMiddleware` | `function` | `function createHonoAuthMiddleware(auth: AnySeaAuthEngine, options?:` |
+| `requireHonoAuth` | `function` | `function requireHonoAuth(options?: RequireHonoAuthOptions): HonoMiddlewareHandler` |
+
 ---
 
-## Express & Fastify
+---
+title: "Express & Fastify"
+slug: "express-and-fastify"
+category: "Framework Integrations"
+version: "0.1.0"
+canonical_url: "https://sea-auth.pages.dev/docs/express-and-fastify"
+markdown_url: "https://sea-auth.pages.dev/docs/express-and-fastify.md"
+topic_bundle: "https://sea-auth.pages.dev/llms-frameworks.txt"
+api_index: "https://sea-auth.pages.dev/api-index.json"
+package: "@sea-auth/express"
+estimated_tokens: 924
+---
+# Express & Fastify
 
-- **URL**: https://sea-auth.dev/docs/express-and-fastify
+> Production-tested Express 4/5 middleware and Fastify decorator plugins backed by @sea-auth/http.
+
+- **Canonical URL**: https://sea-auth.pages.dev/docs/express-and-fastify
+- **Markdown URL**: https://sea-auth.pages.dev/docs/express-and-fastify.md
+- **Topic Bundle**: https://sea-auth.pages.dev/llms-frameworks.txt
 - **Category**: Framework Integrations
 - **Package**: `@sea-auth/express`
-- **Exported Symbols**: `createExpressAuthMiddleware`, `createExpressAuthHandler`, `requireExpressAuth`, `createFastifyAuthPlugin`, `requireFastifyAuth`
-- **Summary**: Production-tested Express 4/5 middleware and Fastify decorator plugins backed by @sea-auth/http.
+- **Package Contract**: https://sea-auth.pages.dev/packages/express.md
 
-### Express 4 & 5 Middleware, Handler & Route Guards (`#express-setup`)
+## Express 4 & 5 Middleware, Handler & Route Guards
 
 createExpressAuthMiddleware(auth) attaches req.seaAuth = { auth, user, session } on every request and writes sliding-session Set-Cookie headers to res.
 
@@ -1480,7 +2598,7 @@ app.get('/account', requireExpressAuth({ redirectTo: '/login' }), (req, res) => 
 });
 ```
 
-### Fastify Plugin Decorator, onRequest Hook & preHandler Guard (`#fastify-setup`)
+## Fastify Plugin Decorator, onRequest Hook & preHandler Guard
 
 createFastifyAuthPlugin(auth) decorates request.seaAuth, registers an onRequest session resolution hook, and mounts all /api/auth/* routes.
 
@@ -1505,17 +2623,48 @@ fastify.get(
 );
 ```
 
+## Verified Exports & Anti-Hallucination Guardrails
+
+- ONLY import symbols that appear in the Verified Exports list or in https://sea-auth.pages.dev/api-index.json.
+- NEVER use subpath imports such as "sea-auth/client", "sea-auth/react", or "sea-auth/adapters/*"; every Sea Auth package exports exclusively from its package root (".").
+- NEVER mix Better Auth (`betterAuth()`, `auth.api.getSession`), NextAuth (`NextAuth()`), or Lucia (`new Lucia()`) APIs into Sea Auth code.
+- For this topic, install and import directly from `@sea-auth/express` (v0.1.0).
+- Verified symbols for this page: `createExpressAuthHandler`, `createExpressAuthMiddleware`, `requireExpressAuth`.
+
+### Verified Runtime Exports from `@sea-auth/express@0.1.0` (extracted from `.d.ts`)
+
+| Symbol | Kind | Signature |
+| --- | --- | --- |
+| `createExpressAuthHandler` | `function` | `function createExpressAuthHandler(auth: AnySeaAuthEngine, options?: AuthHandlerOptions): ExpressHandler` |
+| `createExpressAuthMiddleware` | `function` | `function createExpressAuthMiddleware(auth: AnySeaAuthEngine, options?:` |
+| `requireExpressAuth` | `function` | `function requireExpressAuth(options?: RequireExpressAuthOptions): ExpressHandler` |
+
 ---
 
-## Next.js, Nuxt & SvelteKit
+---
+title: "Next.js, Nuxt & SvelteKit"
+slug: "nextjs-nuxt-sveltekit"
+category: "Framework Integrations"
+version: "0.1.0"
+canonical_url: "https://sea-auth.pages.dev/docs/nextjs-nuxt-sveltekit"
+markdown_url: "https://sea-auth.pages.dev/docs/nextjs-nuxt-sveltekit.md"
+topic_bundle: "https://sea-auth.pages.dev/llms-frameworks.txt"
+api_index: "https://sea-auth.pages.dev/api-index.json"
+package: "@sea-auth/nextjs"
+estimated_tokens: 1878
+---
+# Next.js, Nuxt & SvelteKit
 
-- **URL**: https://sea-auth.dev/docs/nextjs-nuxt-sveltekit
+> Complete auth middleware, server hooks, App.Locals typing, and DAL session guards for Next.js App Router, Nuxt (Nitro/h3), and SvelteKit.
+
+- **Canonical URL**: https://sea-auth.pages.dev/docs/nextjs-nuxt-sveltekit
+- **Markdown URL**: https://sea-auth.pages.dev/docs/nextjs-nuxt-sveltekit.md
+- **Topic Bundle**: https://sea-auth.pages.dev/llms-frameworks.txt
 - **Category**: Framework Integrations
 - **Package**: `@sea-auth/nextjs`
-- **Exported Symbols**: `createNextRouteHandler`, `getServerSession`, `requireServerSession`, `hasSessionCookie`, `createNuxtAuthHandler`, `createNuxtAuthMiddleware`, `getNuxtSession`, `requireNuxtSession`, `createSvelteKitHandle`, `createSvelteKitAuthEndpoint`, `requireSvelteKitSession`
-- **Summary**: Complete auth middleware, server hooks, App.Locals typing, and DAL session guards for Next.js App Router, Nuxt (Nitro/h3), and SvelteKit.
+- **Package Contract**: https://sea-auth.pages.dev/packages/nextjs.md
 
-### Next.js App Router: Route Handler, Edge Middleware & DAL Verification (`#nextjs-app-router`)
+## Next.js App Router: Route Handler, Edge Middleware & DAL Verification
 
 In Next.js App Router, Sea Auth follows a two-layer defense-in-depth pattern: use hasSessionCookie(request) in middleware.ts (or proxy.ts) for fast Edge UX redirects, and always call getServerSession() or requireServerSession() inside Server Components, Server Actions, and Route Handlers to verify the real session against your database.
 
@@ -1572,7 +2721,7 @@ export default async function DashboardPage() {
 }
 ```
 
-### SvelteKit: Server Handle Middleware (src/hooks.server.ts), App.Locals & Guards (`#sveltekit-middleware-and-guards`)
+## SvelteKit: Server Handle Middleware (src/hooks.server.ts), App.Locals & Guards
 
 createSvelteKitHandle(auth, options) integrates directly with SvelteKit hooks.server.ts (composable via sequence()). It populates event.locals.user, event.locals.session, and event.locals.auth, appends sliding-session Set-Cookie headers, and intercepts /api/auth/* routes automatically (or set mountRoutes: false to use createSvelteKitAuthEndpoint(auth) in src/routes/api/auth/[...path]/+server.ts).
 
@@ -1618,7 +2767,7 @@ export async function load(event) {
 }
 ```
 
-### Nuxt (Nitro / h3): Server Middleware, Catch-All Handler & Route Guards (`#nuxt-middleware-and-guards`)
+## Nuxt (Nitro / h3): Server Middleware, Catch-All Handler & Route Guards
 
 In Nuxt 3, register createNuxtAuthMiddleware(auth) in server/middleware/auth.ts to hydrate event.context.user, event.context.session, and event.context.seaAuth on every Nitro request, mount createNuxtAuthHandler(auth) on server/api/auth/[...all].ts, and protect API routes with requireNuxtSession(event).
 
@@ -1652,17 +2801,52 @@ export default defineEventHandler((event) => {
 });
 ```
 
+## Verified Exports & Anti-Hallucination Guardrails
+
+- ONLY import symbols that appear in the Verified Exports list or in https://sea-auth.pages.dev/api-index.json.
+- NEVER use subpath imports such as "sea-auth/client", "sea-auth/react", or "sea-auth/adapters/*"; every Sea Auth package exports exclusively from its package root (".").
+- NEVER mix Better Auth (`betterAuth()`, `auth.api.getSession`), NextAuth (`NextAuth()`), or Lucia (`new Lucia()`) APIs into Sea Auth code.
+- For this topic, install and import directly from `@sea-auth/nextjs` (v0.1.0).
+- Verified symbols for this page: `createNextRouteHandler`, `getServerSession`, `hasSessionCookie`, `NextAuthRedirectError`, `NextAuthUnauthorizedError`, `requireServerSession`.
+- For Next.js App Router, import `createNextRouteHandler`, `getServerSession`, and `requireServerSession` from `@sea-auth/nextjs` (NOT `next-auth`).
+
+### Verified Runtime Exports from `@sea-auth/nextjs@0.1.0` (extracted from `.d.ts`)
+
+| Symbol | Kind | Signature |
+| --- | --- | --- |
+| `createNextRouteHandler` | `function` | `function createNextRouteHandler(auth: AnySeaAuthEngine, options?: AuthHandlerOptions): NextRouteHandlers` |
+| `getServerSession` | `function` | `function getServerSession(auth: AnySeaAuthEngine, headersSource: NextHeadersSource, options?:` |
+| `hasSessionCookie` | `function` | `function hasSessionCookie(requestOrHeaders: Request \| HeadersInput, cookieName?: string): boolean` |
+| `NextAuthRedirectError` | `class` | `class NextAuthRedirectError extends Error` |
+| `NextAuthUnauthorizedError` | `class` | `class NextAuthUnauthorizedError extends Error` |
+| `requireServerSession` | `function` | `function requireServerSession(auth: AnySeaAuthEngine, headersSource: NextHeadersSource, options?: RequireServerSessionOptions): Promise<` |
+
 ---
 
-## ForgeJS & Zee
+---
+title: "ForgeJS & Zee"
+slug: "forgejs-and-zee"
+category: "Framework Integrations"
+version: "0.1.0"
+canonical_url: "https://sea-auth.pages.dev/docs/forgejs-and-zee"
+markdown_url: "https://sea-auth.pages.dev/docs/forgejs-and-zee.md"
+topic_bundle: "https://sea-auth.pages.dev/llms-frameworks.txt"
+api_index: "https://sea-auth.pages.dev/api-index.json"
+package: "@sea-auth/forge-fr"
+estimated_tokens: 2453
+---
+# ForgeJS & Zee
 
-- **URL**: https://sea-auth.dev/docs/forgejs-and-zee
+> Official Web Standard framework integrations for ForgeJS (@sea-auth/forge-fr) and Zee (@sea-auth/zee) with single-pass session resolution, native error mapping, and RBAC guards.
+
+- **Canonical URL**: https://sea-auth.pages.dev/docs/forgejs-and-zee
+- **Markdown URL**: https://sea-auth.pages.dev/docs/forgejs-and-zee.md
+- **Topic Bundle**: https://sea-auth.pages.dev/llms-frameworks.txt
 - **Category**: Framework Integrations
 - **Package**: `@sea-auth/forge-fr`
-- **Exported Symbols**: `mountForgeAuth`, `createForgeAuthHandler`, `createForgeAuthMiddleware`, `createForgeAuthPlugin`, `createForgeSeaAuthStrategy`, `requireForgeAuth`, `requireForgeRole`, `requireForgePermission`, `zeeSeaAuth`, `createZeeAuthHandler`, `createZeeAuthDerive`, `requireZeeAuth`, `requireZeeRole`, `requireZeePermission`
-- **Summary**: Official Web Standard framework integrations for ForgeJS (@sea-auth/forge-fr) and Zee (@sea-auth/zee) with single-pass session resolution, native error mapping, and RBAC guards.
+- **Package Contract**: https://sea-auth.pages.dev/packages/forge-fr.md
 
-### ForgeJS (@sea-auth/forge-fr) — Overview & Compatibility (`#forgejs-overview-and-compat`)
+## ForgeJS (@sea-auth/forge-fr) — Overview & Compatibility
 
 @sea-auth/forge-fr connects Sea Auth to ForgeJS (@forge-fr/core, @forge-fr/http, @forge-fr/auth, and @forge-fr/authorization v1.0.x). It populates typed ForgeContext keys (SeaAuthUserKey, SeaAuthSessionKey, SeaAuthKey) and bridges directly into ForgeJS AuthIdentityKey so native @forge-fr/authorization middleware works out of the box.
 
@@ -1671,7 +2855,7 @@ export default defineEventHandler((event) => {
 | @sea-auth/forge-fr | @forge-fr/core ^1.0.0 · @forge-fr/http ^1.0.0 · @forge-fr/auth ^1.0.0 (optional) | Backend HTTP/WS framework (no built-in SSR renderer) |
 | @sea-auth/zee | @zee-js/zee ^0.1.0 · @zee-js/auth ^0.1.0 (optional) | Backend HTTP/WS framework (no built-in SSR renderer) |
 
-### ForgeJS Installation, Mounting & Guards (`#forgejs-quickstart`)
+## ForgeJS Installation, Mounting & Guards
 
 ```bash
 // File: Terminal
@@ -1715,7 +2899,7 @@ app.get(
 );
 ```
 
-### Zee (@sea-auth/zee) — Installation, Plugin & Route Macros (`#zee-quickstart`)
+## Zee (@sea-auth/zee) — Installation, Plugin & Route Macros
 
 @sea-auth/zee integrates Sea Auth with Zee (@zee-js/zee and @zee-js/auth v0.1.x) using a native definePlugin-compatible plugin that registers global .derive() context properties (ctx.user, ctx.session, ctx.auth), lifecycle hooks (.onStart() / .onStop()), and declarative route macros ({ auth, roles, permissions }).
 
@@ -1761,17 +2945,75 @@ const app = new Zee()
 
 > **Single-pass session resolution & troubleshooting**: Both @sea-auth/forge-fr and @sea-auth/zee cache session resolution per Web Standard Request in a WeakMap, guaranteeing at most 1 database session query even when chaining multiple role and permission guards. Ensure requests from browser clients include Origin headers listed in trustedOrigins for mutating POST/PATCH/DELETE endpoints.
 
+## Verified Exports & Anti-Hallucination Guardrails
+
+- ONLY import symbols that appear in the Verified Exports list or in https://sea-auth.pages.dev/api-index.json.
+- NEVER use subpath imports such as "sea-auth/client", "sea-auth/react", or "sea-auth/adapters/*"; every Sea Auth package exports exclusively from its package root (".").
+- NEVER mix Better Auth (`betterAuth()`, `auth.api.getSession`), NextAuth (`NextAuth()`), or Lucia (`new Lucia()`) APIs into Sea Auth code.
+- For this topic, install and import directly from `@sea-auth/forge-fr` (v0.1.0).
+- Verified symbols for this page: `buildForgeAuthIdentity`, `createForgeAuthHandler`, `createForgeAuthMiddleware`, `createForgeAuthPlugin`, `createForgeContextKey`, `createForgeSeaAuthStrategy`, `createForgeToken`, `forgeAuth`, `ForgeAuthError`, `ForgeAuthIdentityKey`, `ForgeForbiddenError`, `ForgeUnauthorizedError` (+18 more in /api-index.json).
+
+### Verified Runtime Exports from `@sea-auth/forge-fr@0.1.0` (extracted from `.d.ts`)
+
+| Symbol | Kind | Signature |
+| --- | --- | --- |
+| `buildForgeAuthIdentity` | `function` | `function buildForgeAuthIdentity<TUser extends PublicUser = PublicUser, TSession extends PublicSession = PublicSession>(user: TUser, session…` |
+| `createForgeAuthHandler` | `function` | `function createForgeAuthHandler<TCtx extends ForgeContextLike = ForgeContextLike>(auth: AnySeaAuthEngine, options?: AuthHandlerOptions): (c…` |
+| `createForgeAuthMiddleware` | `function` | `function createForgeAuthMiddleware<TCtx extends ForgeContextLike = ForgeContextLike, TUser extends PublicUser = PublicUser, TSession extend…` |
+| `createForgeAuthPlugin` | `function` | `function createForgeAuthPlugin(auth: AnySeaAuthEngine, options?: CreateForgeAuthPluginOptions): ForgePluginLike` |
+| `createForgeContextKey` | `function` | `function createForgeContextKey<T>(description: string): ForgeContextKey<T>` |
+| `createForgeSeaAuthStrategy` | `function` | `function createForgeSeaAuthStrategy<TCtx extends ForgeContextLike = ForgeContextLike, TUser extends PublicUser = PublicUser, TSession exten…` |
+| `createForgeToken` | `function` | `function createForgeToken<T>(description: string): ForgeInjectionToken<T>` |
+| `forgeAuth` | `const` | `const forgeAuth: typeof mountForgeAuth` |
+| `ForgeAuthError` | `class` | `class ForgeAuthError extends Error` |
+| `ForgeAuthIdentityKey` | `const` | `const ForgeAuthIdentityKey: ForgeContextKey<ForgeAuthIdentity>` |
+| `ForgeForbiddenError` | `class` | `class ForgeForbiddenError extends ForgeAuthError` |
+| `ForgeUnauthorizedError` | `class` | `class ForgeUnauthorizedError extends ForgeAuthError` |
+| `getForgeIdentity` | `function` | `function getForgeIdentity<TUser extends PublicUser = PublicUser, TSession extends PublicSession = PublicSession>(ctx: ForgeContextLike, ide…` |
+| `getSeaAuth` | `function` | `function getSeaAuth<TUser extends PublicUser = PublicUser, TSession extends PublicSession = PublicSession>(ctx: ForgeContextLike): SeaAuthF…` |
+| `getSeaSession` | `function` | `function getSeaSession<TSession extends PublicSession = PublicSession>(ctx: ForgeContextLike): TSession \| null` |
+| `getSeaUser` | `function` | `function getSeaUser<TUser extends PublicUser = PublicUser>(ctx: ForgeContextLike): TUser \| null` |
+| `mountForgeAuth` | `function` | `function mountForgeAuth<TCtx extends ForgeContextLike = ForgeContextLike, TUser extends PublicUser = PublicUser, TSession extends PublicSes…` |
+| `requireForgeAuth` | `function` | `function requireForgeAuth<TCtx extends ForgeContextLike = ForgeContextLike>(options?: RequireForgeAuthOptions<TCtx>): ForgeMiddleware<TCtx>` |
+| `requireForgeGuest` | `function` | `function requireForgeGuest<TCtx extends ForgeContextLike = ForgeContextLike>(options?: RequireForgeGuestOptions<TCtx>): ForgeMiddleware<TCt…` |
+| `requireForgePermission` | `const` | `const requireForgePermission: typeof requireForgePermissions` |
+| `requireForgePermissions` | `function` | `function requireForgePermissions<TCtx extends ForgeContextLike = ForgeContextLike>(permissions: string \| readonly string[], options?: Requi…` |
+| `requireForgeRole` | `const` | `const requireForgeRole: typeof requireForgeRoles` |
+| `requireForgeRoles` | `function` | `function requireForgeRoles<TCtx extends ForgeContextLike = ForgeContextLike>(roles: string \| readonly string[], options?: RequireForgeRoles…` |
+| `requireSeaAuth` | `function` | `function requireSeaAuth<TUser extends PublicUser = PublicUser, TSession extends PublicSession = PublicSession>(ctx: ForgeContextLike):` |
+| `resolveForgeRequestAuth` | `function` | `function resolveForgeRequestAuth<TUser extends PublicUser = PublicUser, TSession extends PublicSession = PublicSession>(auth: AnySeaAuthEng…` |
+| `SeaAuthContextKey` | `const` | `const SeaAuthContextKey: ForgeContextKey<SeaAuthForgeLocals>` |
+| `SeaAuthForgeTokens` | `const` | `const SeaAuthForgeTokens: Readonly<{ auth: ForgeInjectionToken<AnySeaAuthEngine>; }>` |
+| `SeaAuthSessionKey` | `const` | `const SeaAuthSessionKey: ForgeContextKey<PublicSession \| null>` |
+| `SeaAuthUserKey` | `const` | `const SeaAuthUserKey: ForgeContextKey<PublicUser \| null>` |
+| `setSeaAuthContext` | `function` | `function setSeaAuthContext<TUser extends PublicUser = PublicUser, TSession extends PublicSession = PublicSession>(ctx: ForgeContextLike, lo…` |
+
 ---
 
-## Security Architecture & Best Practices
+---
+title: "Security Architecture & Best Practices"
+slug: "security-guide"
+category: "Security Guide"
+version: "0.1.0"
+canonical_url: "https://sea-auth.pages.dev/docs/security-guide"
+markdown_url: "https://sea-auth.pages.dev/docs/security-guide.md"
+topic_bundle: "https://sea-auth.pages.dev/llms-security.txt"
+api_index: "https://sea-auth.pages.dev/api-index.json"
+package: "sea-auth"
+estimated_tokens: 1941
+---
+# Security Architecture & Best Practices
 
-- **URL**: https://sea-auth.dev/docs/security-guide
+> Accurate technical overview of Sea Auth’s implemented security controls: Argon2id, hashed server-side sessions, CSRF/Origin checks, rate limiting, and production deployment.
+
+- **Canonical URL**: https://sea-auth.pages.dev/docs/security-guide
+- **Markdown URL**: https://sea-auth.pages.dev/docs/security-guide.md
+- **Topic Bundle**: https://sea-auth.pages.dev/llms-security.txt
 - **Category**: Security Guide
 - **Package**: `sea-auth`
-- **Exported Symbols**: `hashPassword`, `verifyPassword`, `validateRequestOrigin`, `validateRedirectUrl`, `redactConfig`
-- **Summary**: Accurate technical overview of Sea Auth’s implemented security controls: Argon2id, hashed server-side sessions, CSRF/Origin checks, rate limiting, and production deployment.
+- **Package Contract**: https://sea-auth.pages.dev/packages/sea-auth.md
 
-### Implemented Security Controls (`#implemented-controls`)
+## Implemented Security Controls
 
 | Control | Implemented Mechanism |
 | --- | --- |
@@ -1786,24 +3028,85 @@ const app = new Zee()
 | Audit Logs & Webhooks | Tamper-evident SHA-256 hash-chained SeaAuthEventBus audit records with recursive secret redaction and SSRF-safe HMAC-SHA256 webhook signatures. |
 | Enterprise SAML, SCIM & Admin | SAML 2.0 Exclusive C14N + XSW1–XSW8/XXE defenses, cross-tenant isolated SCIM 2.0 RFC 7644 filter guards, rank-ceiling admin locks, and time-bounded non-extendable impersonation. |
 
-### Production Deployment Checklist (`#production-checklist`)
+## Production Deployment Checklist
 
 - Store SEA_AUTH_SECRET (>= 32 bytes random) exclusively in server-side environment variables or a secret manager; never prefix with VITE_ or NEXT_PUBLIC_.
 - Set APP_URL and trustedOrigins to exact https:// production origins.
 - Enable trustProxy on @sea-auth/http only when deployed behind a trusted reverse proxy that strips client-supplied X-Forwarded-For headers.
 - Run `npx sea-auth doctor` in CI/CD before deployment to catch weak secrets, missing HTTPS, or leaked browser env prefixes.
 
+## Verified Exports & Anti-Hallucination Guardrails
+
+- ONLY import symbols that appear in the Verified Exports list or in https://sea-auth.pages.dev/api-index.json.
+- NEVER use subpath imports such as "sea-auth/client", "sea-auth/react", or "sea-auth/adapters/*"; every Sea Auth package exports exclusively from its package root (".").
+- NEVER mix Better Auth (`betterAuth()`, `auth.api.getSession`), NextAuth (`NextAuth()`), or Lucia (`new Lucia()`) APIs into Sea Auth code.
+- For this topic, install and import directly from `sea-auth` (v0.1.0).
+- Verified symbols for this page: `Argon2idPasswordHasher`, `base64ToBytes`, `BruteForceGuard`, `bytesToBase64`, `bytesToBase64Url`, `constantTimeEqual`, `CoreAuthService`, `createArgon2idHasher`, `createEventBus`, `createMemoryAdapter`, `defineConfig`, `definePlugin` (+49 more in /api-index.json).
+
+### Verified Runtime Exports from `sea-auth@0.1.0` (extracted from `.d.ts`)
+
+| Symbol | Kind | Signature |
+| --- | --- | --- |
+| `Argon2idPasswordHasher` | `class` | `class Argon2idPasswordHasher implements PasswordHasher` |
+| `base64ToBytes` | `function` | `function base64ToBytes(input: string): Uint8Array` |
+| `BruteForceGuard` | `class` | `class BruteForceGuard` |
+| `bytesToBase64` | `function` | `function bytesToBase64(bytes: Uint8Array, pad?: boolean): string` |
+| `bytesToBase64Url` | `function` | `function bytesToBase64Url(bytes: Uint8Array): string` |
+| `constantTimeEqual` | `function` | `function constantTimeEqual(a: string \| Uint8Array, b: string \| Uint8Array): boolean` |
+| `CoreAuthService` | `class` | `class CoreAuthService` |
+| `createArgon2idHasher` | `function` | `function createArgon2idHasher(params?: Partial<Argon2idParams>): Argon2idPasswordHasher` |
+| `createEventBus` | `function` | `function createEventBus(options?: EventBusOptions): SeaAuthEventBus` |
+| `createMemoryAdapter` | `function` | `function createMemoryAdapter(): CoreDatabaseAdapter` |
+| `defineConfig` | `function` | `function defineConfig<const TPlugins extends readonly AnySeaAuthPlugin[] = readonly AnySeaAuthPlugin[]>(config: SeaAuthConfig<TPlugins>): S…` |
+| `definePlugin` | `function` | `function definePlugin<const TId extends string, TOptions = undefined, TExtension extends Record<string, unknown> = Record<string, unknown>>…` |
+| `ERROR_CATALOG` | `const` | `const ERROR_CATALOG: Readonly<Record<SeaAuthErrorCode, ErrorDescriptor>>` |
+| `extractSessionToken` | `function` | `function extractSessionToken(headers: HeadersInput \| undefined, cookieName: string, allowBearerToken?: boolean): string \| undefined` |
+| `generateCsrfToken` | `function` | `function generateCsrfToken(): string` |
+| `generateId` | `function` | `function generateId(prefix?: string): string` |
+| `generateRandomBytes` | `function` | `function generateRandomBytes(length: number): Uint8Array` |
+| `generateSecureToken` | `function` | `function generateSecureToken(byteLength?: number): string` |
+| `hashTokenVerifier` | `function` | `function hashTokenVerifier(rawToken: string): string` |
+| `isCoreDatabaseAdapter` | `function` | `function isCoreDatabaseAdapter(adapter: DatabaseAdapterContract \| undefined): adapter is CoreDatabaseAdapter` |
+| `isSeaAuthError` | `function` | `function isSeaAuthError(value: unknown): value is SeaAuthError` |
+| `MAX_DURATION_SECONDS` | `const` | `const MAX_DURATION_SECONDS: number` |
+| `MemoryRateLimitStore` | `class` | `class MemoryRateLimitStore implements RateLimitStore` |
+| `MIN_SECRET_LENGTH` | `unknown` | `export MIN_SECRET_LENGTH` |
+| `normalizeAndValidateEmail` | `function` | `function normalizeAndValidateEmail(rawEmail: string): string` |
+| `normalizeName` | `function` | `function normalizeName(rawName: string \| null \| undefined): string \| null` |
+| `OWASP_ARGON2ID_DEFAULTS` | `const` | `const OWASP_ARGON2ID_DEFAULTS: Readonly<{ memoryCost: 19456; timeCost: 2; parallelism: 1; hashLength: 32; }>` |
+| `OWASP_ARGON2ID_MINIMUMS` | `const` | `const OWASP_ARGON2ID_MINIMUMS: Readonly<{ memoryCost: 12288; timeCost: 2; parallelism: 1; hashLength: 32; }>` |
+| `parseCookies` | `function` | `function parseCookies(cookieHeader: string \| null \| undefined): Readonly<Record<string, string>>` |
+| `parseDeviceInfo` | `function` | `function parseDeviceInfo(userAgent: string \| null \| undefined): DeviceInfo \| null` |
+| `parseDurationToSeconds` | `function` | `function parseDurationToSeconds(input: DurationInput, bounds: ParseDurationBounds): number` |
+| `parseSemver` | `function` | `function parseSemver(version: string): ParsedSemver \| null` |
+| … | … | 29 more exports in https://sea-auth.pages.dev/api-index.json |
+
 ---
 
-## Client SDK (@sea-auth/client)
+---
+title: "Client SDK (@sea-auth/client)"
+slug: "client-sdk"
+category: "Client SDK & CLI"
+version: "0.1.0"
+canonical_url: "https://sea-auth.pages.dev/docs/client-sdk"
+markdown_url: "https://sea-auth.pages.dev/docs/client-sdk.md"
+topic_bundle: "https://sea-auth.pages.dev/llms-frontend.txt"
+api_index: "https://sea-auth.pages.dev/api-index.json"
+package: "@sea-auth/client"
+estimated_tokens: 1553
+---
+# Client SDK (@sea-auth/client)
 
-- **URL**: https://sea-auth.dev/docs/client-sdk
+> Zero-dependency, cookie-first, SSR-safe Fetch client SDK with reactive session state and full plugin support.
+
+- **Canonical URL**: https://sea-auth.pages.dev/docs/client-sdk
+- **Markdown URL**: https://sea-auth.pages.dev/docs/client-sdk.md
+- **Topic Bundle**: https://sea-auth.pages.dev/llms-frontend.txt
 - **Category**: Client SDK & CLI
 - **Package**: `@sea-auth/client`
-- **Exported Symbols**: `createAuthClient`, `createClientPlugin`, `unwrapResult`, `SeaAuthClientError`
-- **Summary**: Zero-dependency, cookie-first, SSR-safe Fetch client SDK with reactive session state and full plugin support.
+- **Package Contract**: https://sea-auth.pages.dev/packages/client.md
 
-### Cookie-First & SSR-Safe by Default (`#client-overview`)
+## Cookie-First & SSR-Safe by Default
 
 @sea-auth/client has zero runtime dependencies and uses Web Standard Fetch. It defaults to credentials: "include", sends X-Requested-With: SeaAuthClient, and never stores session tokens in localStorage or sessionStorage.
 
@@ -1830,7 +3133,7 @@ const unsubscribe = authClient.session.subscribe((snapshot) => {
 });
 ```
 
-### SSR Cookie Forwarding, React Hook & Mobile Bearer Mode (`#client-ssr`)
+## SSR Cookie Forwarding, React Hook & Mobile Bearer Mode
 
 ```ts
 // File: src/lib/use-session.ts (React useSyncExternalStore & SSR Client)
@@ -1886,17 +3189,55 @@ export function createSsrClient(request: Request, customFetch = fetch) {
 | authClient.passkey | getRegistrationOptions(), verifyRegistration(input), getAuthenticationOptions(input?), verifyAuthentication(input), list() |
 | authClient.rbac | listOrganizations(), createOrganization(input), check(input), addMember(input), acceptInvitation({ token }) |
 
+## Verified Exports & Anti-Hallucination Guardrails
+
+- ONLY import symbols that appear in the Verified Exports list or in https://sea-auth.pages.dev/api-index.json.
+- NEVER use subpath imports such as "sea-auth/client", "sea-auth/react", or "sea-auth/adapters/*"; every Sea Auth package exports exclusively from its package root (".").
+- NEVER mix Better Auth (`betterAuth()`, `auth.api.getSession`), NextAuth (`NextAuth()`), or Lucia (`new Lucia()`) APIs into Sea Auth code.
+- For this topic, install and import directly from `@sea-auth/client` (v0.1.0).
+- Verified symbols for this page: `createAuthClient`, `createClientPlugin`, `createFetchTransport`, `isSeaAuthClientError`, `normalizeBasePath`, `normalizeBaseUrl`, `parseServerErrorPayload`, `SeaAuthClientError`, `unwrapResult`.
+- Use `createAuthClient` from `@sea-auth/client` (NOT `createSeaAuthClient`) and `useSeaAuth` from `@sea-auth/react` (NOT `useAuth`).
+
+### Verified Runtime Exports from `@sea-auth/client@0.1.0` (extracted from `.d.ts`)
+
+| Symbol | Kind | Signature |
+| --- | --- | --- |
+| `createAuthClient` | `function` | `function createAuthClient<const TPlugins extends readonly SeaAuthClientPlugin[] = readonly []>(options?: SeaAuthClientOptions<TPlugins>): S…` |
+| `createClientPlugin` | `function` | `function createClientPlugin<TId extends string, TExtension extends Readonly<Record<string, unknown>>>(plugin: SeaAuthClientPlugin<TId, TExt…` |
+| `createFetchTransport` | `function` | `function createFetchTransport(options?: SeaAuthClientOptions): ClientFetchTransport` |
+| `isSeaAuthClientError` | `function` | `function isSeaAuthClientError(value: unknown): value is SeaAuthClientError` |
+| `normalizeBasePath` | `function` | `function normalizeBasePath(basePath?: string): string` |
+| `normalizeBaseUrl` | `function` | `function normalizeBaseUrl(baseURL?: string): string` |
+| `parseServerErrorPayload` | `function` | `function parseServerErrorPayload(status: number, payload: unknown, fallbackMessage?: string): SeaAuthClientError` |
+| `SeaAuthClientError` | `class` | `class SeaAuthClientError extends Error` |
+| `unwrapResult` | `function` | `function unwrapResult<T>(result: AuthClientResult<T>): T` |
+
 ---
 
-## Developer CLI (@sea-auth/cli)
+---
+title: "Developer CLI (@sea-auth/cli)"
+slug: "cli"
+category: "Client SDK & CLI"
+version: "0.1.0"
+canonical_url: "https://sea-auth.pages.dev/docs/cli"
+markdown_url: "https://sea-auth.pages.dev/docs/cli.md"
+topic_bundle: "https://sea-auth.pages.dev/llms-frontend.txt"
+api_index: "https://sea-auth.pages.dev/api-index.json"
+package: "@sea-auth/cli"
+estimated_tokens: 1245
+---
+# Developer CLI (@sea-auth/cli)
 
-- **URL**: https://sea-auth.dev/docs/cli
+> Use sea-auth init, generate, migrate, doctor, and info with strict path confinement and unconditional secret redaction.
+
+- **Canonical URL**: https://sea-auth.pages.dev/docs/cli
+- **Markdown URL**: https://sea-auth.pages.dev/docs/cli.md
+- **Topic Bundle**: https://sea-auth.pages.dev/llms-frontend.txt
 - **Category**: Client SDK & CLI
 - **Package**: `@sea-auth/cli`
-- **Exported Symbols**: `runCli`, `runInitCommand`, `runGenerateCommand`, `runMigrateCommand`, `runDoctorCommand`, `runInfoCommand`
-- **Summary**: Use sea-auth init, generate, migrate, doctor, and info with strict path confinement and unconditional secret redaction.
+- **Package Contract**: https://sea-auth.pages.dev/packages/cli.md
 
-### Implemented Commands (`#cli-commands`)
+## Implemented Commands
 
 | Command | Purpose |
 | --- | --- |
@@ -1915,23 +3256,71 @@ npx sea-auth doctor
 npx sea-auth info --json
 ```
 
+## Verified Exports & Anti-Hallucination Guardrails
+
+- ONLY import symbols that appear in the Verified Exports list or in https://sea-auth.pages.dev/api-index.json.
+- NEVER use subpath imports such as "sea-auth/client", "sea-auth/react", or "sea-auth/adapters/*"; every Sea Auth package exports exclusively from its package root (".").
+- NEVER mix Better Auth (`betterAuth()`, `auth.api.getSession`), NextAuth (`NextAuth()`), or Lucia (`new Lucia()`) APIs into Sea Auth code.
+- For this topic, install and import directly from `@sea-auth/cli` (v0.1.0).
+- Verified symbols for this page: `formatCliHelp`, `formatDoctorReport`, `formatInfoReport`, `isWeakOrPlaceholderSecret`, `parseDoctorArgs`, `parseEnvFile`, `parseGenerateArgs`, `parseInfoArgs`, `parseInitArgs`, `parseMigrateArgs`, `redactConnectionString`, `redactEnvSummary` (+8 more in /api-index.json).
+
+### Verified Runtime Exports from `@sea-auth/cli@0.1.0` (extracted from `.d.ts`)
+
+| Symbol | Kind | Signature |
+| --- | --- | --- |
+| `formatCliHelp` | `function` | `function formatCliHelp(): string` |
+| `formatDoctorReport` | `function` | `function formatDoctorReport(report: DoctorReport): string` |
+| `formatInfoReport` | `function` | `function formatInfoReport(report: InfoReport): string` |
+| `isWeakOrPlaceholderSecret` | `function` | `function isWeakOrPlaceholderSecret(value: string): boolean` |
+| `parseDoctorArgs` | `function` | `function parseDoctorArgs(argv: readonly string[]): DoctorCommandOptions` |
+| `parseEnvFile` | `function` | `function parseEnvFile(content: string): Record<string, string>` |
+| `parseGenerateArgs` | `function` | `function parseGenerateArgs(argv: readonly string[]): GenerateCommandOptions` |
+| `parseInfoArgs` | `function` | `function parseInfoArgs(argv: readonly string[]): InfoCommandOptions` |
+| `parseInitArgs` | `function` | `function parseInitArgs(argv: readonly string[]): InitCommandOptions` |
+| `parseMigrateArgs` | `function` | `function parseMigrateArgs(argv: readonly string[]): MigrateCommandOptions` |
+| `redactConnectionString` | `function` | `function redactConnectionString(raw: string): string` |
+| `redactEnvSummary` | `function` | `function redactEnvSummary(env: Readonly<Record<string, string \| undefined>>, keysOfInterest?: readonly string[]): Readonly<Record<string, s…` |
+| `redactSecretValue` | `function` | `function redactSecretValue(value: string \| undefined): string` |
+| `resolveSafeOutputPath` | `function` | `function resolveSafeOutputPath(cwd: string, outPath: string): string` |
+| `runCli` | `function` | `function runCli(argv: readonly string[], io?: CliIo): Promise<CliRunResult>` |
+| `runDoctorCommand` | `function` | `function runDoctorCommand(options?: DoctorCommandOptions): Promise<DoctorReport>` |
+| `runGenerateCommand` | `function` | `function runGenerateCommand(options: GenerateCommandOptions): Promise<GenerateCommandResult>` |
+| `runInfoCommand` | `function` | `function runInfoCommand(options?: InfoCommandOptions): Promise<InfoReport>` |
+| `runInitCommand` | `function` | `function runInitCommand(options?: InitCommandOptions): Promise<InitCommandResult>` |
+| `runMigrateCommand` | `function` | `function runMigrateCommand(options: MigrateCommandOptions): Promise<MigrateCommandResult>` |
+
 ---
 
-## UI Components & Framework Hooks
+---
+title: "UI Components & Framework Hooks"
+slug: "ui-component-kits"
+category: "Client SDK & CLI"
+version: "0.1.0"
+canonical_url: "https://sea-auth.pages.dev/docs/ui-component-kits"
+markdown_url: "https://sea-auth.pages.dev/docs/ui-component-kits.md"
+topic_bundle: "https://sea-auth.pages.dev/llms-frontend.txt"
+api_index: "https://sea-auth.pages.dev/api-index.json"
+package: "@sea-auth/ui"
+estimated_tokens: 1345
+---
+# UI Components & Framework Hooks
 
-- **URL**: https://sea-auth.dev/docs/ui-component-kits
+> Reactive framework bindings (@sea-auth/react, @sea-auth/svelte, @sea-auth/vue) plus WCAG AA headless and Tailwind-styled UI components (@sea-auth/ui).
+
+- **Canonical URL**: https://sea-auth.pages.dev/docs/ui-component-kits
+- **Markdown URL**: https://sea-auth.pages.dev/docs/ui-component-kits.md
+- **Topic Bundle**: https://sea-auth.pages.dev/llms-frontend.txt
 - **Category**: Client SDK & CLI
 - **Package**: `@sea-auth/ui`
-- **Exported Symbols**: `SeaAuthProvider`, `useSeaAuth`, `useSession`, `useUser`, `useOrganization`, `usePermission`, `createSvelteAuth`, `createSeaAuthPlugin`, `provideSeaAuth`, `AuthView`, `SignInForm`, `SignUpForm`, `MagicLinkForm`, `OtpVerificationForm`, `TwoFactorChallenge`, `PasskeyButton`, `PasskeyManager`, `OrganizationSwitcher`, `createSignInController`, `createSignUpController`
-- **Summary**: Reactive framework bindings (@sea-auth/react, @sea-auth/svelte, @sea-auth/vue) plus WCAG AA headless and Tailwind-styled UI components (@sea-auth/ui).
+- **Package Contract**: https://sea-auth.pages.dev/packages/ui.md
 
-### 1. Interactive UI Component Playground (`#interactive-component-playground`)
+## 1. Interactive UI Component Playground
 
 Preview all 7 Sea Auth UI component flows interactively below, toggle between Tailwind-styled and unstyled headless DOM markup, and switch framework binding snippets across React 19, Svelte 5, and Vue 3.
 
-> **Interactive Preview**: Sea Auth UI Component Kit Sandbox (https://sea-auth.dev/docs/ui-component-kits)
+> **Interactive Preview**: Sea Auth UI Component Kit Sandbox (https://sea-auth.pages.dev/docs/ui-component-kits)
 
-### 2. Reactive Framework Packages (@sea-auth/react, @sea-auth/svelte, @sea-auth/vue) (`#framework-client-bindings`)
+## 2. Reactive Framework Packages (@sea-auth/react, @sea-auth/svelte, @sea-auth/vue)
 
 | Package | Primary Exports | Target Ecosystem |
 | --- | --- | --- |
@@ -1940,24 +3329,70 @@ Preview all 7 Sea Auth UI component flows interactively below, toggle between Ta
 | @sea-auth/vue | createSeaAuthPlugin, provideSeaAuth, runWithSeaAuth, useSeaAuth, useSession, useUser, useOrganization, usePermission | Vue 3 Composition API & Nuxt SSR |
 | @sea-auth/ui | AuthView, SignInForm, SignUpForm, MagicLinkForm, OtpVerificationForm, TwoFactorChallenge, PasskeyButton, PasskeyManager, OrganizationSwitcher + Headless Controllers | Accessible React 19 components + Framework-agnostic state machines |
 
-### 3. Headless Controllers & Accessibility Contracts (`#headless-controllers-and-a11y`)
+## 3. Headless Controllers & Accessibility Contracts
 
 - Every form associates explicit <label htmlFor> and <input id> pairs generated with React useId().
 - Validation and server errors announce automatically via role="alert", aria-invalid, and aria-describedby.
 - Pass unstyled={true} or override specific slot styles via classNames to adapt components to any design system without CSS specificity battles.
 - Headless controllers (createSignInController, createOtpController, createOrganizationSwitcherController, etc.) run identically in Node, Svelte, Vue, or React Native.
 
+## Verified Exports & Anti-Hallucination Guardrails
+
+- ONLY import symbols that appear in the Verified Exports list or in https://sea-auth.pages.dev/api-index.json.
+- NEVER use subpath imports such as "sea-auth/client", "sea-auth/react", or "sea-auth/adapters/*"; every Sea Auth package exports exclusively from its package root (".").
+- NEVER mix Better Auth (`betterAuth()`, `auth.api.getSession`), NextAuth (`NextAuth()`), or Lucia (`new Lucia()`) APIs into Sea Auth code.
+- For this topic, install and import directly from `@sea-auth/ui` (v0.1.0).
+- Verified symbols for this page: `AuthView`, `createMagicLinkController`, `createOrganizationSwitcherController`, `createOtpController`, `createPasskeyController`, `createSignInController`, `createSignUpController`, `createTwoFactorController`, `evaluatePasswordStrength`, `MagicLinkForm`, `OrganizationSwitcher`, `OtpVerificationForm` (+5 more in /api-index.json).
+- Use `createAuthClient` from `@sea-auth/client` (NOT `createSeaAuthClient`) and `useSeaAuth` from `@sea-auth/react` (NOT `useAuth`).
+
+### Verified Runtime Exports from `@sea-auth/ui@0.1.0` (extracted from `.d.ts`)
+
+| Symbol | Kind | Signature |
+| --- | --- | --- |
+| `AuthView` | `function` | `function AuthView(` |
+| `createMagicLinkController` | `function` | `function createMagicLinkController(client: SeaAuthClient, options?:` |
+| `createOrganizationSwitcherController` | `function` | `function createOrganizationSwitcherController(client: SeaAuthClient, options?:` |
+| `createOtpController` | `function` | `function createOtpController(client: SeaAuthClient, options?:` |
+| `createPasskeyController` | `function` | `function createPasskeyController(client: SeaAuthClient, options?:` |
+| `createSignInController` | `function` | `function createSignInController(client: SeaAuthClient, options?:` |
+| `createSignUpController` | `function` | `function createSignUpController(client: SeaAuthClient, options?:` |
+| `createTwoFactorController` | `function` | `function createTwoFactorController(client: SeaAuthClient, options:` |
+| `evaluatePasswordStrength` | `function` | `function evaluatePasswordStrength(password: string, minLength?: number): PasswordStrengthSummary` |
+| `MagicLinkForm` | `function` | `function MagicLinkForm(` |
+| `OrganizationSwitcher` | `function` | `function OrganizationSwitcher(` |
+| `OtpVerificationForm` | `function` | `function OtpVerificationForm(` |
+| `PasskeyButton` | `function` | `function PasskeyButton(` |
+| `PasskeyManager` | `function` | `function PasskeyManager(` |
+| `SignInForm` | `function` | `function SignInForm(` |
+| `SignUpForm` | `function` | `function SignUpForm(` |
+| `TwoFactorChallenge` | `function` | `function TwoFactorChallenge(` |
+
 ---
 
-## API & Error Reference
+---
+title: "API & Error Reference"
+slug: "api-reference"
+category: "Reference"
+version: "0.1.0"
+canonical_url: "https://sea-auth.pages.dev/docs/api-reference"
+markdown_url: "https://sea-auth.pages.dev/docs/api-reference.md"
+topic_bundle: "https://sea-auth.pages.dev/llms-security.txt"
+api_index: "https://sea-auth.pages.dev/api-index.json"
+package: "sea-auth"
+estimated_tokens: 7906
+---
+# API & Error Reference
 
-- **URL**: https://sea-auth.dev/docs/api-reference
+> Complete verified public exports across sea-auth Core, SeaAuthEngine programmatic server methods, advanced SeaAuthConfig hooks, @sea-auth/http, all 10 framework integrations, and error/redirect classes.
+
+- **Canonical URL**: https://sea-auth.pages.dev/docs/api-reference
+- **Markdown URL**: https://sea-auth.pages.dev/docs/api-reference.md
+- **Topic Bundle**: https://sea-auth.pages.dev/llms-security.txt
 - **Category**: Reference
 - **Package**: `sea-auth`
-- **Exported Symbols**: `SeaAuth`, `SeaAuthEngine`, `CoreAuthService`, `SessionManager`, `defineConfig`, `resolveConfig`, `redactConfig`, `parseDurationToSeconds`, `OWASP_ARGON2ID_DEFAULTS`, `OWASP_ARGON2ID_MINIMUMS`, `createArgon2idHasher`, `Argon2idPasswordHasher`, `validatePasswordPolicy`, `createMemoryAdapter`, `BruteForceGuard`, `MemoryRateLimitStore`, `SeaAuthError`, `isSeaAuthError`, `toSeaAuthError`, `ERROR_CATALOG`, `createAuthHandler`, `createNodeAuthHandler`, `resolveRequestAuth`, `extractClientIp`, `appendSetCookieToResponse`, `applyAuthSecurityHeaders`, `createSeaAuthHandle`, `createSeaAuthEndpoint`, `requireSession`, `requirePermission`, `SeakitAuthHttpError`, `SeakitAuthRedirect`, `createSvelteKitHandle`, `createSvelteKitAuthEndpoint`, `requireSvelteKitSession`, `SvelteKitAuthHttpError`, `SvelteKitAuthRedirect`, `createNextRouteHandler`, `getServerSession`, `requireServerSession`, `hasSessionCookie`, `NextAuthUnauthorizedError`, `NextAuthRedirectError`, `createNuxtAuthHandler`, `createNuxtAuthMiddleware`, `getNuxtSession`, `requireNuxtSession`, `NuxtAuthHttpError`, `NuxtAuthRedirectError`, `createHonoAuthMiddleware`, `createHonoAuthHandler`, `requireHonoAuth`, `createElysiaAuthPlugin`, `createElysiaAuthDerive`, `createElysiaAuthHandler`, `requireElysiaAuth`, `createExpressAuthMiddleware`, `createExpressAuthHandler`, `requireExpressAuth`, `createFastifyAuthPlugin`, `requireFastifyAuth`, `createForgeAuthPlugin`, `createForgeAuthMiddleware`, `createForgeAuthHandler`, `createForgeSeaAuthStrategy`, `mountForgeAuth`, `getSeaAuth`, `getSeaUser`, `getSeaSession`, `getForgeIdentity`, `requireForgeAuth`, `requireForgeGuest`, `requireForgeRoles`, `requireForgePermissions`, `ForgeAuthError`, `ForgeUnauthorizedError`, `ForgeForbiddenError`, `createZeeAuthPlugin`, `createZeeAuthDerive`, `createZeeAuthHandler`, `getZeeAuth`, `getZeeUser`, `getZeeSession`, `requireZeeAuth`, `requireZeeGuest`, `requireZeeRoles`, `requireZeePermissions`, `ZeeAuthError`, `ZeeUnauthorizedError`, `ZeeForbiddenError`, `createD1Adapter`, `createLibSqlAdapter`, `createUpstashRedisClient`, `createUpstashSessionRepository`, `createUpstashRateLimitStore`, `createHybridUpstashAdapter`, `drizzleAdapter`, `prismaAdapter`, `createRbac`, `createAuthClient`
-- **Summary**: Complete verified public exports across sea-auth Core, SeaAuthEngine programmatic server methods, advanced SeaAuthConfig hooks, @sea-auth/http, all 10 framework integrations, and error/redirect classes.
+- **Package Contract**: https://sea-auth.pages.dev/packages/sea-auth.md
 
-### Core HTTP Endpoints (@sea-auth/http) (`#http-endpoints`)
+## Core HTTP Endpoints (@sea-auth/http)
 
 | Method & Path | Operation |
 | --- | --- |
@@ -1978,7 +3413,7 @@ Preview all 7 Sea Auth UI component flows interactively below, toggle between Ta
 | PATCH /api/auth/account | Update authenticated user profile name and metadata. |
 | POST /api/auth/account/delete (or DELETE /api/auth/account) | Permanently delete account after re-verifying password. |
 
-### Official Plugin HTTP Endpoints (`#plugin-http-endpoints`)
+## Official Plugin HTTP Endpoints
 
 | Plugin | Method & Path (relative to basePath) | Operation |
 | --- | --- | --- |
@@ -2001,7 +3436,7 @@ Preview all 7 Sea Auth UI component flows interactively below, toggle between Ta
 | @sea-auth/scim | GET /scim/v2/{ServiceProviderConfig,Schemas,ResourceTypes} · /scim/v2/Users · /scim/v2/Groups | Tenant-scoped SCIM 2.0 discovery and user/group provisioning synchronized with @sea-auth/rbac organizations and teams. |
 | @sea-auth/admin | POST /admin/users/{ban,unban,set-role} · POST /admin/impersonate · POST /admin/impersonate/stop · GET /admin/impersonate/status | Audited admin user lifecycle actions and time-bounded, non-extendable impersonation with rank-ceiling locks. |
 
-### SeaAuthEngine Programmatic Server API & Types (`#engine-server-api`)
+## SeaAuthEngine Programmatic Server API & Types
 
 In addition to HTTP routes, the SeaAuthEngine instance returned by SeaAuth(config) exposes a strongly typed programmatic server API for Server Actions, loaders, CLI scripts, background jobs, and custom middleware.
 
@@ -2074,7 +3509,7 @@ export async function handleServerSideSignIn(request: Request, credentials: Sign
 }
 ```
 
-### Advanced SeaAuthConfig Properties & Custom Hooks (`#advanced-config-hooks`)
+## Advanced SeaAuthConfig Properties & Custom Hooks
 
 Beyond standard session and cookie settings, SeaAuthConfig supports custom cryptographic hashers, OWASP Argon2id parameter tuning, custom password validators, distributed rate-limit stores, and fine-grained security guards.
 
@@ -2160,7 +3595,7 @@ export const auth = SeaAuth(
 );
 ```
 
-### @sea-auth/http & Official Framework Integration Exports (`#framework-integration-exports`)
+## @sea-auth/http & Official Framework Integration Exports
 
 All 10 official framework integrations build upon @sea-auth/http and accept AuthHandlerOptions ({ basePath?: string, trustProxy?: boolean, onError?: (error, request) => void }).
 
@@ -2225,7 +3660,7 @@ export const nodeServer = createServer(async (req, res) => {
 });
 ```
 
-### Framework Error & Redirect Classes Reference (`#framework-error-classes`)
+## Framework Error & Redirect Classes Reference
 
 Route guards in each framework adapter throw typed HTTP error or redirect classes when a session is missing, a guest-only route is accessed by an authenticated user, or an RBAC role/permission check fails.
 
@@ -2267,7 +3702,7 @@ export function toSafeAuthResponse(err: unknown): Response {
 }
 ```
 
-### Common SeaAuthError Codes (`#error-codes`)
+## Common SeaAuthError Codes
 
 | Code | HTTP Status | Meaning |
 | --- | --- | --- |
@@ -2284,16 +3719,75 @@ export function toSafeAuthResponse(err: unknown): Response {
 | CONFIG_INVALID / CONFIG_SECRET_REQUIRED / CONFIG_SECRET_WEAK / CONFIG_COOKIE_INVALID | 500 | Invalid Sea Auth configuration, weak secret entropy, or invalid __Host- cookie flags. |
 | ENGINE_NOT_INITIALIZED / ENGINE_ALREADY_CLOSED | 503 | Operation called on an uninitialized or already closed SeaAuthEngine instance. |
 
+## Verified Exports & Anti-Hallucination Guardrails
+
+- ONLY import symbols that appear in the Verified Exports list or in https://sea-auth.pages.dev/api-index.json.
+- NEVER use subpath imports such as "sea-auth/client", "sea-auth/react", or "sea-auth/adapters/*"; every Sea Auth package exports exclusively from its package root (".").
+- NEVER mix Better Auth (`betterAuth()`, `auth.api.getSession`), NextAuth (`NextAuth()`), or Lucia (`new Lucia()`) APIs into Sea Auth code.
+- For this topic, install and import directly from `sea-auth` (v0.1.0).
+- Verified symbols for this page: `Argon2idPasswordHasher`, `base64ToBytes`, `BruteForceGuard`, `bytesToBase64`, `bytesToBase64Url`, `constantTimeEqual`, `CoreAuthService`, `createArgon2idHasher`, `createEventBus`, `createMemoryAdapter`, `defineConfig`, `definePlugin` (+49 more in /api-index.json).
+
+### Verified Runtime Exports from `sea-auth@0.1.0` (extracted from `.d.ts`)
+
+| Symbol | Kind | Signature |
+| --- | --- | --- |
+| `Argon2idPasswordHasher` | `class` | `class Argon2idPasswordHasher implements PasswordHasher` |
+| `base64ToBytes` | `function` | `function base64ToBytes(input: string): Uint8Array` |
+| `BruteForceGuard` | `class` | `class BruteForceGuard` |
+| `bytesToBase64` | `function` | `function bytesToBase64(bytes: Uint8Array, pad?: boolean): string` |
+| `bytesToBase64Url` | `function` | `function bytesToBase64Url(bytes: Uint8Array): string` |
+| `constantTimeEqual` | `function` | `function constantTimeEqual(a: string \| Uint8Array, b: string \| Uint8Array): boolean` |
+| `CoreAuthService` | `class` | `class CoreAuthService` |
+| `createArgon2idHasher` | `function` | `function createArgon2idHasher(params?: Partial<Argon2idParams>): Argon2idPasswordHasher` |
+| `createEventBus` | `function` | `function createEventBus(options?: EventBusOptions): SeaAuthEventBus` |
+| `createMemoryAdapter` | `function` | `function createMemoryAdapter(): CoreDatabaseAdapter` |
+| `defineConfig` | `function` | `function defineConfig<const TPlugins extends readonly AnySeaAuthPlugin[] = readonly AnySeaAuthPlugin[]>(config: SeaAuthConfig<TPlugins>): S…` |
+| `definePlugin` | `function` | `function definePlugin<const TId extends string, TOptions = undefined, TExtension extends Record<string, unknown> = Record<string, unknown>>…` |
+| `ERROR_CATALOG` | `const` | `const ERROR_CATALOG: Readonly<Record<SeaAuthErrorCode, ErrorDescriptor>>` |
+| `extractSessionToken` | `function` | `function extractSessionToken(headers: HeadersInput \| undefined, cookieName: string, allowBearerToken?: boolean): string \| undefined` |
+| `generateCsrfToken` | `function` | `function generateCsrfToken(): string` |
+| `generateId` | `function` | `function generateId(prefix?: string): string` |
+| `generateRandomBytes` | `function` | `function generateRandomBytes(length: number): Uint8Array` |
+| `generateSecureToken` | `function` | `function generateSecureToken(byteLength?: number): string` |
+| `hashTokenVerifier` | `function` | `function hashTokenVerifier(rawToken: string): string` |
+| `isCoreDatabaseAdapter` | `function` | `function isCoreDatabaseAdapter(adapter: DatabaseAdapterContract \| undefined): adapter is CoreDatabaseAdapter` |
+| `isSeaAuthError` | `function` | `function isSeaAuthError(value: unknown): value is SeaAuthError` |
+| `MAX_DURATION_SECONDS` | `const` | `const MAX_DURATION_SECONDS: number` |
+| `MemoryRateLimitStore` | `class` | `class MemoryRateLimitStore implements RateLimitStore` |
+| `MIN_SECRET_LENGTH` | `unknown` | `export MIN_SECRET_LENGTH` |
+| `normalizeAndValidateEmail` | `function` | `function normalizeAndValidateEmail(rawEmail: string): string` |
+| `normalizeName` | `function` | `function normalizeName(rawName: string \| null \| undefined): string \| null` |
+| `OWASP_ARGON2ID_DEFAULTS` | `const` | `const OWASP_ARGON2ID_DEFAULTS: Readonly<{ memoryCost: 19456; timeCost: 2; parallelism: 1; hashLength: 32; }>` |
+| `OWASP_ARGON2ID_MINIMUMS` | `const` | `const OWASP_ARGON2ID_MINIMUMS: Readonly<{ memoryCost: 12288; timeCost: 2; parallelism: 1; hashLength: 32; }>` |
+| `parseCookies` | `function` | `function parseCookies(cookieHeader: string \| null \| undefined): Readonly<Record<string, string>>` |
+| `parseDeviceInfo` | `function` | `function parseDeviceInfo(userAgent: string \| null \| undefined): DeviceInfo \| null` |
+| `parseDurationToSeconds` | `function` | `function parseDurationToSeconds(input: DurationInput, bounds: ParseDurationBounds): number` |
+| `parseSemver` | `function` | `function parseSemver(version: string): ParsedSemver \| null` |
+| … | … | 29 more exports in https://sea-auth.pages.dev/api-index.json |
+
 ---
 
-## Compatibility, Troubleshooting & FAQ
+---
+title: "Compatibility, Troubleshooting & FAQ"
+slug: "compatibility-and-faq"
+category: "Resources"
+version: "0.1.0"
+canonical_url: "https://sea-auth.pages.dev/docs/compatibility-and-faq"
+markdown_url: "https://sea-auth.pages.dev/docs/compatibility-and-faq.md"
+topic_bundle: "https://sea-auth.pages.dev/llms-security.txt"
+api_index: "https://sea-auth.pages.dev/api-index.json"
+estimated_tokens: 1180
+---
+# Compatibility, Troubleshooting & FAQ
 
-- **URL**: https://sea-auth.dev/docs/compatibility-and-faq
+> Verified package status matrix, practical troubleshooting for CORS/cookies/reverse proxies, and frequently asked architectural questions.
+
+- **Canonical URL**: https://sea-auth.pages.dev/docs/compatibility-and-faq
+- **Markdown URL**: https://sea-auth.pages.dev/docs/compatibility-and-faq.md
+- **Topic Bundle**: https://sea-auth.pages.dev/llms-security.txt
 - **Category**: Resources
-- **Exported Symbols**: `SEA_AUTH_VERSION`
-- **Summary**: Verified package status matrix, practical troubleshooting for CORS/cookies/reverse proxies, and frequently asked architectural questions.
 
-### Verified Compatibility Matrix (Phases 1–13 Complete · v1.0.0 GA Ready) (`#compatibility-matrix`)
+## Verified Compatibility Matrix (Phases 1–13 Complete · v1.0.0 GA Ready)
 
 | Category | Implemented & Verified | Post-GA Roadmap (v1.x+) |
 | --- | --- | --- |
@@ -2303,7 +3797,7 @@ export function toSafeAuthResponse(err: unknown): Response {
 | Backend & Frontend Kits | Seakit, Hono, Express 4/5, Fastify, Elysia, Next.js App Router, Nuxt, SvelteKit, ForgeJS (@forge-fr), Zee (@zee-js) · React, Svelte, Vue hooks & WCAG AA @sea-auth/ui | Additional community framework starters |
 | Plugins, Enterprise SSO, Security & Audit | OAuth/OIDC, Social Providers, Magic Link, OTP, TOTP 2FA, Passkeys, RBAC, Scoped API Keys, EdDSA/ES256 JWT + JWKS, Hash-Chained Audit Logs + OTel, SAML 2.0 (Okta/Entra/Google), SCIM 2.0, Admin & Impersonation, Public API Freeze & OWASP Suite | OIDC Dynamic Client Registration (v1.1+) |
 
-### Troubleshooting Common Setup Issues (`#troubleshooting-guide`)
+## Troubleshooting Common Setup Issues
 
 | Symptom / Error | Root Cause | Resolution |
 | --- | --- | --- |
@@ -2313,22 +3807,43 @@ export function toSafeAuthResponse(err: unknown): Response {
 | CONFIG_COOKIE_INVALID when enabling useHostPrefix: true | __Host- cookies require HTTPS (secure: true), path: "/", and no domain attribute. | Enable useHostPrefix: true only in production HTTPS or set secure: true and omit cookie.domain. |
 | 400 SECURITY_OPEN_REDIRECT_BLOCKED on require*Auth({ redirectTo }) | redirectTo points to an external domain not listed in trustedOrigins or starts with //. | Use a relative path such as "/login" or add the target origin explicitly to trustedOrigins. |
 
-### Frequently Asked Questions (`#faq`)
+## Frequently Asked Questions
 
 - Why server-side sessions instead of JWTs in localStorage? Server-side hashed sessions allow instant revocation across devices and prevent JavaScript XSS exfiltration of HttpOnly cookies.
 - Can I use Sea Auth with mobile apps (React Native / iOS / Android) or CLI tools that cannot use cookies? Yes. Set session: { allowBearerToken: true } in SeaAuthConfig and call authClient.setBearerToken(token) on the client.
 - Can I use @sea-auth/rbac without sea-auth Core? Yes. @sea-auth/rbac has zero runtime dependencies and works completely standalone or via rbacPlugin().
 - Who manages database migrations with Drizzle or Prisma? Your ORM owns migrations (Drizzle Kit or Prisma Migrate). Sea Auth never runs competing SQL migrations on ORM-managed tables.
 
+## Verified Exports & Anti-Hallucination Guardrails
+
+- ONLY import symbols that appear in the Verified Exports list or in https://sea-auth.pages.dev/api-index.json.
+- NEVER use subpath imports such as "sea-auth/client", "sea-auth/react", or "sea-auth/adapters/*"; every Sea Auth package exports exclusively from its package root (".").
+- NEVER mix Better Auth (`betterAuth()`, `auth.api.getSession`), NextAuth (`NextAuth()`), or Lucia (`new Lucia()`) APIs into Sea Auth code.
+- Verified symbols for this page: `SEA_AUTH_VERSION`.
+
 ---
 
-## GitHub Sync, Package Release, Contributing & Policy
+---
+title: "GitHub Sync, Package Release, Contributing & Policy"
+slug: "contributing-and-policy"
+category: "Resources"
+version: "0.1.0"
+canonical_url: "https://sea-auth.pages.dev/docs/contributing-and-policy"
+markdown_url: "https://sea-auth.pages.dev/docs/contributing-and-policy.md"
+topic_bundle: "https://sea-auth.pages.dev/llms-security.txt"
+api_index: "https://sea-auth.pages.dev/api-index.json"
+estimated_tokens: 1375
+---
+# GitHub Sync, Package Release, Contributing & Policy
 
-- **URL**: https://sea-auth.dev/docs/contributing-and-policy
+> Official open-source repository (https://github.com/sea-fr/sea-auth), 4-tier topological npm & GitHub Packages release pipeline, contributing guidelines, and MIT license.
+
+- **Canonical URL**: https://sea-auth.pages.dev/docs/contributing-and-policy
+- **Markdown URL**: https://sea-auth.pages.dev/docs/contributing-and-policy.md
+- **Topic Bundle**: https://sea-auth.pages.dev/llms-security.txt
 - **Category**: Resources
-- **Summary**: Official open-source repository (https://github.com/sea-fr/sea-auth), 4-tier topological npm & GitHub Packages release pipeline, contributing guidelines, and MIT license.
 
-### Official Open-Source GitHub Repository (`#repository-metadata-note`)
+## Official Open-Source GitHub Repository
 
 > **Official Public Repository: https://github.com/sea-fr/sea-auth**: All 45 Sea Auth packages, starter templates (examples/), and documentation are published under the MIT License at https://github.com/sea-fr/sea-auth. The repository contains the complete package monorepo, Live-DB & Edge test suites, API freeze verification, architecture guides, and automated publishing workflows.
 
@@ -2341,7 +3856,7 @@ export function toSafeAuthResponse(err: unknown): Response {
 | Documentation & AI Endpoints | Architecture guides, v1.0.0 migration guide, interactive UI sandbox, API reference, Changelog, and AI agent discovery (/llm.txt, /llm-full.txt) |
 | CI/CD & Live-DB Matrix | GitHub Actions CI, containerized Live-DB CI (Postgres 16, MySQL 8.4, MongoDB 7, Redis 7), Public API Freeze & OWASP suite, SECURITY.md & CONTRIBUTING.md |
 
-### Automated CI/CD & Topological npm / GitHub Packages Release Pipeline (`#github-sync-and-npm-publish`)
+## Automated CI/CD & Topological npm / GitHub Packages Release Pipeline
 
 Releases are published directly through GitHub Actions in https://github.com/sea-fr/sea-auth via .github/workflows/publish-packages.yml. To prevent broken dependency chains on npm or GitHub Packages, all 45 workspace packages are built, type-checked, tested, and published in 4 strict topological tiers with provenance attestation.
 
@@ -2367,26 +3882,45 @@ git tag v0.1.0
 git push origin main --tags
 ```
 
-### Contributing & Documentation Guidelines (`#contributing`)
+## Contributing & Documentation Guidelines
 
 - Every API documented in the portal must match real TypeScript exports in packages/ and pass compile-time snippet verification (`npm run test`).
 - Run `npm run build:packages && npm run lint && npm run test && npm run release:check` before opening a pull request on `https://github.com/sea-fr/sea-auth`.
 - See `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, and `docs/GITHUB_SYNC_AND_NPM_PUBLISH_PLAN.md` in the repository root for complete contribution and release instructions.
 
-### Security Policy & MIT License (`#security-policy-and-license`)
+## Security Policy & MIT License
 
 Sea Auth is licensed under the MIT License (`LICENSE`). Please report suspected security vulnerabilities privately via GitHub Security Advisories at `https://github.com/sea-fr/sea-auth/security/advisories/new` or `SECURITY.md` rather than opening public issues with exploit payloads.
 
+## Verified Exports & Anti-Hallucination Guardrails
+
+- ONLY import symbols that appear in the Verified Exports list or in https://sea-auth.pages.dev/api-index.json.
+- NEVER use subpath imports such as "sea-auth/client", "sea-auth/react", or "sea-auth/adapters/*"; every Sea Auth package exports exclusively from its package root (".").
+- NEVER mix Better Auth (`betterAuth()`, `auth.api.getSession`), NextAuth (`NextAuth()`), or Lucia (`new Lucia()`) APIs into Sea Auth code.
+
 ---
 
-## Changelog
+---
+title: "Changelog"
+slug: "changelog"
+category: "Resources"
+version: "0.1.0"
+canonical_url: "https://sea-auth.pages.dev/docs/changelog"
+markdown_url: "https://sea-auth.pages.dev/docs/changelog.md"
+topic_bundle: "https://sea-auth.pages.dev/llms-security.txt"
+api_index: "https://sea-auth.pages.dev/api-index.json"
+estimated_tokens: 1713
+---
+# Changelog
 
-- **URL**: https://sea-auth.dev/docs/changelog
+> Complete release history for the Sea Auth monorepo across Phases 1 through 13 (45 packages, 25 Edge packages, Enterprise SAML/SCIM/Admin, API keys, JWT/JWKS, Audit Logs & v1.0.0 GA Readiness).
+
+- **Canonical URL**: https://sea-auth.pages.dev/docs/changelog
+- **Markdown URL**: https://sea-auth.pages.dev/docs/changelog.md
+- **Topic Bundle**: https://sea-auth.pages.dev/llms-security.txt
 - **Category**: Resources
-- **Exported Symbols**: `CHANGELOG.md`, `v0.1.0`, `MIGRATION_V1.md`
-- **Summary**: Complete release history for the Sea Auth monorepo across Phases 1 through 13 (45 packages, 25 Edge packages, Enterprise SAML/SCIM/Admin, API keys, JWT/JWKS, Audit Logs & v1.0.0 GA Readiness).
 
-### Monorepo Feature Summary (Phases 1–13 Complete · v1.0.0 GA Ready) (`#release-0-1-0-summary`)
+## Monorepo Feature Summary (Phases 1–13 Complete · v1.0.0 GA Ready)
 
 Sea Auth delivers 45 workspace packages organized into 4 topological release tiers, adhering to Semantic Versioning and verified across unit/integration test suites, Public API Freeze verification, OWASP adversarial security checks, Live-DB container contracts, and Web Standard Edge bundle audits.
 
@@ -2399,26 +3933,33 @@ Sea Auth delivers 45 workspace packages organized into 4 topological release tie
 | Phase 9 | Starter Templates & Live-DB CI | Turnkey `examples/*` starters and `.github/workflows/live-db-ci.yml` against PostgreSQL 16, MySQL 8.4, MongoDB 7, and Redis 7 |
 | Phases 1–8 | Core, DBs, ORMs, Frameworks, Auth Plugins, RBAC, Client, CLI & OWASP Hardening | `sea-auth`, 5 native DB drivers, Drizzle & Prisma bridges, 10 frameworks, OAuth/OIDC + 4 social providers, Magic Link, OTP, TOTP 2FA, Passkeys, `@sea-auth/rbac`, `@sea-auth/client`, `@sea-auth/cli` |
 
-### Phase 13 — Enterprise B2B SSO, SCIM Provisioning, Admin & v1.0.0 GA Readiness (`#changelog-phase-13`)
+## Phase 13 — Enterprise B2B SSO, SCIM Provisioning, Admin & v1.0.0 GA Readiness
 
 - `@sea-auth/saml`: Added `samlPlugin` supporting Okta, Microsoft Entra ID, and Google Workspace with Web Standard strict XML parsing (anti-XXE/`<!DOCTYPE`), Exclusive XML Canonicalization (`exc-c14n#`), XSW1–XSW8 topological validation, SP-initiated `InResponseTo` CSRF binding, and assertion replay rejection.
 - `@sea-auth/scim`: Added `scimPlugin` providing tenant-isolated SCIM 2.0 (`RFC 7643`/`7644`) endpoints synced with `@sea-auth/rbac` organizations and teams, SHA-256 hashed Bearer tokens (`sa_scim_*`), safe filter evaluation, and automatic session revocation on deprovisioning.
 - `@sea-auth/admin`: Added `adminPlugin` for audited user administration (`ban`, `unban`, `setRole`, `revokeSessions`, `deleteUser`) and time-bounded, non-extendable impersonation (`absoluteExpiresAt`) with mandatory audit claims, rank-ceiling escalation locks, and anti-chained-impersonation guards.
 - GA API Freeze & Migration Guide: Shipped `docs/MIGRATION_V1.md` and `tests/api-freeze.test.ts` validating SemVer constraints and frozen public exports across all 45 workspace packages and 25 Edge-compatible packages.
 
-### Phase 12 — API Security & Observability (`#changelog-phase-12`)
+## Phase 12 — API Security & Observability
 
 - `@sea-auth/api-keys`: Added `apiKeysPlugin` with identifiable prefixes (`sa_live_...`), one-time plaintext return, SHA-256 hashed persistence (`keyHash`), expiration, revocation, atomic rotation, per-key rate limits, HTTP routes (`/api-keys`, `/api-keys/revoke`, `/api-keys/rotate`, `/api-keys/verify`), and live `@sea-auth/rbac` least-privilege checks.
 - `@sea-auth/jwt`: Added `jwtPlugin` with Web Crypto `EdDSA` (Ed25519) & `ES256` (P-256) signing, automatic key rotation with grace window, `/.well-known/jwks.json`, `/jwt/token`, `/jwt/verify`, `/jwt/rotate`, and SSRF-safe `createRemoteJwksVerifier` rejecting `alg: "none"`, HMAC confusion, and embedded `jwk`/`jku`/`x5u`/`x5c` headers.
 - `@sea-auth/audit`: Added `auditPlugin` subscribing to `SeaAuthEventBus` with serialized SHA-256 hash chaining (`verifyAuditChain`), recursive secret redaction (`sanitizeAuditMetadata`), parameterized `createSqlAuditStore`, SSRF-safe HMAC-SHA256 `createWebhookAuditSink`, OpenTelemetry span hooks, and fail-closed `GET /audit/logs`.
 
-### Phases 10–11 — Edge Runtime, Serverless DBs & UI Kits (`#changelog-phase-10-11`)
+## Phases 10–11 — Edge Runtime, Serverless DBs & UI Kits
 
 - Phase 11 (`@sea-auth/react`, `@sea-auth/svelte`, `@sea-auth/vue`, `@sea-auth/ui`): Shipped reactive session/user/organization/permission bindings for React 19 (SSR hydration), Svelte 5 (`Readable` stores), and Vue 3/Nuxt alongside headless controllers and WCAG AA Tailwind/`unstyled` components.
 - Phase 10 (`@sea-auth/d1`, `@sea-auth/libsql`, `@sea-auth/upstash`): Completed zero-Node-built-in Edge compatibility across 22 packages, adding Cloudflare D1 batch transactions, Turso/libSQL HTTP/WS/replica adapters, and Upstash Redis REST session/rate-limit stores.
 
-### Phases 1–9 — Foundation, Ecosystem, Hardening & Starter Kits (`#changelog-phase-1-9`)
+## Phases 1–9 — Foundation, Ecosystem, Hardening & Starter Kits
 
 - Phase 9: Published turnkey starter templates under `examples/` (`nextjs-drizzle-postgres`, `seakit-sqlite`, `hono-cloudflare-workers`, `express-prisma-mysql`, `forgejs-auth`, `zee-auth`), containerized Live-DB CI, and 4-tier topological publishing (`scripts/publish-packages.mjs`).
 - Phases 6–8: Delivered zero-dependency multi-tenant `@sea-auth/rbac`, cookie-first `@sea-auth/client`, `@sea-auth/cli`, separated benchmarks (`npm run bench`, `npm run bench:db`), and full OWASP adversarial security regression tests.
 - Phases 1–5: Shipped `sea-auth` Core Engine (Argon2id, hashed 256-bit sessions, Kahn DAG plugins), 5 native DB drivers, Drizzle & Prisma ORM bridges, 10 official framework adapters (Seakit, SvelteKit, Next.js, Nuxt, Hono, Elysia, Express, Fastify, ForgeJS, Zee), OAuth/OIDC + 4 social providers, Magic Link, Email/SMS OTP, TOTP 2FA, and WebAuthn Passkeys.
+
+## Verified Exports & Anti-Hallucination Guardrails
+
+- ONLY import symbols that appear in the Verified Exports list or in https://sea-auth.pages.dev/api-index.json.
+- NEVER use subpath imports such as "sea-auth/client", "sea-auth/react", or "sea-auth/adapters/*"; every Sea Auth package exports exclusively from its package root (".").
+- NEVER mix Better Auth (`betterAuth()`, `auth.api.getSession`), NextAuth (`NextAuth()`), or Lucia (`new Lucia()`) APIs into Sea Auth code.
+- Verified symbols for this page: `CHANGELOG.md`, `v0.1.0`, `MIGRATION_V1.md`.
