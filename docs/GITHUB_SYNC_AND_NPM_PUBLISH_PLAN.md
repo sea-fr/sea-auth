@@ -6,7 +6,7 @@ Sea Auth is an open-source TypeScript authentication framework published under t
 
 | Repository | Visibility | URL | Scope & Contents |
 | :--- | :--- | :--- | :--- |
-| **Official Monorepo** | **Public** | `https://github.com/sea-fr/sea-auth` | All 45 workspace packages (`packages/`), architecture and migration guides (`docs/`), AI discovery endpoints (`llm.txt`, `llm-full.txt`), comprehensive test suites (`tests/`), OSS governance (`LICENSE`, `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `CHANGELOG.md`), and automated CI + npm/GitHub Packages release workflows. |
+| **Official Monorepo** | **Public** | `https://github.com/sea-fr/sea-auth` | All 45 workspace packages (`packages/`), architecture and migration guides (`docs/`), 33 synchronized portal docs (`docs/portal/*.md`), AI-agent native discovery endpoints (`SKILL.md`, `AGENTS.md`, `CLAUDE.md`, `.cursorrules`, `llms.txt`, `llms-full.txt`, 6 `llms-*.txt` topic bundles, `api-index.json`, `packages.json` under root & `docs/llms/`), comprehensive test suites (`tests/`), OSS governance (`LICENSE`, `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `CHANGELOG.md`), and automated CI + npm/GitHub Packages release workflows. |
 
 ---
 
@@ -15,8 +15,9 @@ Sea Auth is an open-source TypeScript authentication framework published under t
 To push updates or initial commits to the official GitHub repository (`github.com/sea-fr/sea-auth`):
 
 ```bash
-# 1. Verify all 45 packages and release checks
+# 1. Verify all 45 packages, release checks, and AI-native docs parity
 npm run build:packages
+npm run generate:ai-docs
 npm run release:check
 
 # 2. Initialize git repository (if not already initialized) and set main branch
@@ -61,21 +62,24 @@ Because npm enforces a **25-package per 24-hour publication limit**, `scripts/pu
 
 By default, `scripts/publish-packages.mjs` and `.github/workflows/publish-packages.yml` use **`npm stage publish`** (`--stage --tag latest`, introduced in npm v12) to stage packages into npm's Staged Publishing queue without requiring an interactive 2FA prompt (`EOTP`) in CI, and supporting tokens restricted to staging (`E_STAGE_REQUIRED`):
 
-1. **Stage Packages via GitHub Actions (`workflow_dispatch` or Tag)**:
-   - Pushing a tag or triggering **Publish Packages to npm Staging** in GitHub Actions upgrades npm to `npm@latest` (`npm@12+`) and runs `node scripts/publish-packages.mjs --target npm --stage --tag latest --wave auto --max-packages 25 --confirm`.
+1. **Stage Packages via GitHub Actions (`workflow_dispatch`, Tag, or Daily Cron)**:
+   - Pushing a tag, running the scheduled daily cron (`30 1 * * *`), or triggering **Publish Packages to npm Staging** in GitHub Actions upgrades npm to `npm@latest` (`npm@12+`) and runs `node scripts/publish-packages.mjs --target npm --stage --tag latest --wave remaining --max-packages 25 --confirm`.
    - After a wave is staged, open **[npmjs.com](https://www.npmjs.com/)** (or run `npx npm@latest stage list` and `npx npm@latest stage approve <stage-id>`) to approve the staged packages with your 2FA.
 2. **Manual `npm stage publish` & Wave Commands**:
    ```bash
-   # Dry-run all 45 packages with `npm stage publish`
+   # Inspect live npm registry publication status across all 45 packages
+   npm run release:status
+
+   # Dry-run only unpublished packages (up to 25 per 24h) or all 45 packages
+   npm run release:publish:remaining:dry-run
    npm run release:publish:dry-run
 
-   # Stage to npm via `npm stage publish` (Auto-wave: up to 25 unpublished/unstaged packages per 24h)
+   # Stage remaining unpublished packages to npm via `npm stage publish` (<= 25 per 24h)
+   npm run release:publish:remaining
    npm run release:publish:staging
 
-   # Stage Wave 1 (23 packages, Day 1) via `npm stage publish`
+   # Stage Wave 1 (23 packages, Day 1) or Wave 2 (22 packages, Day 2 / +24h) explicitly
    npm run release:publish:staging:wave-1
-
-   # Stage Wave 2 (22 packages, Day 2 / +24h) via `npm stage publish`
    npm run release:publish:staging:wave-2
 
    # List & approve staged packages locally with 2FA

@@ -99,21 +99,26 @@ A production deployment workflow is provided in `.github/workflows/deploy-cloudf
 - **SPA Routing**: Handled automatically by `public/_redirects`.
 
 ### GitHub Pages
-- If hosting at a custom domain (`sea-auth.dev`), add a `public/CNAME` file containing `sea-auth.dev` and deploy `dist/` via `actions/deploy-pages`.
+- If hosting at a custom domain, add a `public/CNAME` file and deploy `dist/` via `actions/deploy-pages`.
 - If hosting under a repository subpath (`/sea-auth/`), set `base: '/sea-auth/'` in `vite.config.ts` prior to building.
 
 ---
 
-## 4. Custom Domain & SEO Checklist
+## 4. Canonical Domain, SEO & AI-Native Endpoint Checklist
 
-1. **Primary Domain**: Point `sea-auth.dev` (apex CNAME flattening) to your Cloudflare Pages custom domain (`sea-auth.pages.dev`).
-2. **Optional Docs Subdomain**: Redirect `docs.sea-auth.dev/*` → `https://sea-auth.dev/docs/:splat` (301 permanent) via Cloudflare Page Rules / Bulk Redirects.
-3. **Verify Static SEO & AI Endpoints**:
-   - `https://sea-auth.dev/robots.txt`
-   - `https://sea-auth.dev/sitemap.xml`
-   - `https://sea-auth.dev/llm.txt` (AI Index)
-   - `https://sea-auth.dev/llm-full.txt` (Complete Corpus)
-   - `https://sea-auth.dev/favicon.svg`
-   - `https://sea-auth.dev/og-image.svg`
+1. **Primary Canonical Domain**: `https://sea-auth.pages.dev` (Cloudflare Pages with `functions/_middleware.ts` edge content negotiation for `Accept: text/markdown`).
+2. **Pre-Rendered Static HTML Routes**: `npm run build` automatically runs `scripts/generate-ai-docs.ts --prerender`, producing static HTML with embedded semantic `<article>` and JSON-LD for all 33 `/docs/<slug>/index.html` routes and `/ai/index.html`.
+3. **Verify Static SEO & AI-Agent Native Endpoints**:
+   - `https://sea-auth.pages.dev/robots.txt`
+   - `https://sea-auth.pages.dev/sitemap.xml`
+   - `https://sea-auth.pages.dev/ai` (AI Agent Hub)
+   - `https://sea-auth.pages.dev/SKILL.md` (Agent Skills Manifest)
+   - `https://sea-auth.pages.dev/llms.txt` & `https://sea-auth.pages.dev/llm.txt` (Compact Master Index)
+   - `https://sea-auth.pages.dev/llms-full.txt` & `https://sea-auth.pages.dev/llm-full.txt` (Complete Corpus)
+   - `https://sea-auth.pages.dev/api-index.json` & `https://sea-auth.pages.dev/packages.json` (45-Package `.d.ts` Symbol Contracts)
+   - `https://sea-auth.pages.dev/AGENTS.md`, `https://sea-auth.pages.dev/.cursorrules`, `https://sea-auth.pages.dev/CLAUDE.md`
+   - `https://sea-auth.pages.dev/docs/introduction.md` (Per-Page Markdown) & `https://sea-auth.pages.dev/packages/sea-auth.md` (Per-Package Contract)
+   - `https://sea-auth.pages.dev/favicon.svg` & `https://sea-auth.pages.dev/og-image.svg`
 4. **Public GitHub Repository**:
    - Monorepo package repository URLs and website navigation point to `https://github.com/sea-fr/sea-auth`.
+

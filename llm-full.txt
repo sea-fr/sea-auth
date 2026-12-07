@@ -10,9 +10,9 @@
 
 ## Global Anti-Hallucination Rules
 
-- NEVER use `betterAuth(...) / import { betterAuth } from "better-auth"`. USE INSTEAD: `import { SeaAuth, defineConfig } from "sea-auth"; const auth = new SeaAuth(defineConfig({ ... }));`
+- NEVER use `betterAuth(...) / import { betterAuth } from "better-auth"`. USE INSTEAD: `import { SeaAuth, defineConfig } from "sea-auth"; const auth = SeaAuth(defineConfig({ ... }));`
 - NEVER use `NextAuth(...) / import NextAuth from "next-auth"`. USE INSTEAD: `import { createNextRouteHandler, getServerSession, requireServerSession } from "@sea-auth/nextjs";`
-- NEVER use `new Lucia(...) / import { Lucia } from "lucia"`. USE INSTEAD: `import { SeaAuth } from "sea-auth"; const auth = new SeaAuth({ database, secret });`
+- NEVER use `new Lucia(...) / import { Lucia } from "lucia"`. USE INSTEAD: `import { SeaAuth } from "sea-auth"; const auth = SeaAuth({ database, secret });`
 - NEVER use `import { ... } from "sea-auth/adapters/drizzle" or "sea-auth/client" or "sea-auth/react"`. USE INSTEAD: `Import from the dedicated scoped package: "@sea-auth/drizzle", "@sea-auth/prisma", "@sea-auth/client", "@sea-auth/react", etc.`
 - NEVER use `auth.api.getSession(...) / auth.handler(request)`. USE INSTEAD: `Use auth.sessions.validate(...) on core, or mount HTTP handlers via @sea-auth/http (createAuthHandler) or your framework package (@sea-auth/nextjs, @sea-auth/hono, @sea-auth/express, etc.).`
 - NEVER use `import { useAuth } from "@sea-auth/react"`. USE INSTEAD: `import { SeaAuthProvider, useSeaAuth, useSession, useUser, useOrganization, usePermission } from "@sea-auth/react";`
@@ -30,7 +30,7 @@ markdown_url: "https://sea-auth.pages.dev/docs/introduction.md"
 topic_bundle: "https://sea-auth.pages.dev/llms-core.txt"
 api_index: "https://sea-auth.pages.dev/api-index.json"
 package: "sea-auth"
-estimated_tokens: 1759
+estimated_tokens: 1785
 ---
 # Introduction
 
@@ -78,8 +78,8 @@ The workspace implements all 45 TypeScript packages across core, database, ORM, 
 | `createArgon2idHasher` | `function` | `function createArgon2idHasher(params?: Partial<Argon2idParams>): Argon2idPasswordHasher` |
 | `createEventBus` | `function` | `function createEventBus(options?: EventBusOptions): SeaAuthEventBus` |
 | `createMemoryAdapter` | `function` | `function createMemoryAdapter(): CoreDatabaseAdapter` |
-| `defineConfig` | `function` | `function defineConfig<const TPlugins extends readonly AnySeaAuthPlugin[] = readonly AnySeaAuthPlugin[]>(config: SeaAuthConfig<TPlugins>): S…` |
-| `definePlugin` | `function` | `function definePlugin<const TId extends string, TOptions = undefined, TExtension extends Record<string, unknown> = Record<string, unknown>>…` |
+| `defineConfig` | `function` | `function defineConfig<const TPlugins extends readonly AnySeaAuthPlugin[] = readonly AnySeaAuthPlugin[]>(config: SeaAuthConfig<TPlugins>): SeaAuthConfig<TPlugins>` |
+| `definePlugin` | `function` | `function definePlugin<const TId extends string, TOptions = undefined, TExtension extends Record<string, unknown> = Record<string, unknown>>(plugin: SeaAuthPlugin<TId, TOptions, TExtension>): SeaAuthPlugin<TId, TOptions,…` |
 | `ERROR_CATALOG` | `const` | `const ERROR_CATALOG: Readonly<Record<SeaAuthErrorCode, ErrorDescriptor>>` |
 | `extractSessionToken` | `function` | `function extractSessionToken(headers: HeadersInput \| undefined, cookieName: string, allowBearerToken?: boolean): string \| undefined` |
 | `generateCsrfToken` | `function` | `function generateCsrfToken(): string` |
@@ -114,7 +114,7 @@ markdown_url: "https://sea-auth.pages.dev/docs/installation.md"
 topic_bundle: "https://sea-auth.pages.dev/llms-core.txt"
 api_index: "https://sea-auth.pages.dev/api-index.json"
 package: "sea-auth"
-estimated_tokens: 1749
+estimated_tokens: 1776
 ---
 # Installation
 
@@ -186,8 +186,8 @@ The init command creates src/auth.ts, src/auth-client.ts, and appends secret-fre
 | `createArgon2idHasher` | `function` | `function createArgon2idHasher(params?: Partial<Argon2idParams>): Argon2idPasswordHasher` |
 | `createEventBus` | `function` | `function createEventBus(options?: EventBusOptions): SeaAuthEventBus` |
 | `createMemoryAdapter` | `function` | `function createMemoryAdapter(): CoreDatabaseAdapter` |
-| `defineConfig` | `function` | `function defineConfig<const TPlugins extends readonly AnySeaAuthPlugin[] = readonly AnySeaAuthPlugin[]>(config: SeaAuthConfig<TPlugins>): S…` |
-| `definePlugin` | `function` | `function definePlugin<const TId extends string, TOptions = undefined, TExtension extends Record<string, unknown> = Record<string, unknown>>…` |
+| `defineConfig` | `function` | `function defineConfig<const TPlugins extends readonly AnySeaAuthPlugin[] = readonly AnySeaAuthPlugin[]>(config: SeaAuthConfig<TPlugins>): SeaAuthConfig<TPlugins>` |
+| `definePlugin` | `function` | `function definePlugin<const TId extends string, TOptions = undefined, TExtension extends Record<string, unknown> = Record<string, unknown>>(plugin: SeaAuthPlugin<TId, TOptions, TExtension>): SeaAuthPlugin<TId, TOptions,…` |
 | `ERROR_CATALOG` | `const` | `const ERROR_CATALOG: Readonly<Record<SeaAuthErrorCode, ErrorDescriptor>>` |
 | `extractSessionToken` | `function` | `function extractSessionToken(headers: HeadersInput \| undefined, cookieName: string, allowBearerToken?: boolean): string \| undefined` |
 | `generateCsrfToken` | `function` | `function generateCsrfToken(): string` |
@@ -222,7 +222,7 @@ markdown_url: "https://sea-auth.pages.dev/docs/quick-start.md"
 topic_bundle: "https://sea-auth.pages.dev/llms-core.txt"
 api_index: "https://sea-auth.pages.dev/api-index.json"
 package: "sea-auth"
-estimated_tokens: 1758
+estimated_tokens: 1785
 ---
 # Quick Start
 
@@ -317,8 +317,8 @@ const { data, error } = await authClient.signIn({
 | `createArgon2idHasher` | `function` | `function createArgon2idHasher(params?: Partial<Argon2idParams>): Argon2idPasswordHasher` |
 | `createEventBus` | `function` | `function createEventBus(options?: EventBusOptions): SeaAuthEventBus` |
 | `createMemoryAdapter` | `function` | `function createMemoryAdapter(): CoreDatabaseAdapter` |
-| `defineConfig` | `function` | `function defineConfig<const TPlugins extends readonly AnySeaAuthPlugin[] = readonly AnySeaAuthPlugin[]>(config: SeaAuthConfig<TPlugins>): S…` |
-| `definePlugin` | `function` | `function definePlugin<const TId extends string, TOptions = undefined, TExtension extends Record<string, unknown> = Record<string, unknown>>…` |
+| `defineConfig` | `function` | `function defineConfig<const TPlugins extends readonly AnySeaAuthPlugin[] = readonly AnySeaAuthPlugin[]>(config: SeaAuthConfig<TPlugins>): SeaAuthConfig<TPlugins>` |
+| `definePlugin` | `function` | `function definePlugin<const TId extends string, TOptions = undefined, TExtension extends Record<string, unknown> = Record<string, unknown>>(plugin: SeaAuthPlugin<TId, TOptions, TExtension>): SeaAuthPlugin<TId, TOptions,…` |
 | `ERROR_CATALOG` | `const` | `const ERROR_CATALOG: Readonly<Record<SeaAuthErrorCode, ErrorDescriptor>>` |
 | `extractSessionToken` | `function` | `function extractSessionToken(headers: HeadersInput \| undefined, cookieName: string, allowBearerToken?: boolean): string \| undefined` |
 | `generateCsrfToken` | `function` | `function generateCsrfToken(): string` |
@@ -353,7 +353,7 @@ markdown_url: "https://sea-auth.pages.dev/docs/configuration.md"
 topic_bundle: "https://sea-auth.pages.dev/llms-core.txt"
 api_index: "https://sea-auth.pages.dev/api-index.json"
 package: "sea-auth"
-estimated_tokens: 2524
+estimated_tokens: 2550
 ---
 # Basic Configuration & Email Hooks
 
@@ -485,8 +485,8 @@ console.log(redactConfig(auth.config));
 | `createArgon2idHasher` | `function` | `function createArgon2idHasher(params?: Partial<Argon2idParams>): Argon2idPasswordHasher` |
 | `createEventBus` | `function` | `function createEventBus(options?: EventBusOptions): SeaAuthEventBus` |
 | `createMemoryAdapter` | `function` | `function createMemoryAdapter(): CoreDatabaseAdapter` |
-| `defineConfig` | `function` | `function defineConfig<const TPlugins extends readonly AnySeaAuthPlugin[] = readonly AnySeaAuthPlugin[]>(config: SeaAuthConfig<TPlugins>): S…` |
-| `definePlugin` | `function` | `function definePlugin<const TId extends string, TOptions = undefined, TExtension extends Record<string, unknown> = Record<string, unknown>>…` |
+| `defineConfig` | `function` | `function defineConfig<const TPlugins extends readonly AnySeaAuthPlugin[] = readonly AnySeaAuthPlugin[]>(config: SeaAuthConfig<TPlugins>): SeaAuthConfig<TPlugins>` |
+| `definePlugin` | `function` | `function definePlugin<const TId extends string, TOptions = undefined, TExtension extends Record<string, unknown> = Record<string, unknown>>(plugin: SeaAuthPlugin<TId, TOptions, TExtension>): SeaAuthPlugin<TId, TOptions,…` |
 | `ERROR_CATALOG` | `const` | `const ERROR_CATALOG: Readonly<Record<SeaAuthErrorCode, ErrorDescriptor>>` |
 | `extractSessionToken` | `function` | `function extractSessionToken(headers: HeadersInput \| undefined, cookieName: string, allowBearerToken?: boolean): string \| undefined` |
 | `generateCsrfToken` | `function` | `function generateCsrfToken(): string` |
@@ -521,7 +521,7 @@ markdown_url: "https://sea-auth.pages.dev/docs/starter-templates-and-live-db-ci.
 topic_bundle: "https://sea-auth.pages.dev/llms-frameworks.txt"
 api_index: "https://sea-auth.pages.dev/api-index.json"
 package: "sea-auth"
-estimated_tokens: 2210
+estimated_tokens: 2237
 ---
 # Starter Templates & Live-DB CI
 
@@ -604,8 +604,8 @@ npm run test:live-db
 | `createArgon2idHasher` | `function` | `function createArgon2idHasher(params?: Partial<Argon2idParams>): Argon2idPasswordHasher` |
 | `createEventBus` | `function` | `function createEventBus(options?: EventBusOptions): SeaAuthEventBus` |
 | `createMemoryAdapter` | `function` | `function createMemoryAdapter(): CoreDatabaseAdapter` |
-| `defineConfig` | `function` | `function defineConfig<const TPlugins extends readonly AnySeaAuthPlugin[] = readonly AnySeaAuthPlugin[]>(config: SeaAuthConfig<TPlugins>): S…` |
-| `definePlugin` | `function` | `function definePlugin<const TId extends string, TOptions = undefined, TExtension extends Record<string, unknown> = Record<string, unknown>>…` |
+| `defineConfig` | `function` | `function defineConfig<const TPlugins extends readonly AnySeaAuthPlugin[] = readonly AnySeaAuthPlugin[]>(config: SeaAuthConfig<TPlugins>): SeaAuthConfig<TPlugins>` |
+| `definePlugin` | `function` | `function definePlugin<const TId extends string, TOptions = undefined, TExtension extends Record<string, unknown> = Record<string, unknown>>(plugin: SeaAuthPlugin<TId, TOptions, TExtension>): SeaAuthPlugin<TId, TOptions,…` |
 | `ERROR_CATALOG` | `const` | `const ERROR_CATALOG: Readonly<Record<SeaAuthErrorCode, ErrorDescriptor>>` |
 | `extractSessionToken` | `function` | `function extractSessionToken(headers: HeadersInput \| undefined, cookieName: string, allowBearerToken?: boolean): string \| undefined` |
 | `generateCsrfToken` | `function` | `function generateCsrfToken(): string` |
@@ -640,7 +640,7 @@ markdown_url: "https://sea-auth.pages.dev/docs/architecture.md"
 topic_bundle: "https://sea-auth.pages.dev/llms-core.txt"
 api_index: "https://sea-auth.pages.dev/api-index.json"
 package: "sea-auth"
-estimated_tokens: 1705
+estimated_tokens: 1731
 ---
 # Architecture Overview
 
@@ -688,8 +688,8 @@ Sea Auth enforces a strict one-way dependency graph. Core never imports framewor
 | `createArgon2idHasher` | `function` | `function createArgon2idHasher(params?: Partial<Argon2idParams>): Argon2idPasswordHasher` |
 | `createEventBus` | `function` | `function createEventBus(options?: EventBusOptions): SeaAuthEventBus` |
 | `createMemoryAdapter` | `function` | `function createMemoryAdapter(): CoreDatabaseAdapter` |
-| `defineConfig` | `function` | `function defineConfig<const TPlugins extends readonly AnySeaAuthPlugin[] = readonly AnySeaAuthPlugin[]>(config: SeaAuthConfig<TPlugins>): S…` |
-| `definePlugin` | `function` | `function definePlugin<const TId extends string, TOptions = undefined, TExtension extends Record<string, unknown> = Record<string, unknown>>…` |
+| `defineConfig` | `function` | `function defineConfig<const TPlugins extends readonly AnySeaAuthPlugin[] = readonly AnySeaAuthPlugin[]>(config: SeaAuthConfig<TPlugins>): SeaAuthConfig<TPlugins>` |
+| `definePlugin` | `function` | `function definePlugin<const TId extends string, TOptions = undefined, TExtension extends Record<string, unknown> = Record<string, unknown>>(plugin: SeaAuthPlugin<TId, TOptions, TExtension>): SeaAuthPlugin<TId, TOptions,…` |
 | `ERROR_CATALOG` | `const` | `const ERROR_CATALOG: Readonly<Record<SeaAuthErrorCode, ErrorDescriptor>>` |
 | `extractSessionToken` | `function` | `function extractSessionToken(headers: HeadersInput \| undefined, cookieName: string, allowBearerToken?: boolean): string \| undefined` |
 | `generateCsrfToken` | `function` | `function generateCsrfToken(): string` |
@@ -724,7 +724,7 @@ markdown_url: "https://sea-auth.pages.dev/docs/lifecycle-and-users.md"
 topic_bundle: "https://sea-auth.pages.dev/llms-core.txt"
 api_index: "https://sea-auth.pages.dev/api-index.json"
 package: "sea-auth"
-estimated_tokens: 1465
+estimated_tokens: 1492
 ---
 # Lifecycle & User Management
 
@@ -773,8 +773,8 @@ process.on('SIGTERM', async () => {
 | `createArgon2idHasher` | `function` | `function createArgon2idHasher(params?: Partial<Argon2idParams>): Argon2idPasswordHasher` |
 | `createEventBus` | `function` | `function createEventBus(options?: EventBusOptions): SeaAuthEventBus` |
 | `createMemoryAdapter` | `function` | `function createMemoryAdapter(): CoreDatabaseAdapter` |
-| `defineConfig` | `function` | `function defineConfig<const TPlugins extends readonly AnySeaAuthPlugin[] = readonly AnySeaAuthPlugin[]>(config: SeaAuthConfig<TPlugins>): S…` |
-| `definePlugin` | `function` | `function definePlugin<const TId extends string, TOptions = undefined, TExtension extends Record<string, unknown> = Record<string, unknown>>…` |
+| `defineConfig` | `function` | `function defineConfig<const TPlugins extends readonly AnySeaAuthPlugin[] = readonly AnySeaAuthPlugin[]>(config: SeaAuthConfig<TPlugins>): SeaAuthConfig<TPlugins>` |
+| `definePlugin` | `function` | `function definePlugin<const TId extends string, TOptions = undefined, TExtension extends Record<string, unknown> = Record<string, unknown>>(plugin: SeaAuthPlugin<TId, TOptions, TExtension>): SeaAuthPlugin<TId, TOptions,…` |
 | `ERROR_CATALOG` | `const` | `const ERROR_CATALOG: Readonly<Record<SeaAuthErrorCode, ErrorDescriptor>>` |
 | `extractSessionToken` | `function` | `function extractSessionToken(headers: HeadersInput \| undefined, cookieName: string, allowBearerToken?: boolean): string \| undefined` |
 | `generateCsrfToken` | `function` | `function generateCsrfToken(): string` |
@@ -809,7 +809,7 @@ markdown_url: "https://sea-auth.pages.dev/docs/events-and-plugins.md"
 topic_bundle: "https://sea-auth.pages.dev/llms-core.txt"
 api_index: "https://sea-auth.pages.dev/api-index.json"
 package: "sea-auth"
-estimated_tokens: 1876
+estimated_tokens: 1902
 ---
 # Events, Hooks & Custom Plugins
 
@@ -909,8 +909,8 @@ export function auditLogPlugin() {
 | `createArgon2idHasher` | `function` | `function createArgon2idHasher(params?: Partial<Argon2idParams>): Argon2idPasswordHasher` |
 | `createEventBus` | `function` | `function createEventBus(options?: EventBusOptions): SeaAuthEventBus` |
 | `createMemoryAdapter` | `function` | `function createMemoryAdapter(): CoreDatabaseAdapter` |
-| `defineConfig` | `function` | `function defineConfig<const TPlugins extends readonly AnySeaAuthPlugin[] = readonly AnySeaAuthPlugin[]>(config: SeaAuthConfig<TPlugins>): S…` |
-| `definePlugin` | `function` | `function definePlugin<const TId extends string, TOptions = undefined, TExtension extends Record<string, unknown> = Record<string, unknown>>…` |
+| `defineConfig` | `function` | `function defineConfig<const TPlugins extends readonly AnySeaAuthPlugin[] = readonly AnySeaAuthPlugin[]>(config: SeaAuthConfig<TPlugins>): SeaAuthConfig<TPlugins>` |
+| `definePlugin` | `function` | `function definePlugin<const TId extends string, TOptions = undefined, TExtension extends Record<string, unknown> = Record<string, unknown>>(plugin: SeaAuthPlugin<TId, TOptions, TExtension>): SeaAuthPlugin<TId, TOptions,…` |
 | `ERROR_CATALOG` | `const` | `const ERROR_CATALOG: Readonly<Record<SeaAuthErrorCode, ErrorDescriptor>>` |
 | `extractSessionToken` | `function` | `function extractSessionToken(headers: HeadersInput \| undefined, cookieName: string, allowBearerToken?: boolean): string \| undefined` |
 | `generateCsrfToken` | `function` | `function generateCsrfToken(): string` |
@@ -945,7 +945,7 @@ markdown_url: "https://sea-auth.pages.dev/docs/error-handling-and-types.md"
 topic_bundle: "https://sea-auth.pages.dev/llms-core.txt"
 api_index: "https://sea-auth.pages.dev/api-index.json"
 package: "sea-auth"
-estimated_tokens: 1491
+estimated_tokens: 1517
 ---
 # Error Handling & Type Inference
 
@@ -999,8 +999,8 @@ try {
 | `createArgon2idHasher` | `function` | `function createArgon2idHasher(params?: Partial<Argon2idParams>): Argon2idPasswordHasher` |
 | `createEventBus` | `function` | `function createEventBus(options?: EventBusOptions): SeaAuthEventBus` |
 | `createMemoryAdapter` | `function` | `function createMemoryAdapter(): CoreDatabaseAdapter` |
-| `defineConfig` | `function` | `function defineConfig<const TPlugins extends readonly AnySeaAuthPlugin[] = readonly AnySeaAuthPlugin[]>(config: SeaAuthConfig<TPlugins>): S…` |
-| `definePlugin` | `function` | `function definePlugin<const TId extends string, TOptions = undefined, TExtension extends Record<string, unknown> = Record<string, unknown>>…` |
+| `defineConfig` | `function` | `function defineConfig<const TPlugins extends readonly AnySeaAuthPlugin[] = readonly AnySeaAuthPlugin[]>(config: SeaAuthConfig<TPlugins>): SeaAuthConfig<TPlugins>` |
+| `definePlugin` | `function` | `function definePlugin<const TId extends string, TOptions = undefined, TExtension extends Record<string, unknown> = Record<string, unknown>>(plugin: SeaAuthPlugin<TId, TOptions, TExtension>): SeaAuthPlugin<TId, TOptions,…` |
 | `ERROR_CATALOG` | `const` | `const ERROR_CATALOG: Readonly<Record<SeaAuthErrorCode, ErrorDescriptor>>` |
 | `extractSessionToken` | `function` | `function extractSessionToken(headers: HeadersInput \| undefined, cookieName: string, allowBearerToken?: boolean): string \| undefined` |
 | `generateCsrfToken` | `function` | `function generateCsrfToken(): string` |
@@ -1035,7 +1035,7 @@ markdown_url: "https://sea-auth.pages.dev/docs/authentication-flows.md"
 topic_bundle: "https://sea-auth.pages.dev/llms-core.txt"
 api_index: "https://sea-auth.pages.dev/api-index.json"
 package: "sea-auth"
-estimated_tokens: 1843
+estimated_tokens: 1869
 ---
 # Core Authentication Flows
 
@@ -1136,8 +1136,8 @@ await auth.deleteAccount({
 | `createArgon2idHasher` | `function` | `function createArgon2idHasher(params?: Partial<Argon2idParams>): Argon2idPasswordHasher` |
 | `createEventBus` | `function` | `function createEventBus(options?: EventBusOptions): SeaAuthEventBus` |
 | `createMemoryAdapter` | `function` | `function createMemoryAdapter(): CoreDatabaseAdapter` |
-| `defineConfig` | `function` | `function defineConfig<const TPlugins extends readonly AnySeaAuthPlugin[] = readonly AnySeaAuthPlugin[]>(config: SeaAuthConfig<TPlugins>): S…` |
-| `definePlugin` | `function` | `function definePlugin<const TId extends string, TOptions = undefined, TExtension extends Record<string, unknown> = Record<string, unknown>>…` |
+| `defineConfig` | `function` | `function defineConfig<const TPlugins extends readonly AnySeaAuthPlugin[] = readonly AnySeaAuthPlugin[]>(config: SeaAuthConfig<TPlugins>): SeaAuthConfig<TPlugins>` |
+| `definePlugin` | `function` | `function definePlugin<const TId extends string, TOptions = undefined, TExtension extends Record<string, unknown> = Record<string, unknown>>(plugin: SeaAuthPlugin<TId, TOptions, TExtension>): SeaAuthPlugin<TId, TOptions,…` |
 | `ERROR_CATALOG` | `const` | `const ERROR_CATALOG: Readonly<Record<SeaAuthErrorCode, ErrorDescriptor>>` |
 | `extractSessionToken` | `function` | `function extractSessionToken(headers: HeadersInput \| undefined, cookieName: string, allowBearerToken?: boolean): string \| undefined` |
 | `generateCsrfToken` | `function` | `function generateCsrfToken(): string` |
@@ -1172,7 +1172,7 @@ markdown_url: "https://sea-auth.pages.dev/docs/sessions-and-cookies.md"
 topic_bundle: "https://sea-auth.pages.dev/llms-core.txt"
 api_index: "https://sea-auth.pages.dev/api-index.json"
 package: "sea-auth"
-estimated_tokens: 1719
+estimated_tokens: 1746
 ---
 # Sessions, Devices & Cookies
 
@@ -1239,8 +1239,8 @@ Session cookies default to HttpOnly, SameSite=Lax (configurable), Path=/, and Se
 | `createArgon2idHasher` | `function` | `function createArgon2idHasher(params?: Partial<Argon2idParams>): Argon2idPasswordHasher` |
 | `createEventBus` | `function` | `function createEventBus(options?: EventBusOptions): SeaAuthEventBus` |
 | `createMemoryAdapter` | `function` | `function createMemoryAdapter(): CoreDatabaseAdapter` |
-| `defineConfig` | `function` | `function defineConfig<const TPlugins extends readonly AnySeaAuthPlugin[] = readonly AnySeaAuthPlugin[]>(config: SeaAuthConfig<TPlugins>): S…` |
-| `definePlugin` | `function` | `function definePlugin<const TId extends string, TOptions = undefined, TExtension extends Record<string, unknown> = Record<string, unknown>>…` |
+| `defineConfig` | `function` | `function defineConfig<const TPlugins extends readonly AnySeaAuthPlugin[] = readonly AnySeaAuthPlugin[]>(config: SeaAuthConfig<TPlugins>): SeaAuthConfig<TPlugins>` |
+| `definePlugin` | `function` | `function definePlugin<const TId extends string, TOptions = undefined, TExtension extends Record<string, unknown> = Record<string, unknown>>(plugin: SeaAuthPlugin<TId, TOptions, TExtension>): SeaAuthPlugin<TId, TOptions,…` |
 | `ERROR_CATALOG` | `const` | `const ERROR_CATALOG: Readonly<Record<SeaAuthErrorCode, ErrorDescriptor>>` |
 | `extractSessionToken` | `function` | `function extractSessionToken(headers: HeadersInput \| undefined, cookieName: string, allowBearerToken?: boolean): string \| undefined` |
 | `generateCsrfToken` | `function` | `function generateCsrfToken(): string` |
@@ -1275,7 +1275,7 @@ markdown_url: "https://sea-auth.pages.dev/docs/database-overview.md"
 topic_bundle: "https://sea-auth.pages.dev/llms-db.txt"
 api_index: "https://sea-auth.pages.dev/api-index.json"
 package: "@sea-auth/adapters"
-estimated_tokens: 1776
+estimated_tokens: 1806
 ---
 # Database Abstraction Layer
 
@@ -1322,12 +1322,12 @@ Sea Auth separates persistence from authentication through CoreDatabaseAdapter. 
 | `assertSafeSqlIdentifier` | `function` | `function assertSafeSqlIdentifier(value: string, label: string): string` |
 | `assertStrictString` | `function` | `function assertStrictString(value: unknown, fieldName: string): string` |
 | `CORE_TABLES` | `const` | `const CORE_TABLES: readonly SchemaTableDefinition[]` |
-| `generateCoreSqlMigrations` | `function` | `function generateCoreSqlMigrations(dialect: SqlDialect, options?: TableNameOptions, extraTables?: readonly SchemaTableDefinition[]): readon…` |
+| `generateCoreSqlMigrations` | `function` | `function generateCoreSqlMigrations(dialect: SqlDialect, options?: TableNameOptions, extraTables?: readonly SchemaTableDefinition[]): readonly MigrationDefinition[]` |
 | `generateCreateTableSql` | `function` | `function generateCreateTableSql(dialect: SqlDialect, table: SchemaTableDefinition, tables: ResolvedTableNames): readonly string[]` |
 | `generateDrizzleSchema` | `function` | `function generateDrizzleSchema(options: DrizzleSchemaGeneratorOptions): GeneratedSchemaResult` |
 | `generateMigrationsTableSql` | `function` | `function generateMigrationsTableSql(dialect: SqlDialect, tables: ResolvedTableNames): string` |
 | `generatePrismaSchema` | `function` | `function generatePrismaSchema(options: PrismaSchemaGeneratorOptions): GeneratedPrismaSchemaResult` |
-| `mapCanonicalToExternal` | `function` | `function mapCanonicalToExternal<TKeys extends string>(values: Partial<Record<TKeys, unknown>>, fieldMap: FieldMap<TKeys>): Record<string, u…` |
+| `mapCanonicalToExternal` | `function` | `function mapCanonicalToExternal<TKeys extends string>(values: Partial<Record<TKeys, unknown>>, fieldMap: FieldMap<TKeys>): Record<string, unknown>` |
 | `mapExternalToAccount` | `function` | `function mapExternalToAccount(raw: Readonly<Record<string, unknown>>, fields: FieldMap<AccountFieldKey>): AccountRecord` |
 | `mapExternalToSession` | `function` | `function mapExternalToSession(raw: Readonly<Record<string, unknown>>, fields: FieldMap<SessionFieldKey>): SessionRecord` |
 | `mapExternalToUser` | `function` | `function mapExternalToUser(raw: Readonly<Record<string, unknown>>, fields: FieldMap<UserFieldKey>): UserRecord` |
@@ -1339,7 +1339,7 @@ Sea Auth separates persistence from authentication through CoreDatabaseAdapter. 
 | `mergePrismaSchema` | `function` | `function mergePrismaSchema(existingSource: string, options: PrismaSchemaMergeOptions): GeneratedPrismaSchemaResult` |
 | `parseJsonColumn` | `function` | `function parseJsonColumn<T>(value: unknown): T \| null` |
 | `resolveAllFieldMaps` | `function` | `function resolveAllFieldMaps(options?: OrmFieldMappingOptions): ResolvedOrmFieldMaps` |
-| `resolveModelFieldMap` | `function` | `function resolveModelFieldMap<TKeys extends string>(modelName: string, defaults: FieldMap<TKeys>, overrides?: Partial<Record<TKeys, string>…` |
+| `resolveModelFieldMap` | `function` | `function resolveModelFieldMap<TKeys extends string>(modelName: string, defaults: FieldMap<TKeys>, overrides?: Partial<Record<TKeys, string>>): FieldMap<TKeys>` |
 | `resolveTableNames` | `function` | `function resolveTableNames(options?: TableNameOptions): ResolvedTableNames` |
 | `serializeJsonColumn` | `function` | `function serializeJsonColumn(value: unknown): string \| null` |
 | `SESSION_DEFAULT_FIELDS` | `const` | `const SESSION_DEFAULT_FIELDS: FieldMap<SessionFieldKey>` |
@@ -1348,7 +1348,7 @@ Sea Auth separates persistence from authentication through CoreDatabaseAdapter. 
 | `toDate` | `function` | `function toDate(value: unknown): Date` |
 | `toNullableDate` | `function` | `function toNullableDate(value: unknown): Date \| null` |
 | `USER_DEFAULT_FIELDS` | `const` | `const USER_DEFAULT_FIELDS: FieldMap<UserFieldKey>` |
-| `validatePrismaSchemaSyntax` | `function` | `function validatePrismaSchemaSyntax(schema: string):` |
+| `validatePrismaSchemaSyntax` | `function` | `function validatePrismaSchemaSyntax(schema: string): { readonly valid: boolean; readonly errors: readonly string[]; }` |
 | `VERIFICATION_DEFAULT_FIELDS` | `const` | `const VERIFICATION_DEFAULT_FIELDS: FieldMap<VerificationFieldKey>` |
 
 ---
@@ -1569,7 +1569,7 @@ markdown_url: "https://sea-auth.pages.dev/docs/drizzle-orm.md"
 topic_bundle: "https://sea-auth.pages.dev/llms-db.txt"
 api_index: "https://sea-auth.pages.dev/api-index.json"
 package: "@sea-auth/drizzle"
-estimated_tokens: 1025
+estimated_tokens: 1063
 ---
 # Drizzle ORM Integration
 
@@ -1630,8 +1630,8 @@ export const auth = SeaAuth({
 
 | Symbol | Kind | Signature |
 | --- | --- | --- |
-| `drizzleAdapter` | `function` | `function drizzleAdapter<TDb extends DrizzleDbLike, TSchema extends Record<string, unknown> = Record<string, unknown>, TUser extends Drizzle…` |
-| `executeDrizzleTransaction` | `function` | `function executeDrizzleTransaction<T>(db: DrizzleDbLike, provider: DrizzleProvider, createTxAdapter: (txDb: DrizzleDbLike) => CoreDatabaseA…` |
+| `drizzleAdapter` | `function` | `function drizzleAdapter<TDb extends DrizzleDbLike, TSchema extends Record<string, unknown> = Record<string, unknown>, TUser extends DrizzleTableLike = DrizzleTableLike, TSession extends DrizzleTableLike = DrizzleTableLi…` |
+| `executeDrizzleTransaction` | `function` | `function executeDrizzleTransaction<T>(db: DrizzleDbLike, provider: DrizzleProvider, createTxAdapter: (txDb: DrizzleDbLike) => CoreDatabaseAdapter, fn: (tx: CoreDatabaseAdapter) => Promise<T>): Promise<T>` |
 | `generateDrizzleSchema` | `unknown` | `export generateDrizzleSchema` |
 | `getDrizzleColumn` | `function` | `function getDrizzleColumn(table: DrizzleTableLike, fieldName: string, modelName: string): Column` |
 | `getDrizzleDialectCapabilities` | `function` | `function getDrizzleDialectCapabilities(provider: DrizzleProvider): DrizzleDialectCapabilities` |
@@ -1652,7 +1652,7 @@ markdown_url: "https://sea-auth.pages.dev/docs/prisma-orm.md"
 topic_bundle: "https://sea-auth.pages.dev/llms-db.txt"
 api_index: "https://sea-auth.pages.dev/api-index.json"
 package: "@sea-auth/prisma"
-estimated_tokens: 1138
+estimated_tokens: 1159
 ---
 # Prisma ORM Integration
 
@@ -1709,7 +1709,7 @@ export const auth = SeaAuth({
 
 | Symbol | Kind | Signature |
 | --- | --- | --- |
-| `executePrismaTransaction` | `function` | `function executePrismaTransaction<T>(prisma: PrismaClientLike, provider: PrismaProvider, createTxAdapter: (txClient: PrismaClientLike) => C…` |
+| `executePrismaTransaction` | `function` | `function executePrismaTransaction<T>(prisma: PrismaClientLike, provider: PrismaProvider, createTxAdapter: (txClient: PrismaClientLike) => CoreDatabaseAdapter, fn: (tx: CoreDatabaseAdapter) => Promise<T>, txOptions?: { r…` |
 | `generatePrismaSchema` | `unknown` | `export generatePrismaSchema` |
 | `getPrismaDelegate` | `function` | `function getPrismaDelegate(client: PrismaClientLike, delegateName: string, modelRole: string): PrismaModelDelegateLike` |
 | `getPrismaProviderCapabilities` | `function` | `function getPrismaProviderCapabilities(provider: PrismaProvider): PrismaProviderCapabilities` |
@@ -1866,7 +1866,7 @@ markdown_url: "https://sea-auth.pages.dev/docs/passwordless-and-mfa.md"
 topic_bundle: "https://sea-auth.pages.dev/llms-plugins.txt"
 api_index: "https://sea-auth.pages.dev/api-index.json"
 package: "@sea-auth/two-factor"
-estimated_tokens: 1912
+estimated_tokens: 2020
 ---
 # Magic Link, OTP, Two-Factor & Passkeys
 
@@ -2006,17 +2006,17 @@ await authClient.passkey.verifyAuthentication({
 
 | Symbol | Kind | Signature |
 | --- | --- | --- |
-| `buildTotpUri` | `function` | `function buildTotpUri(params:` |
+| `buildTotpUri` | `function` | `function buildTotpUri(params: { readonly issuer: string; readonly accountName: string; readonly secret: string; readonly digits?: 6 \| 8; readonly period?: number; readonly algorithm?: TotpAlgorithm; }): string` |
 | `createMemoryTwoFactorStore` | `function` | `function createMemoryTwoFactorStore(): TwoFactorStore` |
 | `decodeBase32` | `function` | `function decodeBase32(input: string): Uint8Array` |
 | `decryptTotpSecret` | `function` | `function decryptTotpSecret(ciphertext: string, masterSecret: string): Promise<string>` |
 | `encodeBase32` | `function` | `function encodeBase32(bytes: Uint8Array): string` |
 | `encryptTotpSecret` | `function` | `function encryptTotpSecret(plaintextSecret: string, masterSecret: string): Promise<string>` |
-| `generateHotp` | `function` | `function generateHotp(secretBase32: string, counter: number, options?:` |
-| `generateTotp` | `function` | `function generateTotp(secretBase32: string, options?: TotpOptions): Promise<` |
+| `generateHotp` | `function` | `function generateHotp(secretBase32: string, counter: number, options?: { readonly digits?: 6 \| 8; readonly algorithm?: TotpAlgorithm; }): Promise<string>` |
+| `generateTotp` | `function` | `function generateTotp(secretBase32: string, options?: TotpOptions): Promise<{ readonly code: string; readonly step: number; }>` |
 | `generateTotpSecret` | `function` | `function generateTotpSecret(byteLength?: number): string` |
 | `twoFactorPlugin` | `function` | `function twoFactorPlugin(options?: TwoFactorPluginOptions): SeaAuthPlugin<'two-factor', TwoFactorPluginOptions, TwoFactorExtension>` |
-| `verifyTotp` | `function` | `function verifyTotp(secretBase32: string, candidateCode: string, options?: TotpOptions &` |
+| `verifyTotp` | `function` | `function verifyTotp(secretBase32: string, candidateCode: string, options?: TotpOptions & { readonly window?: number; }): Promise<{ readonly valid: boolean; readonly step?: number; }>` |
 
 ---
 
@@ -2030,7 +2030,7 @@ markdown_url: "https://sea-auth.pages.dev/docs/authorization-rbac.md"
 topic_bundle: "https://sea-auth.pages.dev/llms-plugins.txt"
 api_index: "https://sea-auth.pages.dev/api-index.json"
 package: "@sea-auth/rbac"
-estimated_tokens: 1525
+estimated_tokens: 1557
 ---
 # Authorization, RBAC & Multi-Tenancy
 
@@ -2131,7 +2131,7 @@ const check = await authClient.rbac.check({
 | `createMemoryRbacStore` | `function` | `function createMemoryRbacStore(): RbacStore` |
 | `createRbac` | `function` | `function createRbac<TPermission extends string = string>(options?: CreateRbacOptions<TPermission>): RbacEngine<TPermission>` |
 | `DEFAULT_SAAS_ROLES` | `const` | `const DEFAULT_SAAS_ROLES: RoleMap<DefaultSaasPermission>` |
-| `DEFAULT_SAAS_STATEMENTS` | `const` | `const DEFAULT_SAAS_STATEMENTS: { readonly organization: readonly ['read', 'update', 'delete']; readonly member: readonly ['read', 'invite',…` |
+| `DEFAULT_SAAS_STATEMENTS` | `const` | `const DEFAULT_SAAS_STATEMENTS: { readonly organization: readonly ['read', 'update', 'delete']; readonly member: readonly ['read', 'invite', 'update_role', 'remove']; readonly team: readonly ['create', 'read', 'update', …` |
 | `defineAccessControl` | `function` | `function defineAccessControl<const TStatements extends ResourceStatements>(statements: TStatements): AccessControlBuilder<TStatements>` |
 | `generateEntityId` | `function` | `function generateEntityId(prefix: string): string` |
 | `generateOpaqueToken` | `function` | `function generateOpaqueToken(byteLength?: number): string` |
@@ -2142,7 +2142,7 @@ const check = await authClient.rbac.check({
 | `RbacConfigurationError` | `class` | `class RbacConfigurationError extends RbacError` |
 | `RbacEngine` | `class` | `class RbacEngine <TPermission extends string = string>` |
 | `RbacError` | `class` | `class RbacError extends Error` |
-| `rbacPlugin` | `function` | `function rbacPlugin<TPermission extends string = string>(options?: RbacPluginOptions<TPermission>): SeaAuthPlugin<'rbac', RbacPluginOptions…` |
+| `rbacPlugin` | `function` | `function rbacPlugin<TPermission extends string = string>(options?: RbacPluginOptions<TPermission>): SeaAuthPlugin<'rbac', RbacPluginOptions<TPermission>, RbacExtension<TPermission>>` |
 | `sha256HexAsync` | `function` | `function sha256HexAsync(input: string): Promise<string>` |
 
 ---
@@ -2313,7 +2313,7 @@ markdown_url: "https://sea-auth.pages.dev/docs/seakit.md"
 topic_bundle: "https://sea-auth.pages.dev/llms-frameworks.txt"
 api_index: "https://sea-auth.pages.dev/api-index.json"
 package: "@sea-auth/seakit"
-estimated_tokens: 1296
+estimated_tokens: 1339
 ---
 # Sea Framework (Seakit)
 
@@ -2425,8 +2425,8 @@ export const actions = {
 | --- | --- | --- |
 | `createSeaAuthEndpoint` | `function` | `function createSeaAuthEndpoint(auth: AnySeaAuthEngine, options?: AuthHandlerOptions): SeakitServerRouteModule` |
 | `createSeaAuthHandle` | `function` | `function createSeaAuthHandle(auth: AnySeaAuthEngine, options?: SeakitHandleOptions): SeakitHandle` |
-| `requirePermission` | `function` | `function requirePermission(event: SeakitRequestEvent, permission: string, options?: RequirePermissionOptions): Promise<` |
-| `requireSession` | `function` | `function requireSession(event: SeakitRequestEvent, options?: RequireSessionOptions):` |
+| `requirePermission` | `function` | `function requirePermission(event: SeakitRequestEvent, permission: string, options?: RequirePermissionOptions): Promise<{ readonly session: PublicSession; readonly user: PublicUser; } \| SeakitActionFailureLike<{ readonly…` |
+| `requireSession` | `function` | `function requireSession(event: SeakitRequestEvent, options?: RequireSessionOptions): { readonly session: PublicSession; readonly user: PublicUser; }` |
 | `SeakitAuthHttpError` | `class` | `class SeakitAuthHttpError extends Error implements SeakitHttpErrorLike` |
 | `SeakitAuthRedirect` | `class` | `class SeakitAuthRedirect implements SeakitRedirectLike` |
 
@@ -2442,7 +2442,7 @@ markdown_url: "https://sea-auth.pages.dev/docs/hono-and-elysia.md"
 topic_bundle: "https://sea-auth.pages.dev/llms-frameworks.txt"
 api_index: "https://sea-auth.pages.dev/api-index.json"
 package: "@sea-auth/hono"
-estimated_tokens: 977
+estimated_tokens: 992
 ---
 # Hono & Elysia
 
@@ -2535,7 +2535,7 @@ const app = new Elysia()
 | Symbol | Kind | Signature |
 | --- | --- | --- |
 | `createHonoAuthHandler` | `function` | `function createHonoAuthHandler(auth: AnySeaAuthEngine, options?: AuthHandlerOptions): HonoRouteHandler` |
-| `createHonoAuthMiddleware` | `function` | `function createHonoAuthMiddleware(auth: AnySeaAuthEngine, options?:` |
+| `createHonoAuthMiddleware` | `function` | `function createHonoAuthMiddleware(auth: AnySeaAuthEngine, options?: { readonly trustProxy?: boolean; }): HonoMiddlewareHandler` |
 | `requireHonoAuth` | `function` | `function requireHonoAuth(options?: RequireHonoAuthOptions): HonoMiddlewareHandler` |
 
 ---
@@ -2550,7 +2550,7 @@ markdown_url: "https://sea-auth.pages.dev/docs/express-and-fastify.md"
 topic_bundle: "https://sea-auth.pages.dev/llms-frameworks.txt"
 api_index: "https://sea-auth.pages.dev/api-index.json"
 package: "@sea-auth/express"
-estimated_tokens: 924
+estimated_tokens: 937
 ---
 # Express & Fastify
 
@@ -2636,7 +2636,7 @@ fastify.get(
 | Symbol | Kind | Signature |
 | --- | --- | --- |
 | `createExpressAuthHandler` | `function` | `function createExpressAuthHandler(auth: AnySeaAuthEngine, options?: AuthHandlerOptions): ExpressHandler` |
-| `createExpressAuthMiddleware` | `function` | `function createExpressAuthMiddleware(auth: AnySeaAuthEngine, options?:` |
+| `createExpressAuthMiddleware` | `function` | `function createExpressAuthMiddleware(auth: AnySeaAuthEngine, options?: { readonly trustProxy?: boolean; }): ExpressHandler` |
 | `requireExpressAuth` | `function` | `function requireExpressAuth(options?: RequireExpressAuthOptions): ExpressHandler` |
 
 ---
@@ -2651,7 +2651,7 @@ markdown_url: "https://sea-auth.pages.dev/docs/nextjs-nuxt-sveltekit.md"
 topic_bundle: "https://sea-auth.pages.dev/llms-frameworks.txt"
 api_index: "https://sea-auth.pages.dev/api-index.json"
 package: "@sea-auth/nextjs"
-estimated_tokens: 1878
+estimated_tokens: 1918
 ---
 # Next.js, Nuxt & SvelteKit
 
@@ -2815,11 +2815,11 @@ export default defineEventHandler((event) => {
 | Symbol | Kind | Signature |
 | --- | --- | --- |
 | `createNextRouteHandler` | `function` | `function createNextRouteHandler(auth: AnySeaAuthEngine, options?: AuthHandlerOptions): NextRouteHandlers` |
-| `getServerSession` | `function` | `function getServerSession(auth: AnySeaAuthEngine, headersSource: NextHeadersSource, options?:` |
+| `getServerSession` | `function` | `function getServerSession(auth: AnySeaAuthEngine, headersSource: NextHeadersSource, options?: { readonly trustProxy?: boolean; }): Promise<ResolvedRequestAuth>` |
 | `hasSessionCookie` | `function` | `function hasSessionCookie(requestOrHeaders: Request \| HeadersInput, cookieName?: string): boolean` |
 | `NextAuthRedirectError` | `class` | `class NextAuthRedirectError extends Error` |
 | `NextAuthUnauthorizedError` | `class` | `class NextAuthUnauthorizedError extends Error` |
-| `requireServerSession` | `function` | `function requireServerSession(auth: AnySeaAuthEngine, headersSource: NextHeadersSource, options?: RequireServerSessionOptions): Promise<` |
+| `requireServerSession` | `function` | `function requireServerSession(auth: AnySeaAuthEngine, headersSource: NextHeadersSource, options?: RequireServerSessionOptions): Promise<{ readonly session: PublicSession; readonly user: PublicUser; readonly setCookie?: …` |
 
 ---
 
@@ -2833,7 +2833,7 @@ markdown_url: "https://sea-auth.pages.dev/docs/forgejs-and-zee.md"
 topic_bundle: "https://sea-auth.pages.dev/llms-frameworks.txt"
 api_index: "https://sea-auth.pages.dev/api-index.json"
 package: "@sea-auth/forge-fr"
-estimated_tokens: 2453
+estimated_tokens: 2653
 ---
 # ForgeJS & Zee
 
@@ -2867,8 +2867,8 @@ npm install sea-auth @sea-auth/http @sea-auth/forge-fr @forge-fr/core @forge-fr/
 import { createHttpApp } from '@forge-fr/http';
 import {
   mountForgeAuth,
-  getForgeUser,
-  getForgeSession,
+  getSeaUser,
+  getSeaSession,
   requireForgeAuth,
   requireForgeRole,
   requireForgePermission,
@@ -2881,13 +2881,13 @@ const app = createHttpApp();
 mountForgeAuth(app, auth, { basePath: '/api/auth' });
 
 app.get('/api/me', async (ctx) => ({
-  authenticated: getForgeUser(ctx) !== null,
-  user: getForgeUser(ctx),
-  sessionId: getForgeSession(ctx)?.id ?? null,
+  authenticated: getSeaUser(ctx) !== null,
+  user: getSeaUser(ctx),
+  sessionId: getSeaSession(ctx)?.id ?? null,
 }));
 
 app.get('/api/protected', requireForgeAuth(auth), async (ctx) => {
-  const user = getForgeUser(ctx)!;
+  const user = getSeaUser(ctx)!;
   return { userId: user.id, email: user.email };
 });
 
@@ -2957,36 +2957,36 @@ const app = new Zee()
 
 | Symbol | Kind | Signature |
 | --- | --- | --- |
-| `buildForgeAuthIdentity` | `function` | `function buildForgeAuthIdentity<TUser extends PublicUser = PublicUser, TSession extends PublicSession = PublicSession>(user: TUser, session…` |
-| `createForgeAuthHandler` | `function` | `function createForgeAuthHandler<TCtx extends ForgeContextLike = ForgeContextLike>(auth: AnySeaAuthEngine, options?: AuthHandlerOptions): (c…` |
-| `createForgeAuthMiddleware` | `function` | `function createForgeAuthMiddleware<TCtx extends ForgeContextLike = ForgeContextLike, TUser extends PublicUser = PublicUser, TSession extend…` |
+| `buildForgeAuthIdentity` | `function` | `function buildForgeAuthIdentity<TUser extends PublicUser = PublicUser, TSession extends PublicSession = PublicSession>(user: TUser, session: TSession): ForgeAuthIdentity<TUser, TSession>` |
+| `createForgeAuthHandler` | `function` | `function createForgeAuthHandler<TCtx extends ForgeContextLike = ForgeContextLike>(auth: AnySeaAuthEngine, options?: AuthHandlerOptions): (ctx: TCtx) => Promise<Response>` |
+| `createForgeAuthMiddleware` | `function` | `function createForgeAuthMiddleware<TCtx extends ForgeContextLike = ForgeContextLike, TUser extends PublicUser = PublicUser, TSession extends PublicSession = PublicSession>(auth: AnySeaAuthEngine, options?: ForgeAuthMidd…` |
 | `createForgeAuthPlugin` | `function` | `function createForgeAuthPlugin(auth: AnySeaAuthEngine, options?: CreateForgeAuthPluginOptions): ForgePluginLike` |
 | `createForgeContextKey` | `function` | `function createForgeContextKey<T>(description: string): ForgeContextKey<T>` |
-| `createForgeSeaAuthStrategy` | `function` | `function createForgeSeaAuthStrategy<TCtx extends ForgeContextLike = ForgeContextLike, TUser extends PublicUser = PublicUser, TSession exten…` |
+| `createForgeSeaAuthStrategy` | `function` | `function createForgeSeaAuthStrategy<TCtx extends ForgeContextLike = ForgeContextLike, TUser extends PublicUser = PublicUser, TSession extends PublicSession = PublicSession>(auth: AnySeaAuthEngine, options?: ForgeSeaAuth…` |
 | `createForgeToken` | `function` | `function createForgeToken<T>(description: string): ForgeInjectionToken<T>` |
 | `forgeAuth` | `const` | `const forgeAuth: typeof mountForgeAuth` |
 | `ForgeAuthError` | `class` | `class ForgeAuthError extends Error` |
 | `ForgeAuthIdentityKey` | `const` | `const ForgeAuthIdentityKey: ForgeContextKey<ForgeAuthIdentity>` |
 | `ForgeForbiddenError` | `class` | `class ForgeForbiddenError extends ForgeAuthError` |
 | `ForgeUnauthorizedError` | `class` | `class ForgeUnauthorizedError extends ForgeAuthError` |
-| `getForgeIdentity` | `function` | `function getForgeIdentity<TUser extends PublicUser = PublicUser, TSession extends PublicSession = PublicSession>(ctx: ForgeContextLike, ide…` |
-| `getSeaAuth` | `function` | `function getSeaAuth<TUser extends PublicUser = PublicUser, TSession extends PublicSession = PublicSession>(ctx: ForgeContextLike): SeaAuthF…` |
+| `getForgeIdentity` | `function` | `function getForgeIdentity<TUser extends PublicUser = PublicUser, TSession extends PublicSession = PublicSession>(ctx: ForgeContextLike, identityKey?: ForgeContextKey<ForgeAuthIdentity>): ForgeAuthIdentity<TUser, TSessio…` |
+| `getSeaAuth` | `function` | `function getSeaAuth<TUser extends PublicUser = PublicUser, TSession extends PublicSession = PublicSession>(ctx: ForgeContextLike): SeaAuthForgeLocals<TUser, TSession> \| undefined` |
 | `getSeaSession` | `function` | `function getSeaSession<TSession extends PublicSession = PublicSession>(ctx: ForgeContextLike): TSession \| null` |
 | `getSeaUser` | `function` | `function getSeaUser<TUser extends PublicUser = PublicUser>(ctx: ForgeContextLike): TUser \| null` |
-| `mountForgeAuth` | `function` | `function mountForgeAuth<TCtx extends ForgeContextLike = ForgeContextLike, TUser extends PublicUser = PublicUser, TSession extends PublicSes…` |
+| `mountForgeAuth` | `function` | `function mountForgeAuth<TCtx extends ForgeContextLike = ForgeContextLike, TUser extends PublicUser = PublicUser, TSession extends PublicSession = PublicSession>(app: ForgeHttpAppLike<TCtx>, auth: AnySeaAuthEngine, optio…` |
 | `requireForgeAuth` | `function` | `function requireForgeAuth<TCtx extends ForgeContextLike = ForgeContextLike>(options?: RequireForgeAuthOptions<TCtx>): ForgeMiddleware<TCtx>` |
-| `requireForgeGuest` | `function` | `function requireForgeGuest<TCtx extends ForgeContextLike = ForgeContextLike>(options?: RequireForgeGuestOptions<TCtx>): ForgeMiddleware<TCt…` |
+| `requireForgeGuest` | `function` | `function requireForgeGuest<TCtx extends ForgeContextLike = ForgeContextLike>(options?: RequireForgeGuestOptions<TCtx>): ForgeMiddleware<TCtx>` |
 | `requireForgePermission` | `const` | `const requireForgePermission: typeof requireForgePermissions` |
-| `requireForgePermissions` | `function` | `function requireForgePermissions<TCtx extends ForgeContextLike = ForgeContextLike>(permissions: string \| readonly string[], options?: Requi…` |
+| `requireForgePermissions` | `function` | `function requireForgePermissions<TCtx extends ForgeContextLike = ForgeContextLike>(permissions: string \| readonly string[], options?: RequireForgePermissionsOptions<TCtx>): ForgeMiddleware<TCtx>` |
 | `requireForgeRole` | `const` | `const requireForgeRole: typeof requireForgeRoles` |
-| `requireForgeRoles` | `function` | `function requireForgeRoles<TCtx extends ForgeContextLike = ForgeContextLike>(roles: string \| readonly string[], options?: RequireForgeRoles…` |
-| `requireSeaAuth` | `function` | `function requireSeaAuth<TUser extends PublicUser = PublicUser, TSession extends PublicSession = PublicSession>(ctx: ForgeContextLike):` |
-| `resolveForgeRequestAuth` | `function` | `function resolveForgeRequestAuth<TUser extends PublicUser = PublicUser, TSession extends PublicSession = PublicSession>(auth: AnySeaAuthEng…` |
+| `requireForgeRoles` | `function` | `function requireForgeRoles<TCtx extends ForgeContextLike = ForgeContextLike>(roles: string \| readonly string[], options?: RequireForgeRolesOptions<TCtx>): ForgeMiddleware<TCtx>` |
+| `requireSeaAuth` | `function` | `function requireSeaAuth<TUser extends PublicUser = PublicUser, TSession extends PublicSession = PublicSession>(ctx: ForgeContextLike): { readonly auth: AnySeaAuthEngine; readonly user: TUser; readonly session: TSession;…` |
+| `resolveForgeRequestAuth` | `function` | `function resolveForgeRequestAuth<TUser extends PublicUser = PublicUser, TSession extends PublicSession = PublicSession>(auth: AnySeaAuthEngine, ctx: ForgeContextLike, options?: { readonly trustProxy?: boolean; readonly …` |
 | `SeaAuthContextKey` | `const` | `const SeaAuthContextKey: ForgeContextKey<SeaAuthForgeLocals>` |
 | `SeaAuthForgeTokens` | `const` | `const SeaAuthForgeTokens: Readonly<{ auth: ForgeInjectionToken<AnySeaAuthEngine>; }>` |
 | `SeaAuthSessionKey` | `const` | `const SeaAuthSessionKey: ForgeContextKey<PublicSession \| null>` |
 | `SeaAuthUserKey` | `const` | `const SeaAuthUserKey: ForgeContextKey<PublicUser \| null>` |
-| `setSeaAuthContext` | `function` | `function setSeaAuthContext<TUser extends PublicUser = PublicUser, TSession extends PublicSession = PublicSession>(ctx: ForgeContextLike, lo…` |
+| `setSeaAuthContext` | `function` | `function setSeaAuthContext<TUser extends PublicUser = PublicUser, TSession extends PublicSession = PublicSession>(ctx: ForgeContextLike, locals: SeaAuthForgeLocals<TUser, TSession>, identityKey?: ForgeContextKey<ForgeAu…` |
 
 ---
 
@@ -3000,7 +3000,7 @@ markdown_url: "https://sea-auth.pages.dev/docs/security-guide.md"
 topic_bundle: "https://sea-auth.pages.dev/llms-security.txt"
 api_index: "https://sea-auth.pages.dev/api-index.json"
 package: "sea-auth"
-estimated_tokens: 1941
+estimated_tokens: 1967
 ---
 # Security Architecture & Best Practices
 
@@ -3057,8 +3057,8 @@ estimated_tokens: 1941
 | `createArgon2idHasher` | `function` | `function createArgon2idHasher(params?: Partial<Argon2idParams>): Argon2idPasswordHasher` |
 | `createEventBus` | `function` | `function createEventBus(options?: EventBusOptions): SeaAuthEventBus` |
 | `createMemoryAdapter` | `function` | `function createMemoryAdapter(): CoreDatabaseAdapter` |
-| `defineConfig` | `function` | `function defineConfig<const TPlugins extends readonly AnySeaAuthPlugin[] = readonly AnySeaAuthPlugin[]>(config: SeaAuthConfig<TPlugins>): S…` |
-| `definePlugin` | `function` | `function definePlugin<const TId extends string, TOptions = undefined, TExtension extends Record<string, unknown> = Record<string, unknown>>…` |
+| `defineConfig` | `function` | `function defineConfig<const TPlugins extends readonly AnySeaAuthPlugin[] = readonly AnySeaAuthPlugin[]>(config: SeaAuthConfig<TPlugins>): SeaAuthConfig<TPlugins>` |
+| `definePlugin` | `function` | `function definePlugin<const TId extends string, TOptions = undefined, TExtension extends Record<string, unknown> = Record<string, unknown>>(plugin: SeaAuthPlugin<TId, TOptions, TExtension>): SeaAuthPlugin<TId, TOptions,…` |
 | `ERROR_CATALOG` | `const` | `const ERROR_CATALOG: Readonly<Record<SeaAuthErrorCode, ErrorDescriptor>>` |
 | `extractSessionToken` | `function` | `function extractSessionToken(headers: HeadersInput \| undefined, cookieName: string, allowBearerToken?: boolean): string \| undefined` |
 | `generateCsrfToken` | `function` | `function generateCsrfToken(): string` |
@@ -3093,7 +3093,7 @@ markdown_url: "https://sea-auth.pages.dev/docs/client-sdk.md"
 topic_bundle: "https://sea-auth.pages.dev/llms-frontend.txt"
 api_index: "https://sea-auth.pages.dev/api-index.json"
 package: "@sea-auth/client"
-estimated_tokens: 1553
+estimated_tokens: 1570
 ---
 # Client SDK (@sea-auth/client)
 
@@ -3202,8 +3202,8 @@ export function createSsrClient(request: Request, customFetch = fetch) {
 
 | Symbol | Kind | Signature |
 | --- | --- | --- |
-| `createAuthClient` | `function` | `function createAuthClient<const TPlugins extends readonly SeaAuthClientPlugin[] = readonly []>(options?: SeaAuthClientOptions<TPlugins>): S…` |
-| `createClientPlugin` | `function` | `function createClientPlugin<TId extends string, TExtension extends Readonly<Record<string, unknown>>>(plugin: SeaAuthClientPlugin<TId, TExt…` |
+| `createAuthClient` | `function` | `function createAuthClient<const TPlugins extends readonly SeaAuthClientPlugin[] = readonly []>(options?: SeaAuthClientOptions<TPlugins>): SeaAuthClient<TPlugins>` |
+| `createClientPlugin` | `function` | `function createClientPlugin<TId extends string, TExtension extends Readonly<Record<string, unknown>>>(plugin: SeaAuthClientPlugin<TId, TExtension>): SeaAuthClientPlugin<TId, TExtension>` |
 | `createFetchTransport` | `function` | `function createFetchTransport(options?: SeaAuthClientOptions): ClientFetchTransport` |
 | `isSeaAuthClientError` | `function` | `function isSeaAuthClientError(value: unknown): value is SeaAuthClientError` |
 | `normalizeBasePath` | `function` | `function normalizeBasePath(basePath?: string): string` |
@@ -3224,7 +3224,7 @@ markdown_url: "https://sea-auth.pages.dev/docs/cli.md"
 topic_bundle: "https://sea-auth.pages.dev/llms-frontend.txt"
 api_index: "https://sea-auth.pages.dev/api-index.json"
 package: "@sea-auth/cli"
-estimated_tokens: 1245
+estimated_tokens: 1247
 ---
 # Developer CLI (@sea-auth/cli)
 
@@ -3279,7 +3279,7 @@ npx sea-auth info --json
 | `parseInitArgs` | `function` | `function parseInitArgs(argv: readonly string[]): InitCommandOptions` |
 | `parseMigrateArgs` | `function` | `function parseMigrateArgs(argv: readonly string[]): MigrateCommandOptions` |
 | `redactConnectionString` | `function` | `function redactConnectionString(raw: string): string` |
-| `redactEnvSummary` | `function` | `function redactEnvSummary(env: Readonly<Record<string, string \| undefined>>, keysOfInterest?: readonly string[]): Readonly<Record<string, s…` |
+| `redactEnvSummary` | `function` | `function redactEnvSummary(env: Readonly<Record<string, string \| undefined>>, keysOfInterest?: readonly string[]): Readonly<Record<string, string>>` |
 | `redactSecretValue` | `function` | `function redactSecretValue(value: string \| undefined): string` |
 | `resolveSafeOutputPath` | `function` | `function resolveSafeOutputPath(cwd: string, outPath: string): string` |
 | `runCli` | `function` | `function runCli(argv: readonly string[], io?: CliIo): Promise<CliRunResult>` |
@@ -3301,7 +3301,7 @@ markdown_url: "https://sea-auth.pages.dev/docs/ui-component-kits.md"
 topic_bundle: "https://sea-auth.pages.dev/llms-frontend.txt"
 api_index: "https://sea-auth.pages.dev/api-index.json"
 package: "@sea-auth/ui"
-estimated_tokens: 1345
+estimated_tokens: 2051
 ---
 # UI Components & Framework Hooks
 
@@ -3349,23 +3349,23 @@ Preview all 7 Sea Auth UI component flows interactively below, toggle between Ta
 
 | Symbol | Kind | Signature |
 | --- | --- | --- |
-| `AuthView` | `function` | `function AuthView(` |
-| `createMagicLinkController` | `function` | `function createMagicLinkController(client: SeaAuthClient, options?:` |
-| `createOrganizationSwitcherController` | `function` | `function createOrganizationSwitcherController(client: SeaAuthClient, options?:` |
-| `createOtpController` | `function` | `function createOtpController(client: SeaAuthClient, options?:` |
-| `createPasskeyController` | `function` | `function createPasskeyController(client: SeaAuthClient, options?:` |
-| `createSignInController` | `function` | `function createSignInController(client: SeaAuthClient, options?:` |
-| `createSignUpController` | `function` | `function createSignUpController(client: SeaAuthClient, options?:` |
-| `createTwoFactorController` | `function` | `function createTwoFactorController(client: SeaAuthClient, options:` |
+| `AuthView` | `function` | `function AuthView({ client: explicitClient, defaultTab, enabledTabs, providers, enablePasskey, redirectTo, onSignInSuccess, onSignUpSuccess, unstyled, className, }: AuthViewProps): import("react").JSX.Element` |
+| `createMagicLinkController` | `function` | `function createMagicLinkController(client: SeaAuthClient, options?: { readonly initialToken?: string; readonly redirectTo?: string; readonly onLinkSent?: (email: string) => void; readonly onVerified?: (result: SignInRes…` |
+| `createOrganizationSwitcherController` | `function` | `function createOrganizationSwitcherController(client: SeaAuthClient, options?: { readonly initialOrganizations?: readonly SeaAuthOrganization[]; readonly initialActiveOrganizationId?: string \| null; readonly onSwitch?: …` |
+| `createOtpController` | `function` | `function createOtpController(client: SeaAuthClient, options?: { readonly channel?: OtpChannel; readonly purpose?: string; readonly digits?: number; readonly onVerified?: (payload: Record<string, unknown>) => void; reado…` |
+| `createPasskeyController` | `function` | `function createPasskeyController(client: SeaAuthClient, options?: { readonly webAuthnRunner?: WebAuthnPasskeyRunner; readonly onSuccess?: (payload: Record<string, unknown>) => void; readonly onError?: (message: string) …` |
+| `createSignInController` | `function` | `function createSignInController(client: SeaAuthClient, options?: { readonly onSuccess?: (result: SignInResponse) => void; readonly onError?: (message: string) => void; }): { getState: () => SignInControllerState; subscr…` |
+| `createSignUpController` | `function` | `function createSignUpController(client: SeaAuthClient, options?: { readonly minPasswordLength?: number; readonly requireName?: boolean; readonly redirectTo?: string; readonly onSuccess?: (result: SignUpResponse) => void…` |
+| `createTwoFactorController` | `function` | `function createTwoFactorController(client: SeaAuthClient, options: { readonly challengeToken: string; readonly onVerified?: (payload: Record<string, unknown>) => void; readonly onError?: (message: string) => void; }): {…` |
 | `evaluatePasswordStrength` | `function` | `function evaluatePasswordStrength(password: string, minLength?: number): PasswordStrengthSummary` |
-| `MagicLinkForm` | `function` | `function MagicLinkForm(` |
-| `OrganizationSwitcher` | `function` | `function OrganizationSwitcher(` |
-| `OtpVerificationForm` | `function` | `function OtpVerificationForm(` |
-| `PasskeyButton` | `function` | `function PasskeyButton(` |
-| `PasskeyManager` | `function` | `function PasskeyManager(` |
-| `SignInForm` | `function` | `function SignInForm(` |
-| `SignUpForm` | `function` | `function SignUpForm(` |
-| `TwoFactorChallenge` | `function` | `function TwoFactorChallenge(` |
+| `MagicLinkForm` | `function` | `function MagicLinkForm({ client: explicitClient, title, description, redirectTo, initialToken, onLinkSent, onVerified, onError, unstyled, className, }: MagicLinkFormProps): import("react").JSX.Element` |
+| `OrganizationSwitcher` | `function` | `function OrganizationSwitcher({ client: explicitClient, initialOrganizations, initialActiveOrganizationId, allowCreate, onSwitch, onCreate, onError, unstyled, className, }: OrganizationSwitcherProps): import("react").JS…` |
+| `OtpVerificationForm` | `function` | `function OtpVerificationForm({ client: explicitClient, channel, purpose, digits, title, description, onVerified, onError, unstyled, className, }: OtpVerificationFormProps): import("react").JSX.Element` |
+| `PasskeyButton` | `function` | `function PasskeyButton({ client: explicitClient, mode, email, deviceName, label, webAuthnRunner, onSuccess, onError, unstyled, className, }: PasskeyButtonProps): import("react").JSX.Element` |
+| `PasskeyManager` | `function` | `function PasskeyManager({ client: explicitClient, webAuthnRunner, initialPasskeys, onEnrolled, unstyled, className, }: PasskeyManagerProps): import("react").JSX.Element` |
+| `SignInForm` | `function` | `function SignInForm({ client: explicitClient, title, description, providers, redirectTo, showForgotPassword, onForgotPassword, onSuccess, onError, onOAuthRedirect, unstyled, className, classNames, }: SignInFormProps): i…` |
+| `SignUpForm` | `function` | `function SignUpForm({ client: explicitClient, title, description, requireName, redirectTo, minPasswordLength, onSuccess, onError, unstyled, className, classNames, }: SignUpFormProps): import("react").JSX.Element` |
+| `TwoFactorChallenge` | `function` | `function TwoFactorChallenge({ client: explicitClient, challengeToken, title, description, allowBackupCode, onVerified, onError, unstyled, className, }: TwoFactorChallengeProps): import("react").JSX.Element` |
 
 ---
 
@@ -3379,7 +3379,7 @@ markdown_url: "https://sea-auth.pages.dev/docs/api-reference.md"
 topic_bundle: "https://sea-auth.pages.dev/llms-security.txt"
 api_index: "https://sea-auth.pages.dev/api-index.json"
 package: "sea-auth"
-estimated_tokens: 7906
+estimated_tokens: 7933
 ---
 # API & Error Reference
 
@@ -3741,8 +3741,8 @@ export function toSafeAuthResponse(err: unknown): Response {
 | `createArgon2idHasher` | `function` | `function createArgon2idHasher(params?: Partial<Argon2idParams>): Argon2idPasswordHasher` |
 | `createEventBus` | `function` | `function createEventBus(options?: EventBusOptions): SeaAuthEventBus` |
 | `createMemoryAdapter` | `function` | `function createMemoryAdapter(): CoreDatabaseAdapter` |
-| `defineConfig` | `function` | `function defineConfig<const TPlugins extends readonly AnySeaAuthPlugin[] = readonly AnySeaAuthPlugin[]>(config: SeaAuthConfig<TPlugins>): S…` |
-| `definePlugin` | `function` | `function definePlugin<const TId extends string, TOptions = undefined, TExtension extends Record<string, unknown> = Record<string, unknown>>…` |
+| `defineConfig` | `function` | `function defineConfig<const TPlugins extends readonly AnySeaAuthPlugin[] = readonly AnySeaAuthPlugin[]>(config: SeaAuthConfig<TPlugins>): SeaAuthConfig<TPlugins>` |
+| `definePlugin` | `function` | `function definePlugin<const TId extends string, TOptions = undefined, TExtension extends Record<string, unknown> = Record<string, unknown>>(plugin: SeaAuthPlugin<TId, TOptions, TExtension>): SeaAuthPlugin<TId, TOptions,…` |
 | `ERROR_CATALOG` | `const` | `const ERROR_CATALOG: Readonly<Record<SeaAuthErrorCode, ErrorDescriptor>>` |
 | `extractSessionToken` | `function` | `function extractSessionToken(headers: HeadersInput \| undefined, cookieName: string, allowBearerToken?: boolean): string \| undefined` |
 | `generateCsrfToken` | `function` | `function generateCsrfToken(): string` |
@@ -3832,7 +3832,7 @@ canonical_url: "https://sea-auth.pages.dev/docs/contributing-and-policy"
 markdown_url: "https://sea-auth.pages.dev/docs/contributing-and-policy.md"
 topic_bundle: "https://sea-auth.pages.dev/llms-security.txt"
 api_index: "https://sea-auth.pages.dev/api-index.json"
-estimated_tokens: 1375
+estimated_tokens: 1722
 ---
 # GitHub Sync, Package Release, Contributing & Policy
 
@@ -3853,38 +3853,42 @@ estimated_tokens: 1375
 | License | MIT License (permissive open-source) |
 | Workspace Packages (45) | Core engine, native & serverless Edge DB adapters (D1, Turso, Upstash), ORMs, auth/API-key/JWT/audit/SAML/SCIM/admin plugins, 10 frameworks, client SDK, React/Svelte/Vue hooks, UI kit & CLI |
 | Starter Templates & Benchmarks | 6 turnkey starters under examples/, Phase 10–13 Edge VM harness (25 Edge packages), and isolated benchmarks (`npm run bench`) |
-| Documentation & AI Endpoints | Architecture guides, v1.0.0 migration guide, interactive UI sandbox, API reference, Changelog, and AI agent discovery (/llm.txt, /llm-full.txt) |
-| CI/CD & Live-DB Matrix | GitHub Actions CI, containerized Live-DB CI (Postgres 16, MySQL 8.4, MongoDB 7, Redis 7), Public API Freeze & OWASP suite, SECURITY.md & CONTRIBUTING.md |
+| Documentation & AI-Native Endpoints | Architecture guides, v1.0.0 migration guide (`docs/MIGRATION_V1.md`), in-repo Markdown portal mirrors (`docs/portal/*.md`, `docs/llms/*`), AI Agent Hub (`/ai`), `/llms.txt`, 6 topic bundles (`/llms-*.txt`), `/docs/<slug>.md`, `/packages/<pkg>.md`, `/api-index.json`, `/packages.json`, `/SKILL.md`, `/AGENTS.md`, `/.cursorrules`, and `/CLAUDE.md` |
+| CI/CD & Live-DB Matrix | GitHub Actions CI (`.github/workflows/ci.yml`), containerized Live-DB CI (Postgres 16, MySQL 8.4, MongoDB 7, Redis 7), 2-wave npm staged publishing (`.github/workflows/publish-packages.yml`), Cloudflare Pages deploy, SECURITY.md & CONTRIBUTING.md |
 
-## Automated CI/CD & Topological npm / GitHub Packages Release Pipeline
+## Automated CI/CD & Topological 2-Wave npm / GitHub Packages Release Pipeline
 
-Releases are published directly through GitHub Actions in https://github.com/sea-fr/sea-auth via .github/workflows/publish-packages.yml. To prevent broken dependency chains on npm or GitHub Packages, all 45 workspace packages are built, type-checked, tested, and published in 4 strict topological tiers with provenance attestation.
+Releases are published directly through GitHub Actions in https://github.com/sea-fr/sea-auth via .github/workflows/publish-packages.yml and scripts/publish-packages.mjs. All 45 workspace packages are ordered across 4 strict topological tiers and split into 2 dependency-safe publish waves (Wave 1: 23 packages, Wave 2: 22 packages) to respect npm’s 25-package per 24-hour publication limit, using `npm stage publish` (`--stage --tag latest`) and live registry checks (`--wave remaining`, `--status`) so already-published packages never consume daily quota.
 
-| Publish Tier | Architectural Layer | Workspace Packages |
-| --- | --- | --- |
-| Tier 1 | Core Engine (1) | `sea-auth` |
-| Tier 2 | Core Bridges, Standalone RBAC & Client SDK (4) | `@sea-auth/adapters`, `@sea-auth/http`, `@sea-auth/rbac`, `@sea-auth/client` |
-| Tier 3 | Database Drivers, Serverless Edge DBs, ORMs, Auth/Enterprise Plugins & Reactive Bindings (24) | `@sea-auth/sqlite`, `@sea-auth/postgres`, `@sea-auth/mysql`, `@sea-auth/mongodb`, `@sea-auth/redis`, `@sea-auth/d1`, `@sea-auth/libsql`, `@sea-auth/upstash`, `@sea-auth/drizzle`, `@sea-auth/prisma`, `@sea-auth/oauth`, `@sea-auth/magic-link`, `@sea-auth/otp`, `@sea-auth/two-factor`, `@sea-auth/passkey`, `@sea-auth/api-keys`, `@sea-auth/jwt`, `@sea-auth/audit`, `@sea-auth/saml`, `@sea-auth/scim`, `@sea-auth/admin`, `@sea-auth/react`, `@sea-auth/svelte`, `@sea-auth/vue` |
-| Tier 4 | OAuth Providers, 10 Framework Integrations, UI Kit & CLI (16) | `@sea-auth/google`, `@sea-auth/github`, `@sea-auth/microsoft`, `@sea-auth/facebook`, `@sea-auth/seakit`, `@sea-auth/sveltekit`, `@sea-auth/nextjs`, `@sea-auth/nuxt`, `@sea-auth/hono`, `@sea-auth/elysia`, `@sea-auth/express`, `@sea-auth/fastify`, `@sea-auth/forge-fr`, `@sea-auth/zee`, `@sea-auth/ui`, `@sea-auth/cli` |
+| Wave (npm 24h Quota) | Publish Tier | Architectural Layer | Workspace Packages |
+| --- | --- | --- | --- |
+| Wave 1 (Day 1 · 23 Pkgs ≤ 25) | Tier 1 | Core Engine (1) | `sea-auth` |
+| Wave 1 (Day 1 · 23 Pkgs ≤ 25) | Tier 2 | Core Bridges, Standalone RBAC & Client SDK (4) | `@sea-auth/adapters`, `@sea-auth/http`, `@sea-auth/rbac`, `@sea-auth/client` |
+| Wave 1 (Day 1 · 23 Pkgs ≤ 25) | Tier 3 (Part A) | Native & Serverless Edge DB Drivers, ORMs & Core Auth/Security Plugins (18) | `@sea-auth/sqlite`, `@sea-auth/postgres`, `@sea-auth/mysql`, `@sea-auth/mongodb`, `@sea-auth/redis`, `@sea-auth/d1`, `@sea-auth/libsql`, `@sea-auth/upstash`, `@sea-auth/drizzle`, `@sea-auth/prisma`, `@sea-auth/oauth`, `@sea-auth/magic-link`, `@sea-auth/otp`, `@sea-auth/two-factor`, `@sea-auth/passkey`, `@sea-auth/api-keys`, `@sea-auth/jwt`, `@sea-auth/audit` |
+| Wave 2 (Day 2 / +24h · 22 Pkgs ≤ 25) | Tier 3 (Part B) & Tier 4 | Enterprise SSO/SCIM/Admin, Reactive Hooks, OAuth Providers, 10 Framework Integrations, UI Kit & CLI (22) | `@sea-auth/saml`, `@sea-auth/scim`, `@sea-auth/admin`, `@sea-auth/react`, `@sea-auth/svelte`, `@sea-auth/vue`, `@sea-auth/google`, `@sea-auth/github`, `@sea-auth/microsoft`, `@sea-auth/facebook`, `@sea-auth/seakit`, `@sea-auth/sveltekit`, `@sea-auth/nextjs`, `@sea-auth/nuxt`, `@sea-auth/hono`, `@sea-auth/elysia`, `@sea-auth/express`, `@sea-auth/fastify`, `@sea-auth/forge-fr`, `@sea-auth/zee`, `@sea-auth/ui`, `@sea-auth/cli` |
 
 ```bash
-// File: Build, Verify, Push to GitHub & Publish Packages
-# 1. Verify all 45 packages & run release checks locally
-npm run build:packages && npm run release:check
-npm run release:publish:dry-run
+// File: Build, Sync Docs, Check Live npm Status & Publish Packages
+# 1. Build all 45 packages, regenerate AI-native docs/contracts, and verify release readiness
+npm run build:packages
+npm run generate:ai-docs
+npm run release:check
 
-# 2. Push commits to the official GitHub repository
-git remote add origin https://github.com/sea-fr/sea-auth.git
-git push -u origin main
+# 2. Inspect live npmjs.com publication status across all 45 packages
+npm run release:status
 
-# 3. Create a version tag to trigger npm & GitHub Packages automated publication
-git tag v0.1.0
-git push origin main --tags
+# 3. Dry-run or stage remaining unpublished packages (<= 25 packages per 24h via npm stage publish)
+npm run release:publish:remaining:dry-run
+npm run release:publish:remaining
+
+# 4. Stage public repository payload (packages, docs, SKILL.md, AGENTS.md, .github workflows)
+npm run release:stage-public
 ```
 
-## Contributing & Documentation Guidelines
+## Contributing & Repository-Website Documentation Sync
 
-- Every API documented in the portal must match real TypeScript exports in packages/ and pass compile-time snippet verification (`npm run test`).
+- Every API documented on the website (`https://sea-auth.pages.dev`) and in repository Markdown files (`README.md`, `SKILL.md`, `docs/`, `packages/*/README.md`) is verified against the compiled `.d.ts` declarations of all 45 packages (`npm run test`).
+- Running `npm run generate:ai-docs` (or `npm run build`) automatically synchronizes website documentation with repository artifacts (`SKILL.md`, `docs/llms/*`, `docs/portal/*.md`, `public/docs/*.md`, `public/packages/*.md`, `public/api-index.json`, and `public/packages.json`).
 - Run `npm run build:packages && npm run lint && npm run test && npm run release:check` before opening a pull request on `https://github.com/sea-fr/sea-auth`.
 - See `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, and `docs/GITHUB_SYNC_AND_NPM_PUBLISH_PLAN.md` in the repository root for complete contribution and release instructions.
 

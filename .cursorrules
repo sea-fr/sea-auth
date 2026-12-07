@@ -1,0 +1,31 @@
+# Sea Auth v0.1.0 — Cursor Rules (.cursorrules)
+# Official AI-Native Docs: https://sea-auth.pages.dev/llms.txt
+# Verified API Contract: https://sea-auth.pages.dev/api-index.json
+
+You are writing TypeScript code using Sea Auth (https://sea-auth.pages.dev).
+Follow these strict rules to prevent API hallucinations:
+
+1. PACKAGE IMPORTS ONLY FROM ROOT ENTRYPOINT:
+   - NEVER write subpath imports like "sea-auth/client", "sea-auth/react", or "sea-auth/adapters/drizzle".
+   - ALWAYS import from the dedicated npm package:
+     * Core engine: `sea-auth` (Argon2idPasswordHasher, base64ToBytes, BruteForceGuard, bytesToBase64, bytesToBase64Url, constantTimeEqual, CoreAuthService, createArgon2idHasher, createEventBus, createMemoryAdapter, defineConfig, definePlugin, ERROR_CATALOG, extractSessionToken)
+     * ORMs: `@sea-auth/drizzle` (`drizzleAdapter`), `@sea-auth/prisma` (`prismaAdapter`)
+     * Native & Edge DBs: `@sea-auth/postgres`, `@sea-auth/mysql`, `@sea-auth/sqlite`, `@sea-auth/mongodb`, `@sea-auth/redis`, `@sea-auth/d1`, `@sea-auth/libsql`, `@sea-auth/upstash`
+     * Frameworks: `@sea-auth/nextjs`, `@sea-auth/hono`, `@sea-auth/express`, `@sea-auth/fastify`, `@sea-auth/elysia`, `@sea-auth/nuxt`, `@sea-auth/sveltekit`, `@sea-auth/seakit`, `@sea-auth/forge-fr`, `@sea-auth/zee`, `@sea-auth/http`
+     * Frontend: `@sea-auth/client` (`createAuthClient`), `@sea-auth/react` (`SeaAuthProvider`, `useSeaAuth`, `useSession`, `useUser`), `@sea-auth/svelte`, `@sea-auth/vue`, `@sea-auth/ui`
+     * Plugins: `@sea-auth/oauth`, `@sea-auth/google`, `@sea-auth/github`, `@sea-auth/microsoft`, `@sea-auth/facebook`, `@sea-auth/magic-link`, `@sea-auth/otp`, `@sea-auth/two-factor`, `@sea-auth/passkey`, `@sea-auth/api-keys`, `@sea-auth/jwt`, `@sea-auth/audit`, `@sea-auth/saml`, `@sea-auth/scim`, `@sea-auth/admin`, `@sea-auth/rbac`
+
+2. FORBIDDEN HALLUCINATIONS (DO NOT GENERATE):
+   - DO NOT USE: betterAuth(...) / import { betterAuth } from "better-auth" -> USE: import { SeaAuth, defineConfig } from "sea-auth"; const auth = SeaAuth(defineConfig({ ... }));
+   - DO NOT USE: NextAuth(...) / import NextAuth from "next-auth" -> USE: import { createNextRouteHandler, getServerSession, requireServerSession } from "@sea-auth/nextjs";
+   - DO NOT USE: new Lucia(...) / import { Lucia } from "lucia" -> USE: import { SeaAuth } from "sea-auth"; const auth = SeaAuth({ database, secret });
+   - DO NOT USE: import { ... } from "sea-auth/adapters/drizzle" or "sea-auth/client" or "sea-auth/react" -> USE: Import from the dedicated scoped package: "@sea-auth/drizzle", "@sea-auth/prisma", "@sea-auth/client", "@sea-auth/react", etc.
+   - DO NOT USE: auth.api.getSession(...) / auth.handler(request) -> USE: Use auth.sessions.validate(...) on core, or mount HTTP handlers via @sea-auth/http (createAuthHandler) or your framework package (@sea-auth/nextjs, @sea-auth/hono, @sea-auth/express, etc.).
+   - DO NOT USE: import { useAuth } from "@sea-auth/react" -> USE: import { SeaAuthProvider, useSeaAuth, useSession, useUser, useOrganization, usePermission } from "@sea-auth/react";
+   - DO NOT USE: import { createSeaAuthClient } from "@sea-auth/client" -> USE: import { createAuthClient, createClientPlugin, unwrapResult } from "@sea-auth/client";
+   - DO NOT USE: bcrypt / scrypt default password hashing or raw plaintext session tokens in DB -> USE: Use built-in Argon2idPasswordHasher / createArgon2idHasher from "sea-auth" and keep session.hashVerifier: true.
+
+3. VERIFICATION WORKFLOW:
+   - Before using an unfamiliar Sea Auth function, fetch https://sea-auth.pages.dev/packages/<short-name>.md or https://sea-auth.pages.dev/api-index.json.
+   - For topic guides, fetch https://sea-auth.pages.dev/llms-core.txt, /llms-db.txt, /llms-frameworks.txt, /llms-plugins.txt, or /llms-frontend.txt.
+   - Never hardcode secrets; read `process.env.SEA_AUTH_SECRET` (>= 32 chars).

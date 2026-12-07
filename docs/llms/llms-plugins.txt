@@ -1,0 +1,592 @@
+# Sea Auth — Plugins, Enterprise SSO, API Keys & RBAC (llms-plugins.txt)
+
+> OAuth 2.0/OIDC social providers, Magic Link, Email/Phone OTP, TOTP 2FA, WebAuthn Passkeys, Scoped API Keys, EdDSA/ES256 JWT, Audit Logs, SAML 2.0, SCIM 2.0, Admin Impersonation, and RBAC/ABAC.
+
+- **Canonical URL**: https://sea-auth.pages.dev/llms-plugins.txt
+- **Master Index**: https://sea-auth.pages.dev/llms.txt
+- **Verified 45-Package API Index (JSON)**: https://sea-auth.pages.dev/api-index.json
+- **Included Pages**: 4 (`oauth-and-providers`, `passwordless-and-mfa`, `authorization-rbac`, `api-security-and-audit`)
+- **Estimated Size**: ~7,473 tokens
+
+## Quick Anti-Hallucination Contract
+
+- Never import deep subpaths like `sea-auth/client`, `sea-auth/react`, or `sea-auth/adapters/*`; install the dedicated `@sea-auth/*` package.
+- Never use Better Auth (`betterAuth()`, `auth.api.*`), NextAuth (`NextAuth()`), or Lucia (`new Lucia()`) APIs.
+- Verify any symbol name against https://sea-auth.pages.dev/api-index.json before generating code.
+
+---
+---
+title: "OAuth 2.0, OIDC & Social Providers"
+slug: "oauth-and-providers"
+category: "Plugins"
+version: "0.1.0"
+canonical_url: "https://sea-auth.pages.dev/docs/oauth-and-providers"
+markdown_url: "https://sea-auth.pages.dev/docs/oauth-and-providers.md"
+topic_bundle: "https://sea-auth.pages.dev/llms-plugins.txt"
+api_index: "https://sea-auth.pages.dev/api-index.json"
+package: "@sea-auth/oauth"
+estimated_tokens: 1579
+---
+# OAuth 2.0, OIDC & Social Providers
+
+> Add Google, GitHub, Microsoft, Facebook, or custom OIDC sign-in with mandatory PKCE S256, callback handling, and account linking/unlinking.
+
+- **Canonical URL**: https://sea-auth.pages.dev/docs/oauth-and-providers
+- **Markdown URL**: https://sea-auth.pages.dev/docs/oauth-and-providers.md
+- **Topic Bundle**: https://sea-auth.pages.dev/llms-plugins.txt
+- **Category**: Plugins
+- **Package**: `@sea-auth/oauth`
+- **Package Contract**: https://sea-auth.pages.dev/packages/oauth.md
+
+## 1. Server Configuration & Official Providers
+
+Register oauthPlugin() alongside official provider plugins (@sea-auth/google, @sea-auth/github, @sea-auth/microsoft, @sea-auth/facebook) or custom OAuthProviderConfig entries. Each provider automatically exposes GET /api/auth/oauth/:provider/authorize and GET /api/auth/oauth/:provider/callback.
+
+```ts
+// File: src/auth-oauth.ts
+import { SeaAuth } from 'sea-auth';
+import { oauthPlugin } from '@sea-auth/oauth';
+import { googlePlugin } from '@sea-auth/google';
+import { githubPlugin } from '@sea-auth/github';
+import { microsoftPlugin } from '@sea-auth/microsoft';
+import { facebookPlugin } from '@sea-auth/facebook';
+
+export const auth = SeaAuth({
+  secret: process.env.SEA_AUTH_SECRET!,
+  database: myAdapter, // Must include the canonical sea_auth_accounts repository
+  trustedOrigins: ['https://app.example.com'],
+  plugins: [
+    oauthPlugin({
+      allowVerifiedEmailAutoLink: true, // Only links existing accounts when both emails are verified
+      stateTtlSeconds: 600,
+    }),
+    googlePlugin({
+      clientId: process.env.GOOGLE_CLIENT_ID!,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+      redirectUri: 'https://app.example.com/api/auth/oauth/google/callback',
+    }),
+    githubPlugin({
+      clientId: process.env.GITHUB_CLIENT_ID!,
+      clientSecret: process.env.GITHUB_CLIENT_SECRET!,
+      redirectUri: 'https://app.example.com/api/auth/oauth/github/callback',
+    }),
+    microsoftPlugin({
+      clientId: process.env.MICROSOFT_CLIENT_ID!,
+      clientSecret: process.env.MICROSOFT_CLIENT_SECRET!,
+      tenantId: 'common',
+      redirectUri: 'https://app.example.com/api/auth/oauth/microsoft/callback',
+    }),
+    facebookPlugin({
+      clientId: process.env.FACEBOOK_CLIENT_ID!,
+      clientSecret: process.env.FACEBOOK_CLIENT_SECRET!,
+      redirectUri: 'https://app.example.com/api/auth/oauth/facebook/callback',
+    }),
+  ],
+});
+```
+
+## 2. Browser Redirect, Account Linking & Unlinking
+
+```ts
+// File: src/oauth-usage.ts (Client Redirect & Server Account Management)
+import type { OAuthExtension } from '@sea-auth/oauth';
+import { authClient } from './auth-client';
+import { auth } from './auth-oauth';
+
+// A. In the browser: redirect the user to the PKCE S256 authorization endpoint
+const googleLoginUrl = authClient.oauth.getAuthorizationUrl('google', {
+  redirectTo: '/dashboard',
+});
+// window.location.assign(googleLoginUrl);
+
+// B. On the server: list or unlink linked OAuth accounts for an authenticated user
+const oauth = auth.getExtension<OAuthExtension>('oauth')!;
+
+// List all external accounts linked to a user
+const linkedAccounts = await oauth.listAccounts(currentUserId);
+
+// Explicitly generate an account-linking URL for an already signed-in user
+const linkGoogle = await oauth.createAuthorizationUrl({
+  providerId: 'google',
+  linkUserId: currentUserId,
+  redirectTo: '/settings/accounts',
+});
+
+// Unlink an external provider (safely throws if it is the user's sole sign-in method)
+await oauth.unlinkAccount(currentUserId, 'github', githubAccountId);
+```
+
+## 3. Security Invariants
+
+- PKCE S256 is mandatory on every authorization flow; single-use hashed state and nonce are bound strictly to providerId to block provider mix-up attacks.
+- OIDC ID tokens are verified asymmetrically using Web Crypto JWKS (RS256/ES256/PS256); alg: "none" is unconditionally rejected.
+- Microsoft (@sea-auth/microsoft) supports tenant configuration, and Facebook (@sea-auth/facebook) signs Graph API calls with HMAC-SHA256 appsecret_proof.
+- Account unlinking rejects requests that would lock a user out without a password or another linked provider.
+
+## Verified Exports & Anti-Hallucination Guardrails
+
+- ONLY import symbols that appear in the Verified Exports list or in https://sea-auth.pages.dev/api-index.json.
+- NEVER use subpath imports such as "sea-auth/client", "sea-auth/react", or "sea-auth/adapters/*"; every Sea Auth package exports exclusively from its package root (".").
+- NEVER mix Better Auth (`betterAuth()`, `auth.api.getSession`), NextAuth (`NextAuth()`), or Lucia (`new Lucia()`) APIs into Sea Auth code.
+- For this topic, install and import directly from `@sea-auth/oauth` (v0.1.0).
+- Verified symbols for this page: `assertSafeProviderUrl`, `base64UrlToBytes`, `computePkceChallengeS256`, `createMemoryOAuthStateStore`, `generatePkcePair`, `oauthPlugin`, `verifyOidcIdToken`, `verifyPkceS256`.
+
+### Verified Runtime Exports from `@sea-auth/oauth@0.1.0` (extracted from `.d.ts`)
+
+| Symbol | Kind | Signature |
+| --- | --- | --- |
+| `assertSafeProviderUrl` | `function` | `function assertSafeProviderUrl(rawUrl: string, allowLocalhost?: boolean): URL` |
+| `base64UrlToBytes` | `function` | `function base64UrlToBytes(input: string): Uint8Array` |
+| `computePkceChallengeS256` | `function` | `function computePkceChallengeS256(codeVerifier: string): Promise<string>` |
+| `createMemoryOAuthStateStore` | `function` | `function createMemoryOAuthStateStore(): OAuthStateStore` |
+| `generatePkcePair` | `function` | `function generatePkcePair(): Promise<PkcePair>` |
+| `oauthPlugin` | `function` | `function oauthPlugin(options?: OAuthPluginOptions): SeaAuthPlugin<'oauth', OAuthPluginOptions, OAuthExtension>` |
+| `verifyOidcIdToken` | `function` | `function verifyOidcIdToken(options: VerifyOidcIdTokenOptions): Promise<VerifiedOidcClaims>` |
+| `verifyPkceS256` | `function` | `function verifyPkceS256(codeVerifier: string, expectedChallenge: string): Promise<boolean>` |
+
+---
+
+---
+title: "Magic Link, OTP, Two-Factor & Passkeys"
+slug: "passwordless-and-mfa"
+category: "Plugins"
+version: "0.1.0"
+canonical_url: "https://sea-auth.pages.dev/docs/passwordless-and-mfa"
+markdown_url: "https://sea-auth.pages.dev/docs/passwordless-and-mfa.md"
+topic_bundle: "https://sea-auth.pages.dev/llms-plugins.txt"
+api_index: "https://sea-auth.pages.dev/api-index.json"
+package: "@sea-auth/two-factor"
+estimated_tokens: 2020
+---
+# Magic Link, OTP, Two-Factor & Passkeys
+
+> Complete server configuration and client SDK flows for Magic Links, Email/Phone OTP, RFC 6238 TOTP 2FA with backup codes, and WebAuthn Passkeys.
+
+- **Canonical URL**: https://sea-auth.pages.dev/docs/passwordless-and-mfa
+- **Markdown URL**: https://sea-auth.pages.dev/docs/passwordless-and-mfa.md
+- **Topic Bundle**: https://sea-auth.pages.dev/llms-plugins.txt
+- **Category**: Plugins
+- **Package**: `@sea-auth/two-factor`
+- **Package Contract**: https://sea-auth.pages.dev/packages/two-factor.md
+
+## 1. Magic Link & Email/Phone OTP (Server + Client Flow)
+
+```ts
+// File: src/auth-passwordless.ts
+import { magicLinkPlugin } from '@sea-auth/magic-link';
+import { emailOtpPlugin, phoneOtpPlugin } from '@sea-auth/otp';
+import { authClient } from './auth-client';
+
+// Server plugin registration:
+export const passwordlessPlugins = [
+  magicLinkPlugin({
+    expiresInSeconds: 900,
+    sendMagicLink: async ({ email, token, url }) => {
+      await sendEmail({ to: email, subject: 'Sign in to Acme', text: url });
+    },
+  }),
+  emailOtpPlugin({
+    digits: 6,
+    maxAttempts: 5,
+    sendOtp: async ({ target, code }) => {
+      await sendEmail({ to: target, subject: 'Your verification code', text: code });
+    },
+  }),
+  phoneOtpPlugin({
+    digits: 6,
+    sendOtp: async ({ target, code }) => {
+      await sendSms({ to: target, body: `Your security code is ${code}` });
+    },
+  }),
+];
+
+// Client SDK usage:
+// 1. Request & verify Magic Link
+await authClient.magicLink.request({ email: 'ada@example.com', redirectTo: '/dashboard' });
+await authClient.magicLink.verify({ token: tokenFromUrlQuery });
+
+// 2. Request & verify Email or Phone OTP
+await authClient.otp.sendEmail({ email: 'ada@example.com', purpose: 'sign-in' });
+await authClient.otp.verifyEmail({ email: 'ada@example.com', code: '482910', purpose: 'sign-in' });
+```
+
+## 2. Two-Factor Authentication (TOTP Setup, 2-Step Login & Backup Codes)
+
+@sea-auth/two-factor encrypts TOTP secrets at rest with AES-256-GCM derived from SEA_AUTH_SECRET, prevents same-step replay attacks, and issues 10 single-use SHA-256 hashed backup recovery codes upon confirmation.
+
+```ts
+// File: src/two-factor-flow.ts
+import { twoFactorPlugin, type TwoFactorExtension } from '@sea-auth/two-factor';
+import { authClient } from './auth-client';
+import { auth } from './auth';
+
+// Step A (Authenticated User): Initiate TOTP enrollment -> returns { secret, uri } for QR code
+const setupRes = await authClient.twoFactor.setup();
+// Render setupRes.data.uri as QR code in Authenticator app
+
+// Step B: Confirm first 6-digit code -> enables 2FA and returns 10 single-use backupCodes
+const confirmed = await authClient.twoFactor.verifySetup({ code: '123456' });
+// Display confirmed.data.backupCodes (e.g. ["ABCD-EFGH", ...]) for the user to save
+
+// Step C (Login Challenge): Issue a challengeToken on primary password verification,
+// then verify either a 6-digit TOTP code OR a backup recovery code:
+const twoFactor = auth.getExtension<TwoFactorExtension>('two-factor')!;
+const challenge = await twoFactor.createChallenge(userId);
+
+const sessionRes = await authClient.twoFactor.verify({
+  challengeToken: challenge.challengeToken,
+  code: '123456', // Accepts 6-digit TOTP or backup code "ABCD-EFGH"
+});
+```
+
+## 3. Passkeys (WebAuthn / FIDO2 Registration & Sign-In Ceremony)
+
+@sea-auth/passkey verifies ES256 (-7) and RS256 (-257) Web Crypto signatures, rpIdHash, user presence/verification flags, and monotonic signCount clone detection.
+
+```ts
+// File: src/passkey-flow.ts
+import { passkeyPlugin } from '@sea-auth/passkey';
+import { authClient } from './auth-client';
+
+// Server plugin configuration:
+export const passkey = passkeyPlugin({
+  rpId: 'app.example.com',
+  rpName: 'Acme Cloud',
+  expectedOrigins: ['https://app.example.com'],
+  userVerification: 'preferred',
+});
+
+// Client Registration Ceremony (while signed in):
+// 1. Fetch challenge & PublicKeyCredentialCreationOptions from /api/auth/passkey/register/options
+const regOpts = await authClient.passkey.getRegistrationOptions();
+// 2. Pass options to navigator.credentials.create({ publicKey }) in the browser,
+//    then submit the encoded credential response to /api/auth/passkey/register/verify:
+await authClient.passkey.verifyRegistration({
+  challengeId: regOpts.data?.challengeId,
+  credentialId: encodedCredentialId,
+  publicKeySpki: encodedPublicKeySpki,
+  algorithm: -7, // -7 (ES256) or -257 (RS256)
+  clientDataJSON: encodedClientDataJSON,
+  authenticatorData: encodedAuthenticatorData,
+  deviceName: 'MacBook Touch ID',
+});
+
+// Client Sign-In Ceremony:
+// 1. Fetch assertion challenge from /api/auth/passkey/authenticate/options
+const authOpts = await authClient.passkey.getAuthenticationOptions();
+// 2. Pass to navigator.credentials.get({ publicKey }) and verify to receive a full session cookie:
+await authClient.passkey.verifyAuthentication({
+  challengeId: authOpts.data?.challengeId,
+  credentialId: encodedCredentialId,
+  clientDataJSON: encodedClientDataJSON,
+  authenticatorData: encodedAuthenticatorData,
+  signature: encodedSignature,
+});
+```
+
+## Verified Exports & Anti-Hallucination Guardrails
+
+- ONLY import symbols that appear in the Verified Exports list or in https://sea-auth.pages.dev/api-index.json.
+- NEVER use subpath imports such as "sea-auth/client", "sea-auth/react", or "sea-auth/adapters/*"; every Sea Auth package exports exclusively from its package root (".").
+- NEVER mix Better Auth (`betterAuth()`, `auth.api.getSession`), NextAuth (`NextAuth()`), or Lucia (`new Lucia()`) APIs into Sea Auth code.
+- For this topic, install and import directly from `@sea-auth/two-factor` (v0.1.0).
+- Verified symbols for this page: `buildTotpUri`, `createMemoryTwoFactorStore`, `decodeBase32`, `decryptTotpSecret`, `encodeBase32`, `encryptTotpSecret`, `generateHotp`, `generateTotp`, `generateTotpSecret`, `twoFactorPlugin`, `verifyTotp`.
+
+### Verified Runtime Exports from `@sea-auth/two-factor@0.1.0` (extracted from `.d.ts`)
+
+| Symbol | Kind | Signature |
+| --- | --- | --- |
+| `buildTotpUri` | `function` | `function buildTotpUri(params: { readonly issuer: string; readonly accountName: string; readonly secret: string; readonly digits?: 6 \| 8; readonly period?: number; readonly algorithm?: TotpAlgorithm; }): string` |
+| `createMemoryTwoFactorStore` | `function` | `function createMemoryTwoFactorStore(): TwoFactorStore` |
+| `decodeBase32` | `function` | `function decodeBase32(input: string): Uint8Array` |
+| `decryptTotpSecret` | `function` | `function decryptTotpSecret(ciphertext: string, masterSecret: string): Promise<string>` |
+| `encodeBase32` | `function` | `function encodeBase32(bytes: Uint8Array): string` |
+| `encryptTotpSecret` | `function` | `function encryptTotpSecret(plaintextSecret: string, masterSecret: string): Promise<string>` |
+| `generateHotp` | `function` | `function generateHotp(secretBase32: string, counter: number, options?: { readonly digits?: 6 \| 8; readonly algorithm?: TotpAlgorithm; }): Promise<string>` |
+| `generateTotp` | `function` | `function generateTotp(secretBase32: string, options?: TotpOptions): Promise<{ readonly code: string; readonly step: number; }>` |
+| `generateTotpSecret` | `function` | `function generateTotpSecret(byteLength?: number): string` |
+| `twoFactorPlugin` | `function` | `function twoFactorPlugin(options?: TwoFactorPluginOptions): SeaAuthPlugin<'two-factor', TwoFactorPluginOptions, TwoFactorExtension>` |
+| `verifyTotp` | `function` | `function verifyTotp(secretBase32: string, candidateCode: string, options?: TotpOptions & { readonly window?: number; }): Promise<{ readonly valid: boolean; readonly step?: number; }>` |
+
+---
+
+---
+title: "Authorization, RBAC & Multi-Tenancy"
+slug: "authorization-rbac"
+category: "Plugins"
+version: "0.1.0"
+canonical_url: "https://sea-auth.pages.dev/docs/authorization-rbac"
+markdown_url: "https://sea-auth.pages.dev/docs/authorization-rbac.md"
+topic_bundle: "https://sea-auth.pages.dev/llms-plugins.txt"
+api_index: "https://sea-auth.pages.dev/api-index.json"
+package: "@sea-auth/rbac"
+estimated_tokens: 1557
+---
+# Authorization, RBAC & Multi-Tenancy
+
+> Use @sea-auth/rbac standalone (zero runtime dependencies) or as a full-stack Sea Auth plugin with DAG role inheritance, ABAC policies, organizations, teams, and invitations.
+
+- **Canonical URL**: https://sea-auth.pages.dev/docs/authorization-rbac
+- **Markdown URL**: https://sea-auth.pages.dev/docs/authorization-rbac.md
+- **Topic Bundle**: https://sea-auth.pages.dev/llms-plugins.txt
+- **Category**: Plugins
+- **Package**: `@sea-auth/rbac`
+- **Package Contract**: https://sea-auth.pages.dev/packages/rbac.md
+
+## 1. Standalone Zero-Dependency RBAC & ABAC Policy Engine
+
+```ts
+// File: src/rbac.ts
+import { createRbac, DEFAULT_SAAS_ROLES, defineAccessControl } from '@sea-auth/rbac';
+
+const ac = defineAccessControl({
+  project: ['create', 'read', 'update', 'delete'],
+  billing: ['read', 'manage'],
+} as const);
+
+export const rbac = createRbac({
+  roles: DEFAULT_SAAS_ROLES,
+  policies: [
+    ac.definePolicy({
+      id: 'owner-can-delete',
+      permissions: ['project:delete'],
+      evaluate: ({ userId, resource }) =>
+        resource?.ownerId === userId ? 'allow' : 'abstain',
+    }),
+  ],
+});
+
+// Bridges cleanly to @sea-auth/seakit requirePermission()
+export const permissionChecker = rbac.toSeakitChecker();
+```
+
+## 2. Multi-Tenant Organizations, Teams & Invitations (Server + Client SDK)
+
+When registered via rbacPlugin({ engine: rbac }), Sea Auth exposes multi-tenant organization and permission endpoints (/api/auth/rbac/*) that integrate directly with authClient.rbac:
+
+```ts
+// File: src/rbac-multi-tenant.ts
+import { SeaAuth } from 'sea-auth';
+import { rbacPlugin } from '@sea-auth/rbac';
+import { rbac } from './rbac';
+import { authClient } from './auth-client';
+
+export const auth = SeaAuth({
+  secret: process.env.SEA_AUTH_SECRET!,
+  database: myAdapter,
+  plugins: [rbacPlugin({ engine: rbac })],
+});
+
+// Client SDK multi-tenant operations:
+// 1. Create an organization (creator becomes 'owner' automatically)
+const org = await authClient.rbac.createOrganization({
+  name: 'Acme Engineering',
+  slug: 'acme-eng',
+});
+
+// 2. Add or invite members with rank-ceiling enforcement
+await authClient.rbac.addMember({
+  organizationId: 'org_123',
+  userId: 'usr_456',
+  roles: ['admin'],
+});
+
+// 3. Check fine-grained permission for the active user in an organization
+const check = await authClient.rbac.check({
+  organizationId: 'org_123',
+  permission: 'project:delete',
+});
+```
+
+## 3. Multi-Tenant Security Guarantees
+
+- Circular role inheritance is rejected at initialization via DFS cycle detection.
+- Explicit deny overrides wildcard (*) permissions and policy errors fail closed.
+- Cross-tenant resource and team mismatches are unconditionally denied.
+- Rank ceilings prevent privilege escalation, and the sole organization owner cannot be removed or demoted.
+
+## Verified Exports & Anti-Hallucination Guardrails
+
+- ONLY import symbols that appear in the Verified Exports list or in https://sea-auth.pages.dev/api-index.json.
+- NEVER use subpath imports such as "sea-auth/client", "sea-auth/react", or "sea-auth/adapters/*"; every Sea Auth package exports exclusively from its package root (".").
+- NEVER mix Better Auth (`betterAuth()`, `auth.api.getSession`), NextAuth (`NextAuth()`), or Lucia (`new Lucia()`) APIs into Sea Auth code.
+- For this topic, install and import directly from `@sea-auth/rbac` (v0.1.0).
+- Verified symbols for this page: `compileRoleRegistry`, `createMemoryRbacStore`, `createRbac`, `DEFAULT_SAAS_ROLES`, `DEFAULT_SAAS_STATEMENTS`, `defineAccessControl`, `generateEntityId`, `generateOpaqueToken`, `matchesPermission`, `normalizeSlug`, `parsePermission`, `RbacAuthorizationError` (+5 more in /api-index.json).
+
+### Verified Runtime Exports from `@sea-auth/rbac@0.1.0` (extracted from `.d.ts`)
+
+| Symbol | Kind | Signature |
+| --- | --- | --- |
+| `compileRoleRegistry` | `function` | `function compileRoleRegistry<TPermission extends string>(roles: RoleMap<TPermission>): ReadonlyMap<string, CompiledRole<TPermission>>` |
+| `createMemoryRbacStore` | `function` | `function createMemoryRbacStore(): RbacStore` |
+| `createRbac` | `function` | `function createRbac<TPermission extends string = string>(options?: CreateRbacOptions<TPermission>): RbacEngine<TPermission>` |
+| `DEFAULT_SAAS_ROLES` | `const` | `const DEFAULT_SAAS_ROLES: RoleMap<DefaultSaasPermission>` |
+| `DEFAULT_SAAS_STATEMENTS` | `const` | `const DEFAULT_SAAS_STATEMENTS: { readonly organization: readonly ['read', 'update', 'delete']; readonly member: readonly ['read', 'invite', 'update_role', 'remove']; readonly team: readonly ['create', 'read', 'update', …` |
+| `defineAccessControl` | `function` | `function defineAccessControl<const TStatements extends ResourceStatements>(statements: TStatements): AccessControlBuilder<TStatements>` |
+| `generateEntityId` | `function` | `function generateEntityId(prefix: string): string` |
+| `generateOpaqueToken` | `function` | `function generateOpaqueToken(byteLength?: number): string` |
+| `matchesPermission` | `function` | `function matchesPermission(pattern: string, requested: string): boolean` |
+| `normalizeSlug` | `function` | `function normalizeSlug(raw: string): string` |
+| `parsePermission` | `function` | `function parsePermission(permission: string): ParsedPermission` |
+| `RbacAuthorizationError` | `class` | `class RbacAuthorizationError extends RbacError` |
+| `RbacConfigurationError` | `class` | `class RbacConfigurationError extends RbacError` |
+| `RbacEngine` | `class` | `class RbacEngine <TPermission extends string = string>` |
+| `RbacError` | `class` | `class RbacError extends Error` |
+| `rbacPlugin` | `function` | `function rbacPlugin<TPermission extends string = string>(options?: RbacPluginOptions<TPermission>): SeaAuthPlugin<'rbac', RbacPluginOptions<TPermission>, RbacExtension<TPermission>>` |
+| `sha256HexAsync` | `function` | `function sha256HexAsync(input: string): Promise<string>` |
+
+---
+
+---
+title: "API Keys, JWT / JWKS & Audit Logs"
+slug: "api-security-and-audit"
+category: "Plugins"
+version: "0.1.0"
+canonical_url: "https://sea-auth.pages.dev/docs/api-security-and-audit"
+markdown_url: "https://sea-auth.pages.dev/docs/api-security-and-audit.md"
+topic_bundle: "https://sea-auth.pages.dev/llms-plugins.txt"
+api_index: "https://sea-auth.pages.dev/api-index.json"
+package: "@sea-auth/api-keys"
+estimated_tokens: 1864
+---
+# API Keys, JWT / JWKS & Audit Logs
+
+> Production-hardened machine-to-machine API keys (@sea-auth/api-keys), stateless EdDSA/ES256 JWTs with automatic JWKS rotation (@sea-auth/jwt), and tamper-evident hash-chained security audit logs (@sea-auth/audit).
+
+- **Canonical URL**: https://sea-auth.pages.dev/docs/api-security-and-audit
+- **Markdown URL**: https://sea-auth.pages.dev/docs/api-security-and-audit.md
+- **Topic Bundle**: https://sea-auth.pages.dev/llms-plugins.txt
+- **Category**: Plugins
+- **Package**: `@sea-auth/api-keys`
+- **Package Contract**: https://sea-auth.pages.dev/packages/api-keys.md
+
+## 1. Scoped API Keys & Service Tokens (@sea-auth/api-keys)
+
+apiKeysPlugin issues personal access tokens and service-account credentials with identifiable prefixes (e.g. sa_live_... or sa_svc_...). Plaintext tokens are returned once upon creation and persisted exclusively as SHA-256 digests (keyHash) alongside organization boundaries, per-key sliding-window rate limits, and optional live least-privilege checks via @sea-auth/rbac.
+
+```ts
+// File: src/auth-api-security.ts
+import { SeaAuth } from 'sea-auth';
+import { rbacPlugin } from '@sea-auth/rbac';
+import { apiKeysPlugin, type ApiKeysExtension } from '@sea-auth/api-keys';
+import { jwtPlugin, type JwtExtension } from '@sea-auth/jwt';
+import { auditPlugin, type AuditExtension } from '@sea-auth/audit';
+
+export const auth = SeaAuth({
+  secret: process.env.SEA_AUTH_SECRET!,
+  database: myAdapter,
+  trustedOrigins: ['https://app.example.com'],
+  plugins: [
+    rbacPlugin(),
+    apiKeysPlugin({
+      prefix: 'sa_live_',
+      defaultRateLimitPerMinute: 120,
+      enforceRbac: true,
+    }),
+    jwtPlugin({
+      algorithm: 'EdDSA', // Web Crypto Ed25519 (or 'ES256' P-256)
+      issuer: 'https://auth.example.com',
+      audience: 'api.example.com',
+      accessTokenTtlSeconds: 900,
+    }),
+    auditPlugin({
+      excludeEvents: ['session:refreshed'],
+    }),
+  ],
+});
+
+await auth.init();
+
+// Issue a scoped Personal Access Token for a user in an organization:
+const apiKeys = auth.getExtension<ApiKeysExtension>('api-keys')!;
+const issuedKey = await apiKeys.createKey({
+  name: 'CI Deploy Token',
+  ownerId: 'usr_123',
+  organizationId: 'org_acme',
+  scopes: ['project:read', 'deploy:write'],
+  expiresInSeconds: 60 * 60 * 24 * 30,
+});
+```
+
+| Method & Route (under basePath) | Access | Purpose |
+| --- | --- | --- |
+| GET /api-keys · POST /api-keys | Authenticated session | List or issue SHA-256 hashed personal API keys with prefix & scopes. |
+| POST /api-keys/revoke · POST /api-keys/rotate | Owner-verified session | Revoke a key or atomically rotate into a new secret with remaining TTL. |
+| POST /api-keys/verify | API gateway / bearer | Verify key hash, expiration, revocation, org scope, RBAC permission, and per-key rate limit. |
+
+## 2. Stateless EdDSA/ES256 JWTs & JWKS Auto-Rotation (@sea-auth/jwt)
+
+jwtPlugin issues short-lived compact JWT access tokens signed via Web Crypto EdDSA (Ed25519) or ES256 (P-256) without calling external binaries. Signing keys rotate automatically while keeping previous public keys in /.well-known/jwks.json during the grace window so downstream microservices verify tokens without downtime.
+
+```ts
+// File: src/microservice-jwt-verifier.ts
+import { createRemoteJwksVerifier } from '@sea-auth/jwt';
+
+// Standalone Web Standard verifier safe for Cloudflare Workers, Hono, Next.js Edge, or Node:
+export const verifyAccessToken = createRemoteJwksVerifier({
+  jwksUri: 'https://auth.example.com/api/auth/.well-known/jwks.json',
+  expectedIssuer: 'https://auth.example.com',
+  expectedAudience: 'api.example.com',
+  allowedAlgorithms: ['EdDSA', 'ES256'],
+  cacheTtlSeconds: 300,
+});
+
+// Rejects alg: "none", HMAC key confusion, embedded jwk/jku/x5u headers, and private SSRF URLs:
+const claims = await verifyAccessToken(bearerToken);
+console.log(claims.sub, claims.org_id, claims.scope);
+```
+
+## 3. Tamper-Evident Audit Trail, Webhooks & OpenTelemetry (@sea-auth/audit)
+
+auditPlugin subscribes to SeaAuthEventBus events (sign-ins, failures, password/MFA changes, session revocations, API key mutations, and JWT key rotations), recursively redacts sensitive fields (password, token, secret, apiKey, cookie), and links sequential entries in a SHA-256 cryptographic hash chain verifiable via verifyAuditChain().
+
+```ts
+// File: src/audit-sinks.ts
+import {
+  auditPlugin,
+  createSqlAuditStore,
+  createWebhookAuditSink,
+  verifyAuditChain,
+  type AuditExtension,
+} from '@sea-auth/audit';
+
+export const audit = auditPlugin({
+  // Parameterized SQL persistence (PostgreSQL, MySQL, SQLite)
+  store: createSqlAuditStore(sqlExecutor, 'postgres'),
+  // Optional SSRF-safe HMAC-SHA256 webhook sink (X-Sea-Auth-Signature header)
+  sinks: [
+    createWebhookAuditSink({
+      url: 'https://siem.example.com/webhooks/sea-auth',
+      signingSecret: process.env.AUDIT_WEBHOOK_SECRET!,
+      minSeverity: 'warn',
+    }),
+  ],
+  // OpenTelemetry span instrumentation
+  tracer: otelTracer,
+});
+
+// Verify tamper-evident hash chain integrity at any time:
+// const auditExt = auth.getExtension<AuditExtension>('audit')!;
+// const check = await auditExt.verifyIntegrity();
+```
+
+## Verified Exports & Anti-Hallucination Guardrails
+
+- ONLY import symbols that appear in the Verified Exports list or in https://sea-auth.pages.dev/api-index.json.
+- NEVER use subpath imports such as "sea-auth/client", "sea-auth/react", or "sea-auth/adapters/*"; every Sea Auth package exports exclusively from its package root (".").
+- NEVER mix Better Auth (`betterAuth()`, `auth.api.getSession`), NextAuth (`NextAuth()`), or Lucia (`new Lucia()`) APIs into Sea Auth code.
+- For this topic, install and import directly from `@sea-auth/api-keys` (v0.1.0).
+- Verified symbols for this page: `apiKeysPlugin`, `assertValidPrefix`, `createMemoryApiKeyStore`, `extractApiKeyFromHeaders`, `hasAllApiKeyScopes`, `matchesApiKeyScope`, `normalizeScopes`, `toPublicApiKey`.
+
+### Verified Runtime Exports from `@sea-auth/api-keys@0.1.0` (extracted from `.d.ts`)
+
+| Symbol | Kind | Signature |
+| --- | --- | --- |
+| `apiKeysPlugin` | `function` | `function apiKeysPlugin(options?: ApiKeysPluginOptions): SeaAuthPlugin<'api-keys', ApiKeysPluginOptions, ApiKeysExtension>` |
+| `assertValidPrefix` | `function` | `function assertValidPrefix(prefix: string): string` |
+| `createMemoryApiKeyStore` | `function` | `function createMemoryApiKeyStore(): ApiKeyStore` |
+| `extractApiKeyFromHeaders` | `function` | `function extractApiKeyFromHeaders(input: Request \| Headers, headerNames?: readonly string[]): string \| null` |
+| `hasAllApiKeyScopes` | `function` | `function hasAllApiKeyScopes(grantedScopes: readonly string[], requiredPermissions: readonly string[]): boolean` |
+| `matchesApiKeyScope` | `function` | `function matchesApiKeyScope(grantedScope: string, requiredPermission: string): boolean` |
+| `normalizeScopes` | `function` | `function normalizeScopes(scopes: readonly string[] \| undefined): readonly string[]` |
+| `toPublicApiKey` | `function` | `function toPublicApiKey(record: ApiKeyRecord): PublicApiKeyRecord` |

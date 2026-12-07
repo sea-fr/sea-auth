@@ -12,8 +12,11 @@ All documentation content lives in typed TypeScript modules under `src/website/c
 | --- | --- |
 | `src/website/content/types.ts` | Structured block schema (`paragraph`, `list`, `code`, `table`, `note`, `DocPage`). |
 | `src/website/content/docs-core.ts` | Getting Started, Core Concepts, Authentication Flows, Session Management. |
-| `src/website/content/docs-ecosystem.ts` | Database Adapters, Drizzle ORM, Prisma ORM, OAuth, MFA/Passkeys, RBAC, and all 8 Framework Integrations. |
-| `src/website/content/docs-reference.ts` | Security Guide, Client SDK, CLI, API & Error Reference, Compatibility & FAQ, Contributing & Policy. |
+| `src/website/content/docs-ecosystem.ts` | Database Adapters, Edge & Serverless DBs, Drizzle ORM, Prisma ORM, OAuth, MFA/Passkeys, RBAC, Enterprise SAML/SCIM/Admin, API Keys/JWT/Audit, and all 10 Framework Integrations. |
+| `src/website/content/docs-reference.ts` | Security Guide, Client SDK, CLI, UI Component Kits, API & Error Reference, Compatibility & FAQ, Contributing & Policy, Changelog. |
+| `src/website/content/ai-guardrails.ts` | Global and per-page anti-hallucination rules (`GLOBAL_FORBIDDEN_APIS`, `PAGE_AI_METADATA`), plus `TOPIC_BUNDLES`. |
+| `src/website/content/llms.ts` | Generates `/llms.txt`, `/llms-full.txt`, 6 `/llms-*.txt` topic bundles, `/docs/<slug>.md`, `/packages/<pkg>.md`, `SKILL.md`, `AGENTS.md`, `.cursorrules`, and `CLAUDE.md`. |
+| `src/website/content/generated-api-index.ts` | Auto-generated TypeScript module containing all 45 package `.d.ts` symbol contracts (`794` symbols) and token metrics. |
 | `src/website/content/index.ts` | Aggregates `ALL_DOC_PAGES`, generates sidebar groups (`DOCS_NAV`), and powers `searchDocs()`. |
 
 ---
@@ -23,20 +26,22 @@ All documentation content lives in typed TypeScript modules under `src/website/c
 1. **Document only verified exports**: Every package name, function name, option property, and CLI flag documented in `src/website/` must exist in the corresponding package under `packages/`.
 2. **Keep `src/website/` decoupled**: Never add runtime imports from `sea-auth`, `@sea-auth/*`, or `packages/*` inside `src/website/`. This guarantees the static website remains fast and independent of runtime engine internals.
 3. **No raw HTML injection**: Never use `dangerouslySetInnerHTML`. Use structured `DocBlock` nodes and inline backticks (`` `symbol` ``) rendered safely via React JSX.
-4. **Keep `sitemap.xml` synchronized**: Whenever you add or rename a documentation page slug, update `public/sitemap.xml`. The automated test in `tests/docs-examples.test.ts` enforces 100% slug parity.
-5. **Mark unimplemented roadmap items honestly**: Any Phase 8 work (such as formal benchmarks, CI/CD release automation, or future `v1.0.0` changelog entries) must be clearly labeled as planned until implemented.
+4. **Synchronize AI-native artifacts & repo mirrors**: Whenever you edit documentation or package exports, run `npm run generate:ai-docs`. This automatically updates `public/` (`sitemap.xml`, `llms.txt`, `api-index.json`, `packages.json`, `/docs/*.md`, `/packages/*.md`), root `SKILL.md`, and the in-repository mirrors under `docs/llms/*` and `docs/portal/*.md`.
 
 ---
 
 ## 3. Adding a New Documentation Page
 
 1. Add a new `DocPage` entry in the appropriate file (`docs-core.ts`, `docs-ecosystem.ts`, or `docs-reference.ts`) with a unique URL `slug`, `category`, `title`, `description`, `apiSymbols`, and `sections`.
-2. Add the corresponding `<url><loc>https://sea-auth.dev/docs/<slug></loc></url>` entry in `public/sitemap.xml`.
-3. If introducing new API examples, add compile-time and runtime assertions in `tests/docs-examples.test.ts`.
-4. Run verification before opening a pull request:
+2. Register the page slug in `TOPIC_BUNDLES` and `PAGE_AI_METADATA` inside `src/website/content/ai-guardrails.ts`.
+3. Run `npm run generate:ai-docs` to generate `public/docs/<slug>.md`, `docs/portal/<slug>.md`, and the `<url><loc>https://sea-auth.pages.dev/docs/<slug></loc></url>` entry in `public/sitemap.xml`.
+4. If introducing new API examples, add compile-time and runtime assertions in `tests/docs-examples.test.ts` and `tests/ai-native-docs.test.ts`.
+5. Run verification before opening a pull request:
 
 ```bash
+npm run generate:ai-docs
 npm run test
 npm run lint
 npm run build
 ```
+

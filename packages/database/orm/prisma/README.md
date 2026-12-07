@@ -15,12 +15,12 @@ npm install -D prisma
 
 ```ts
 import { PrismaClient } from '@prisma/client';
-import { createSeaAuth } from 'sea-auth';
+import { SeaAuth } from 'sea-auth';
 import { prismaAdapter } from '@sea-auth/prisma';
 
 const prisma = new PrismaClient();
 
-export const auth = createSeaAuth({
+export const auth = SeaAuth({
   secret: process.env.SEA_AUTH_SECRET!,
   database: prismaAdapter(prisma, {
     provider: 'postgres', // 'postgres' | 'mysql' | 'sqlite' | 'mongodb'

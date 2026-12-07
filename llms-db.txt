@@ -1,0 +1,474 @@
+# Sea Auth — Databases, Edge Adapters & ORMs (llms-db.txt)
+
+> Database Abstraction Layer, Native SQL/NoSQL drivers (Postgres, MySQL, SQLite, MongoDB, Redis), Edge/Serverless adapters (D1, Turso libSQL, Upstash), Drizzle ORM, and Prisma ORM.
+
+- **Canonical URL**: https://sea-auth.pages.dev/llms-db.txt
+- **Master Index**: https://sea-auth.pages.dev/llms.txt
+- **Verified 45-Package API Index (JSON)**: https://sea-auth.pages.dev/api-index.json
+- **Included Pages**: 5 (`database-overview`, `native-drivers`, `edge-and-serverless-databases`, `drizzle-orm`, `prisma-orm`)
+- **Estimated Size**: ~6,695 tokens
+
+## Quick Anti-Hallucination Contract
+
+- Never import deep subpaths like `sea-auth/client`, `sea-auth/react`, or `sea-auth/adapters/*`; install the dedicated `@sea-auth/*` package.
+- Never use Better Auth (`betterAuth()`, `auth.api.*`), NextAuth (`NextAuth()`), or Lucia (`new Lucia()`) APIs.
+- Verify any symbol name against https://sea-auth.pages.dev/api-index.json before generating code.
+
+---
+---
+title: "Database Abstraction Layer"
+slug: "database-overview"
+category: "Database"
+version: "0.1.0"
+canonical_url: "https://sea-auth.pages.dev/docs/database-overview"
+markdown_url: "https://sea-auth.pages.dev/docs/database-overview.md"
+topic_bundle: "https://sea-auth.pages.dev/llms-db.txt"
+api_index: "https://sea-auth.pages.dev/api-index.json"
+package: "@sea-auth/adapters"
+estimated_tokens: 1806
+---
+# Database Abstraction Layer
+
+> Use Sea Auth with native database drivers, Drizzle ORM, or Prisma ORM through a single consistent CoreDatabaseAdapter contract.
+
+- **Canonical URL**: https://sea-auth.pages.dev/docs/database-overview
+- **Markdown URL**: https://sea-auth.pages.dev/docs/database-overview.md
+- **Topic Bundle**: https://sea-auth.pages.dev/llms-db.txt
+- **Category**: Database
+- **Package**: `@sea-auth/adapters`
+- **Package Contract**: https://sea-auth.pages.dev/packages/adapters.md
+
+## Three Supported Database Approaches
+
+Sea Auth separates persistence from authentication through CoreDatabaseAdapter. Choose the access pattern that matches your application without changing a single line of auth logic:
+
+| Approach | Packages | Supported Engines |
+| --- | --- | --- |
+| Native Drivers | @sea-auth/{postgres,mysql,sqlite,mongodb,redis} | PostgreSQL, MySQL/MariaDB, SQLite, MongoDB, Redis |
+| Edge & Serverless | @sea-auth/{d1,libsql,upstash} | Cloudflare D1, Turso / libSQL, Upstash Redis HTTP REST |
+| Drizzle ORM | @sea-auth/drizzle | PostgreSQL, MySQL, SQLite |
+| Prisma ORM (v5 / v6) | @sea-auth/prisma | PostgreSQL, MySQL, SQLite, MongoDB |
+
+## Canonical Schema Tables
+
+- sea_auth_users: primary user record, normalized email uniqueness, Argon2id password hash, verification state, JSON metadata.
+- sea_auth_sessions: SHA-256 token hash, sliding & absolute expiration, IP/user-agent/device metadata.
+- sea_auth_verification_tokens: single-use hashed email verification and password reset tokens.
+- sea_auth_accounts: linked OAuth / external provider accounts (optional repository used by @sea-auth/oauth).
+
+## Verified Exports & Anti-Hallucination Guardrails
+
+- ONLY import symbols that appear in the Verified Exports list or in https://sea-auth.pages.dev/api-index.json.
+- NEVER use subpath imports such as "sea-auth/client", "sea-auth/react", or "sea-auth/adapters/*"; every Sea Auth package exports exclusively from its package root (".").
+- NEVER mix Better Auth (`betterAuth()`, `auth.api.getSession`), NextAuth (`NextAuth()`), or Lucia (`new Lucia()`) APIs into Sea Auth code.
+- For this topic, install and import directly from `@sea-auth/adapters` (v0.1.0).
+- Verified symbols for this page: `ACCOUNT_DEFAULT_FIELDS`, `assertSafeSqlIdentifier`, `assertStrictString`, `CORE_TABLES`, `generateCoreSqlMigrations`, `generateCreateTableSql`, `generateDrizzleSchema`, `generateMigrationsTableSql`, `generatePrismaSchema`, `mapCanonicalToExternal`, `mapExternalToAccount`, `mapExternalToSession` (+20 more in /api-index.json).
+
+### Verified Runtime Exports from `@sea-auth/adapters@0.1.0` (extracted from `.d.ts`)
+
+| Symbol | Kind | Signature |
+| --- | --- | --- |
+| `ACCOUNT_DEFAULT_FIELDS` | `const` | `const ACCOUNT_DEFAULT_FIELDS: FieldMap<AccountFieldKey>` |
+| `assertSafeSqlIdentifier` | `function` | `function assertSafeSqlIdentifier(value: string, label: string): string` |
+| `assertStrictString` | `function` | `function assertStrictString(value: unknown, fieldName: string): string` |
+| `CORE_TABLES` | `const` | `const CORE_TABLES: readonly SchemaTableDefinition[]` |
+| `generateCoreSqlMigrations` | `function` | `function generateCoreSqlMigrations(dialect: SqlDialect, options?: TableNameOptions, extraTables?: readonly SchemaTableDefinition[]): readonly MigrationDefinition[]` |
+| `generateCreateTableSql` | `function` | `function generateCreateTableSql(dialect: SqlDialect, table: SchemaTableDefinition, tables: ResolvedTableNames): readonly string[]` |
+| `generateDrizzleSchema` | `function` | `function generateDrizzleSchema(options: DrizzleSchemaGeneratorOptions): GeneratedSchemaResult` |
+| `generateMigrationsTableSql` | `function` | `function generateMigrationsTableSql(dialect: SqlDialect, tables: ResolvedTableNames): string` |
+| `generatePrismaSchema` | `function` | `function generatePrismaSchema(options: PrismaSchemaGeneratorOptions): GeneratedPrismaSchemaResult` |
+| `mapCanonicalToExternal` | `function` | `function mapCanonicalToExternal<TKeys extends string>(values: Partial<Record<TKeys, unknown>>, fieldMap: FieldMap<TKeys>): Record<string, unknown>` |
+| `mapExternalToAccount` | `function` | `function mapExternalToAccount(raw: Readonly<Record<string, unknown>>, fields: FieldMap<AccountFieldKey>): AccountRecord` |
+| `mapExternalToSession` | `function` | `function mapExternalToSession(raw: Readonly<Record<string, unknown>>, fields: FieldMap<SessionFieldKey>): SessionRecord` |
+| `mapExternalToUser` | `function` | `function mapExternalToUser(raw: Readonly<Record<string, unknown>>, fields: FieldMap<UserFieldKey>): UserRecord` |
+| `mapExternalToVerification` | `function` | `function mapExternalToVerification(raw: Readonly<Record<string, unknown>>, fields: FieldMap<VerificationFieldKey>): VerificationTokenRecord` |
+| `mapSessionRow` | `function` | `function mapSessionRow(row: Readonly<Record<string, unknown>>): SessionRecord` |
+| `mapUserRow` | `function` | `function mapUserRow(row: Readonly<Record<string, unknown>>): UserRecord` |
+| `mapVerificationTokenRow` | `function` | `function mapVerificationTokenRow(row: Readonly<Record<string, unknown>>): VerificationTokenRecord` |
+| `mergeDrizzleSchema` | `function` | `function mergeDrizzleSchema(existingSource: string, options: SchemaMergeOptions): GeneratedSchemaResult` |
+| `mergePrismaSchema` | `function` | `function mergePrismaSchema(existingSource: string, options: PrismaSchemaMergeOptions): GeneratedPrismaSchemaResult` |
+| `parseJsonColumn` | `function` | `function parseJsonColumn<T>(value: unknown): T \| null` |
+| `resolveAllFieldMaps` | `function` | `function resolveAllFieldMaps(options?: OrmFieldMappingOptions): ResolvedOrmFieldMaps` |
+| `resolveModelFieldMap` | `function` | `function resolveModelFieldMap<TKeys extends string>(modelName: string, defaults: FieldMap<TKeys>, overrides?: Partial<Record<TKeys, string>>): FieldMap<TKeys>` |
+| `resolveTableNames` | `function` | `function resolveTableNames(options?: TableNameOptions): ResolvedTableNames` |
+| `serializeJsonColumn` | `function` | `function serializeJsonColumn(value: unknown): string \| null` |
+| `SESSION_DEFAULT_FIELDS` | `const` | `const SESSION_DEFAULT_FIELDS: FieldMap<SessionFieldKey>` |
+| `SqlMigrationRunner` | `class` | `class SqlMigrationRunner` |
+| `toBoolean` | `function` | `function toBoolean(value: unknown): boolean` |
+| `toDate` | `function` | `function toDate(value: unknown): Date` |
+| `toNullableDate` | `function` | `function toNullableDate(value: unknown): Date \| null` |
+| `USER_DEFAULT_FIELDS` | `const` | `const USER_DEFAULT_FIELDS: FieldMap<UserFieldKey>` |
+| `validatePrismaSchemaSyntax` | `function` | `function validatePrismaSchemaSyntax(schema: string): { readonly valid: boolean; readonly errors: readonly string[]; }` |
+| `VERIFICATION_DEFAULT_FIELDS` | `const` | `const VERIFICATION_DEFAULT_FIELDS: FieldMap<VerificationFieldKey>` |
+
+---
+
+---
+title: "Native Database Drivers & Redis"
+slug: "native-drivers"
+category: "Database"
+version: "0.1.0"
+canonical_url: "https://sea-auth.pages.dev/docs/native-drivers"
+markdown_url: "https://sea-auth.pages.dev/docs/native-drivers.md"
+topic_bundle: "https://sea-auth.pages.dev/llms-db.txt"
+api_index: "https://sea-auth.pages.dev/api-index.json"
+package: "@sea-auth/postgres"
+estimated_tokens: 749
+---
+# Native Database Drivers & Redis
+
+> Configure PostgreSQL, MySQL, SQLite, MongoDB, and Redis hybrid session storage with parameterized queries and transactions.
+
+- **Canonical URL**: https://sea-auth.pages.dev/docs/native-drivers
+- **Markdown URL**: https://sea-auth.pages.dev/docs/native-drivers.md
+- **Topic Bundle**: https://sea-auth.pages.dev/llms-db.txt
+- **Category**: Database
+- **Package**: `@sea-auth/postgres`
+- **Package Contract**: https://sea-auth.pages.dev/packages/postgres.md
+
+## PostgreSQL & SQLite
+
+```ts
+// File: src/db/native.ts
+import { Pool } from 'pg';
+import { SeaAuth } from 'sea-auth';
+import { createPostgresAdapter } from '@sea-auth/postgres';
+import { createSqliteAdapter } from '@sea-auth/sqlite';
+
+// PostgreSQL (compatible with pg, Neon, PGlite)
+const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+const pgAdapter = createPostgresAdapter({ pool });
+
+// SQLite (compatible with Node built-in node:sqlite, better-sqlite3, bun:sqlite)
+// const sqliteAdapter = createSqliteAdapter({ db: sqliteInstance });
+
+export const auth = SeaAuth({
+  secret: process.env.SEA_AUTH_SECRET!,
+  database: pgAdapter,
+});
+```
+
+## MySQL, MongoDB & Hybrid Redis
+
+```ts
+// File: src/db/hybrid-redis.ts
+import { createMySqlAdapter } from '@sea-auth/mysql';
+import { createMongoAdapter } from '@sea-auth/mongodb';
+import { createHybridRedisAdapter, createRedisRateLimitStore } from '@sea-auth/redis';
+
+// Keep durable users/tokens in PostgreSQL/MySQL while storing hot sessions in Redis
+const hybridDb = createHybridRedisAdapter({
+  primary: pgAdapter,
+  redis: redisClient,
+});
+
+// Distributed rate limiting across app instances
+const rateLimitStore = createRedisRateLimitStore({ redis: redisClient });
+```
+
+> **Migration ownership for native SQL drivers**: Use SqlMigrationRunner from @sea-auth/adapters or run `npx sea-auth migrate --dialect postgres --action sql` to export deterministic SQL DDL migrations.
+
+## Verified Exports & Anti-Hallucination Guardrails
+
+- ONLY import symbols that appear in the Verified Exports list or in https://sea-auth.pages.dev/api-index.json.
+- NEVER use subpath imports such as "sea-auth/client", "sea-auth/react", or "sea-auth/adapters/*"; every Sea Auth package exports exclusively from its package root (".").
+- NEVER mix Better Auth (`betterAuth()`, `auth.api.getSession`), NextAuth (`NextAuth()`), or Lucia (`new Lucia()`) APIs into Sea Auth code.
+- For this topic, install and import directly from `@sea-auth/postgres` (v0.1.0).
+- Verified symbols for this page: `createPostgresAdapter`.
+
+### Verified Runtime Exports from `@sea-auth/postgres@0.1.0` (extracted from `.d.ts`)
+
+| Symbol | Kind | Signature |
+| --- | --- | --- |
+| `createPostgresAdapter` | `function` | `function createPostgresAdapter(pool: PgPoolLike, options?: PostgresAdapterOptions): PostgresDatabaseAdapter` |
+
+---
+
+---
+title: "Edge & Serverless Databases (D1, Turso, Upstash)"
+slug: "edge-and-serverless-databases"
+category: "Database"
+version: "0.1.0"
+canonical_url: "https://sea-auth.pages.dev/docs/edge-and-serverless-databases"
+markdown_url: "https://sea-auth.pages.dev/docs/edge-and-serverless-databases.md"
+topic_bundle: "https://sea-auth.pages.dev/llms-db.txt"
+api_index: "https://sea-auth.pages.dev/api-index.json"
+package: "@sea-auth/d1"
+estimated_tokens: 1374
+---
+# Edge & Serverless Databases (D1, Turso, Upstash)
+
+> Deploy Sea Auth across Cloudflare Workers, Vercel Edge, Deno, and Bun using 25 Web Standard Edge packages alongside Cloudflare D1, Turso/libSQL, and HTTP-based Upstash Redis REST.
+
+- **Canonical URL**: https://sea-auth.pages.dev/docs/edge-and-serverless-databases
+- **Markdown URL**: https://sea-auth.pages.dev/docs/edge-and-serverless-databases.md
+- **Topic Bundle**: https://sea-auth.pages.dev/llms-db.txt
+- **Category**: Database
+- **Package**: `@sea-auth/d1`
+- **Package Contract**: https://sea-auth.pages.dev/packages/d1.md
+
+## 1. Web Standard Edge Runtime Compatibility
+
+All 25 Edge-targeted packages (sea-auth, @sea-auth/adapters, @sea-auth/http, @sea-auth/hono, @sea-auth/seakit, @sea-auth/oauth + provider plugins, @sea-auth/magic-link, @sea-auth/otp, @sea-auth/two-factor, @sea-auth/passkey, @sea-auth/api-keys, @sea-auth/jwt, @sea-auth/audit, @sea-auth/saml, @sea-auth/scim, @sea-auth/admin, @sea-auth/rbac, @sea-auth/client, and the 3 serverless adapters) use pure Web Crypto and Web Standard Fetch APIs with zero node:* built-in imports, zero Node Buffer globals, and zero process lookups.
+
+| Adapter Package | Target Platform | Transport & Atomic Guarantees |
+| --- | --- | --- |
+| @sea-auth/d1 | Cloudflare Workers / Cloudflare Pages D1 | Native D1Database prepared statements (.prepare().bind()), .batch() atomic execution, SqlMigrationRunner DDL |
+| @sea-auth/libsql | Turso / libSQL (HTTP, WebSocket, Embedded Replicas) | Works with @libsql/client and @libsql/client/web, interactive transaction("write"), PRAGMA foreign_keys, replica .sync() |
+| @sea-auth/upstash | Upstash Redis REST (Workers / Vercel Edge / Deno) | Pure Web Standard fetch() REST client + .pipeline() with zero TCP sockets, session repository, and distributed RateLimitStore |
+
+## 2. Cloudflare D1 Adapter (@sea-auth/d1)
+
+```ts
+// File: src/worker.ts (Hono + Cloudflare D1 + Upstash Rate Limiter)
+import { Hono } from 'hono';
+import { SeaAuth } from 'sea-auth';
+import { createD1Adapter } from '@sea-auth/d1';
+import { createHonoAuthHandler, createHonoAuthMiddleware, requireHonoAuth } from '@sea-auth/hono';
+import { createUpstashRedisClient, createUpstashRateLimitStore } from '@sea-auth/upstash';
+
+type Env = {
+  DB: D1Database;
+  SEA_AUTH_SECRET: string;
+  UPSTASH_REDIS_REST_URL: string;
+  UPSTASH_REDIS_REST_TOKEN: string;
+};
+
+const app = new Hono<{ Bindings: Env }>();
+
+function buildAuth(env: Env) {
+  const upstash = createUpstashRedisClient({
+    url: env.UPSTASH_REDIS_REST_URL,
+    token: env.UPSTASH_REDIS_REST_TOKEN,
+  });
+
+  return SeaAuth({
+    secret: env.SEA_AUTH_SECRET,
+    trustedOrigins: ['https://app.example.com'],
+    database: createD1Adapter(env.DB, { autoMigrate: true }),
+    rateLimit: {
+      store: createUpstashRateLimitStore(upstash),
+    },
+  });
+}
+
+app.use('*', async (c, next) => createHonoAuthMiddleware(buildAuth(c.env))(c, next));
+app.all('/api/auth/*', (c) => createHonoAuthHandler(buildAuth(c.env))(c));
+app.get('/api/me', requireHonoAuth(), (c) => c.json({ user: c.get('seaAuthUser') }));
+
+export default app;
+```
+
+## 3. Turso / libSQL & Hybrid Upstash Sessions
+
+```ts
+// File: src/edge-db.ts (@sea-auth/libsql + @sea-auth/upstash)
+import { createClient } from '@libsql/client/web';
+import { createLibSqlAdapter } from '@sea-auth/libsql';
+import {
+  createUpstashRedisClient,
+  createHybridUpstashAdapter,
+} from '@sea-auth/upstash';
+
+// 1. Connect to remote Turso database over HTTPS Web Standard transport
+const libsqlClient = createClient({
+  url: process.env.TURSO_DATABASE_URL!,
+  authToken: process.env.TURSO_AUTH_TOKEN!,
+});
+const primaryDb = createLibSqlAdapter(libsqlClient, {
+  enableForeignKeys: true,
+  autoMigrate: true,
+});
+
+// 2. Accelerate global Edge session reads with Upstash Redis REST
+const upstashRedis = createUpstashRedisClient({
+  url: process.env.UPSTASH_REDIS_REST_URL!,
+  token: process.env.UPSTASH_REDIS_REST_TOKEN!,
+});
+
+export const edgeDatabase = createHybridUpstashAdapter(primaryDb, upstashRedis, {
+  keyPrefix: 'sea_auth:',
+});
+```
+
+> **Edge Runtime Verification Guarantee**: tests/edge-compatibility.test.ts continuously bundles all 25 Edge packages via esbuild platform: "neutral" and runs end-to-end SeaAuth + Hono + D1 + Upstash + OAuth PKCE S256 smoke tests inside a strict vm sandbox stripped of Buffer, process, and require.
+
+## Verified Exports & Anti-Hallucination Guardrails
+
+- ONLY import symbols that appear in the Verified Exports list or in https://sea-auth.pages.dev/api-index.json.
+- NEVER use subpath imports such as "sea-auth/client", "sea-auth/react", or "sea-auth/adapters/*"; every Sea Auth package exports exclusively from its package root (".").
+- NEVER mix Better Auth (`betterAuth()`, `auth.api.getSession`), NextAuth (`NextAuth()`), or Lucia (`new Lucia()`) APIs into Sea Auth code.
+- For this topic, install and import directly from `@sea-auth/d1` (v0.1.0).
+- Verified symbols for this page: `createD1Adapter`.
+
+### Verified Runtime Exports from `@sea-auth/d1@0.1.0` (extracted from `.d.ts`)
+
+| Symbol | Kind | Signature |
+| --- | --- | --- |
+| `createD1Adapter` | `function` | `function createD1Adapter(db: D1DatabaseLike, options?: D1AdapterOptions): D1DatabaseAdapter` |
+
+---
+
+---
+title: "Drizzle ORM Integration"
+slug: "drizzle-orm"
+category: "ORM Integrations"
+version: "0.1.0"
+canonical_url: "https://sea-auth.pages.dev/docs/drizzle-orm"
+markdown_url: "https://sea-auth.pages.dev/docs/drizzle-orm.md"
+topic_bundle: "https://sea-auth.pages.dev/llms-db.txt"
+api_index: "https://sea-auth.pages.dev/api-index.json"
+package: "@sea-auth/drizzle"
+estimated_tokens: 1063
+---
+# Drizzle ORM Integration
+
+> Reuse your existing Drizzle db instance with PostgreSQL, MySQL, or SQLite, custom table/field mapping, native transactions, and Drizzle Kit migrations.
+
+- **Canonical URL**: https://sea-auth.pages.dev/docs/drizzle-orm
+- **Markdown URL**: https://sea-auth.pages.dev/docs/drizzle-orm.md
+- **Topic Bundle**: https://sea-auth.pages.dev/llms-db.txt
+- **Category**: ORM Integrations
+- **Package**: `@sea-auth/drizzle`
+- **Package Contract**: https://sea-auth.pages.dev/packages/drizzle.md
+
+## Installation & Schema Generation
+
+```bash
+// File: Terminal
+npm install sea-auth @sea-auth/drizzle drizzle-orm
+npx sea-auth generate --orm drizzle --provider postgres --out src/db/auth-schema.ts
+```
+
+The CLI merge-safely appends missing Sea Auth tables into an existing Drizzle schema file without overwriting your application tables.
+
+## Adapter Initialization & Custom Table Mapping
+
+```ts
+// File: src/auth.ts
+import { SeaAuth } from 'sea-auth';
+import { drizzleAdapter } from '@sea-auth/drizzle';
+import { db } from './db';
+import { users, sessions, verificationTokens, accounts } from './db/auth-schema';
+
+export const auth = SeaAuth({
+  secret: process.env.SEA_AUTH_SECRET!,
+  database: drizzleAdapter(db, {
+    provider: 'pg', // 'pg' | 'mysql' | 'sqlite'
+    schema: {
+      users,
+      sessions,
+      verificationTokens,
+      accounts,
+    },
+  }),
+});
+```
+
+> **Migration ownership (Drizzle Kit)**: When using @sea-auth/drizzle, Drizzle Kit owns all database migrations (`drizzle-kit generate` / `drizzle-kit migrate`). Do not run Sea Auth native SQL migrations against Drizzle-managed tables.
+
+## Verified Exports & Anti-Hallucination Guardrails
+
+- ONLY import symbols that appear in the Verified Exports list or in https://sea-auth.pages.dev/api-index.json.
+- NEVER use subpath imports such as "sea-auth/client", "sea-auth/react", or "sea-auth/adapters/*"; every Sea Auth package exports exclusively from its package root (".").
+- NEVER mix Better Auth (`betterAuth()`, `auth.api.getSession`), NextAuth (`NextAuth()`), or Lucia (`new Lucia()`) APIs into Sea Auth code.
+- For this topic, install and import directly from `@sea-auth/drizzle` (v0.1.0).
+- Verified symbols for this page: `drizzleAdapter`, `executeDrizzleTransaction`, `generateDrizzleSchema`, `getDrizzleColumn`, `getDrizzleDialectCapabilities`, `isDrizzleUniqueConstraintError`, `mergeDrizzleSchema`, `resolveDrizzleMapping`, `wrapDrizzleError`.
+- Import `drizzleAdapter` from `@sea-auth/drizzle` and `prismaAdapter` from `@sea-auth/prisma` (NOT from `sea-auth`).
+
+### Verified Runtime Exports from `@sea-auth/drizzle@0.1.0` (extracted from `.d.ts`)
+
+| Symbol | Kind | Signature |
+| --- | --- | --- |
+| `drizzleAdapter` | `function` | `function drizzleAdapter<TDb extends DrizzleDbLike, TSchema extends Record<string, unknown> = Record<string, unknown>, TUser extends DrizzleTableLike = DrizzleTableLike, TSession extends DrizzleTableLike = DrizzleTableLi…` |
+| `executeDrizzleTransaction` | `function` | `function executeDrizzleTransaction<T>(db: DrizzleDbLike, provider: DrizzleProvider, createTxAdapter: (txDb: DrizzleDbLike) => CoreDatabaseAdapter, fn: (tx: CoreDatabaseAdapter) => Promise<T>): Promise<T>` |
+| `generateDrizzleSchema` | `unknown` | `export generateDrizzleSchema` |
+| `getDrizzleColumn` | `function` | `function getDrizzleColumn(table: DrizzleTableLike, fieldName: string, modelName: string): Column` |
+| `getDrizzleDialectCapabilities` | `function` | `function getDrizzleDialectCapabilities(provider: DrizzleProvider): DrizzleDialectCapabilities` |
+| `isDrizzleUniqueConstraintError` | `function` | `function isDrizzleUniqueConstraintError(err: unknown, provider: DrizzleProvider): boolean` |
+| `mergeDrizzleSchema` | `unknown` | `export mergeDrizzleSchema` |
+| `resolveDrizzleMapping` | `function` | `function resolveDrizzleMapping(options: DrizzleAdapterOptions): ResolvedDrizzleMapping` |
+| `wrapDrizzleError` | `function` | `function wrapDrizzleError(err: unknown, provider: DrizzleProvider, context: string): never` |
+
+---
+
+---
+title: "Prisma ORM Integration"
+slug: "prisma-orm"
+category: "ORM Integrations"
+version: "0.1.0"
+canonical_url: "https://sea-auth.pages.dev/docs/prisma-orm"
+markdown_url: "https://sea-auth.pages.dev/docs/prisma-orm.md"
+topic_bundle: "https://sea-auth.pages.dev/llms-db.txt"
+api_index: "https://sea-auth.pages.dev/api-index.json"
+package: "@sea-auth/prisma"
+estimated_tokens: 1159
+---
+# Prisma ORM Integration
+
+> Connect Sea Auth to your existing PrismaClient across PostgreSQL, MySQL, SQLite, and MongoDB with Prisma Migrate ownership.
+
+- **Canonical URL**: https://sea-auth.pages.dev/docs/prisma-orm
+- **Markdown URL**: https://sea-auth.pages.dev/docs/prisma-orm.md
+- **Topic Bundle**: https://sea-auth.pages.dev/llms-db.txt
+- **Category**: ORM Integrations
+- **Package**: `@sea-auth/prisma`
+- **Package Contract**: https://sea-auth.pages.dev/packages/prisma.md
+
+## Installation & Merge-Safe Schema Generation
+
+```bash
+// File: Terminal
+npm install sea-auth @sea-auth/prisma @prisma/client
+npx sea-auth generate --orm prisma --provider postgres --out prisma/schema.prisma
+npx prisma migrate dev --name add_sea_auth
+```
+
+Supported Prisma providers include postgres, mysql, sqlite, and mongodb (with `@id @map("_id")` generation). Prisma v5 and v6 are supported via peerDependency `@prisma/client >=5.0.0 <7.0.0`.
+
+## Adapter Initialization & Transactions
+
+```ts
+// File: src/auth.ts
+import { PrismaClient } from '@prisma/client';
+import { SeaAuth } from 'sea-auth';
+import { prismaAdapter } from '@sea-auth/prisma';
+
+const prisma = new PrismaClient();
+
+export const auth = SeaAuth({
+  secret: process.env.SEA_AUTH_SECRET!,
+  database: prismaAdapter(prisma, {
+    provider: 'postgresql', // 'postgresql' | 'mysql' | 'sqlite' | 'mongodb'
+  }),
+});
+```
+
+> **Migration ownership (Prisma Migrate)**: Prisma owns schema evolution via `prisma migrate dev` (SQL) or `prisma db push` (MongoDB). Interactive `$transaction` is used automatically for atomic operations.
+
+## Verified Exports & Anti-Hallucination Guardrails
+
+- ONLY import symbols that appear in the Verified Exports list or in https://sea-auth.pages.dev/api-index.json.
+- NEVER use subpath imports such as "sea-auth/client", "sea-auth/react", or "sea-auth/adapters/*"; every Sea Auth package exports exclusively from its package root (".").
+- NEVER mix Better Auth (`betterAuth()`, `auth.api.getSession`), NextAuth (`NextAuth()`), or Lucia (`new Lucia()`) APIs into Sea Auth code.
+- For this topic, install and import directly from `@sea-auth/prisma` (v0.1.0).
+- Verified symbols for this page: `executePrismaTransaction`, `generatePrismaSchema`, `getPrismaDelegate`, `getPrismaProviderCapabilities`, `isPrismaDelegate`, `isPrismaNotFoundError`, `isPrismaTransactionError`, `isPrismaUniqueConstraintError`, `mergePrismaSchema`, `prismaAdapter`, `resolvePrismaMapping`, `validatePrismaSchemaSyntax` (+1 more in /api-index.json).
+- Import `drizzleAdapter` from `@sea-auth/drizzle` and `prismaAdapter` from `@sea-auth/prisma` (NOT from `sea-auth`).
+
+### Verified Runtime Exports from `@sea-auth/prisma@0.1.0` (extracted from `.d.ts`)
+
+| Symbol | Kind | Signature |
+| --- | --- | --- |
+| `executePrismaTransaction` | `function` | `function executePrismaTransaction<T>(prisma: PrismaClientLike, provider: PrismaProvider, createTxAdapter: (txClient: PrismaClientLike) => CoreDatabaseAdapter, fn: (tx: CoreDatabaseAdapter) => Promise<T>, txOptions?: { r…` |
+| `generatePrismaSchema` | `unknown` | `export generatePrismaSchema` |
+| `getPrismaDelegate` | `function` | `function getPrismaDelegate(client: PrismaClientLike, delegateName: string, modelRole: string): PrismaModelDelegateLike` |
+| `getPrismaProviderCapabilities` | `function` | `function getPrismaProviderCapabilities(provider: PrismaProvider): PrismaProviderCapabilities` |
+| `isPrismaDelegate` | `function` | `function isPrismaDelegate(value: unknown): value is PrismaModelDelegateLike` |
+| `isPrismaNotFoundError` | `function` | `function isPrismaNotFoundError(err: unknown): boolean` |
+| `isPrismaTransactionError` | `function` | `function isPrismaTransactionError(err: unknown): boolean` |
+| `isPrismaUniqueConstraintError` | `function` | `function isPrismaUniqueConstraintError(err: unknown): boolean` |
+| `mergePrismaSchema` | `unknown` | `export mergePrismaSchema` |
+| `prismaAdapter` | `function` | `function prismaAdapter(prisma: PrismaClientLike, options: PrismaAdapterOptions): PrismaDatabaseAdapter` |
+| `resolvePrismaMapping` | `function` | `function resolvePrismaMapping(client: PrismaClientLike, options: PrismaAdapterOptions): ResolvedPrismaMapping` |
+| `validatePrismaSchemaSyntax` | `unknown` | `export validatePrismaSchemaSyntax` |
+| `wrapPrismaError` | `function` | `function wrapPrismaError(err: unknown, provider: PrismaProvider, context: string): never` |

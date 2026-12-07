@@ -1,0 +1,2101 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-07T02:02:53.841Z",
+  "version": "0.1.0",
+  "canonicalDomain": "https://sea-auth.pages.dev",
+  "totalPackages": 45,
+  "packages": [
+    {
+      "name": "sea-auth",
+      "slug": "sea-auth",
+      "version": "0.1.0",
+      "category": "Core",
+      "description": "Lightweight, modular, type-safe, framework-agnostic TypeScript authentication core engine.",
+      "install": "npm install sea-auth",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [
+        "@noble/hashes"
+      ],
+      "peerDependencies": [],
+      "totalExports": 163,
+      "runtimeExports": [
+        "Argon2idPasswordHasher",
+        "base64ToBytes",
+        "BruteForceGuard",
+        "bytesToBase64",
+        "bytesToBase64Url",
+        "constantTimeEqual",
+        "CoreAuthService",
+        "createArgon2idHasher",
+        "createEventBus",
+        "createMemoryAdapter",
+        "defineConfig",
+        "definePlugin",
+        "ERROR_CATALOG",
+        "extractSessionToken",
+        "generateCsrfToken",
+        "generateId",
+        "generateRandomBytes",
+        "generateSecureToken",
+        "hashTokenVerifier",
+        "isCoreDatabaseAdapter",
+        "isSeaAuthError",
+        "MAX_DURATION_SECONDS",
+        "MemoryRateLimitStore",
+        "MIN_SECRET_LENGTH",
+        "normalizeAndValidateEmail",
+        "normalizeName",
+        "OWASP_ARGON2ID_DEFAULTS",
+        "OWASP_ARGON2ID_MINIMUMS",
+        "parseCookies",
+        "parseDeviceInfo",
+        "parseDurationToSeconds",
+        "parseSemver",
+        "PluginManager",
+        "readHeader",
+        "redactConfig",
+        "resolveConfig",
+        "sanitizeMetadata",
+        "satisfiesSemverRange",
+        "SEA_AUTH_VERSION",
+        "SeaAuth",
+        "SeaAuthAuthenticationError",
+        "SeaAuthAuthorizationError",
+        "SeaAuthConfigError",
+        "SeaAuthDatabaseError",
+        "SeaAuthEngine",
+        "SeaAuthError",
+        "SeaAuthEventBus",
+        "SeaAuthPluginError",
+        "SeaAuthSecurityError",
+        "SeaAuthValidationError",
+        "serializeClearCookie",
+        "serializeSessionCookie",
+        "SessionManager",
+        "sha256Hex",
+        "toPublicSession",
+        "toPublicUser",
+        "toSeaAuthError",
+        "validatePasswordPolicy",
+        "validateRedirectUrl",
+        "validateRequestOrigin",
+        "verifyCsrfToken"
+      ],
+      "typeExports": [
+        "AccountRecord",
+        "AccountRepository",
+        "AnySeaAuthPlugin",
+        "Argon2idConfig",
+        "Argon2idParams",
+        "AuthRequestContext",
+        "AuthServiceDeps",
+        "ChangePasswordInput",
+        "ChangePasswordResult",
+        "CookieConfig",
+        "CookieSameSite",
+        "CoreDatabaseAdapter",
+        "CreateAccountInput",
+        "CreatedSessionResult",
+        "CreateSessionInput",
+        "CreateSessionOptions",
+        "CreateUserInput",
+        "CreateVerificationTokenInput",
+        "DatabaseAdapterContract",
+        "DeepReadonly",
+        "DeleteAccountInput",
+        "DeleteAccountResult",
+        "DeviceInfo",
+        "DurationInput",
+        "DurationString",
+        "EmailAndPasswordConfig",
+        "EmailDeliveryContext",
+        "EmailHooksConfig",
+        "EmitResult",
+        "EngineState",
+        "ErrorDescriptor",
+        "EventBusOptions",
+        "HeadersInput",
+        "HttpMethod",
+        "LockoutCheckResult",
+        "LockoutPolicy",
+        "MaybePromise",
+        "ParseDurationBounds",
+        "PasswordConfig",
+        "PasswordHasher",
+        "PasswordPolicyRules",
+        "PluginActionContext",
+        "PluginContext",
+        "PluginLifecycleHooks",
+        "PluginManagerOptions",
+        "PluginRouteDefinition",
+        "PluginSummary",
+        "PublicErrorPayload",
+        "PublicSession",
+        "PublicUser",
+        "RateLimitConfig",
+        "RateLimitHitResult",
+        "RateLimitStore",
+        "RedactedSeaAuthConfig",
+        "RefreshedSessionResult",
+        "RefreshSessionInput",
+        "RegisteredPluginRoute",
+        "RequestEmailVerificationInput",
+        "RequestPasswordResetInput",
+        "RequestPasswordResetResult",
+        "ResetPasswordInput",
+        "ResetPasswordResult",
+        "ResolvedSeaAuthConfig",
+        "RevokeAllSessionsInput",
+        "RevokeSessionInput",
+        "RuntimeEnvironment",
+        "SeaAuthBuiltInEvents",
+        "SeaAuthConfig",
+        "SeaAuthCustomEvents",
+        "SeaAuthDiagnostics",
+        "SeaAuthErrorCategory",
+        "SeaAuthErrorCode",
+        "SeaAuthErrorOptions",
+        "SeaAuthEventListener",
+        "SeaAuthEventMap",
+        "SeaAuthEventName",
+        "SeaAuthLogger",
+        "SeaAuthPlugin",
+        "SecurityConfig",
+        "SessionConfig",
+        "SessionLookupInput",
+        "SessionManagerDeps",
+        "SessionRecord",
+        "SessionRepository",
+        "SignInInput",
+        "SignInResult",
+        "SignOutResult",
+        "SignUpInput",
+        "SignUpResult",
+        "TokensConfig",
+        "UpdateAccountInput",
+        "UpdateAccountRecordInput",
+        "UpdateSessionInput",
+        "UpdateUserInput",
+        "UserRecord",
+        "UserRepository",
+        "ValidatedSessionResult",
+        "VerificationTokenPurpose",
+        "VerificationTokenRecord",
+        "VerificationTokenRepository",
+        "VerifyEmailInput",
+        "VerifyEmailResult"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/sea-auth.md",
+      "npmUrl": "https://www.npmjs.com/package/sea-auth"
+    },
+    {
+      "name": "@sea-auth/adapters",
+      "slug": "adapters",
+      "version": "0.1.0",
+      "category": "Database",
+      "description": "Shared database schema definitions, SQL DDL/migration generator, migration runner, and safe row mappers for Sea Auth adapters.",
+      "install": "npm install @sea-auth/adapters",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [],
+      "peerDependencies": [
+        "sea-auth"
+      ],
+      "totalExports": 58,
+      "runtimeExports": [
+        "ACCOUNT_DEFAULT_FIELDS",
+        "assertSafeSqlIdentifier",
+        "assertStrictString",
+        "CORE_TABLES",
+        "generateCoreSqlMigrations",
+        "generateCreateTableSql",
+        "generateDrizzleSchema",
+        "generateMigrationsTableSql",
+        "generatePrismaSchema",
+        "mapCanonicalToExternal",
+        "mapExternalToAccount",
+        "mapExternalToSession",
+        "mapExternalToUser",
+        "mapExternalToVerification",
+        "mapSessionRow",
+        "mapUserRow",
+        "mapVerificationTokenRow",
+        "mergeDrizzleSchema",
+        "mergePrismaSchema",
+        "parseJsonColumn",
+        "resolveAllFieldMaps",
+        "resolveModelFieldMap",
+        "resolveTableNames",
+        "serializeJsonColumn",
+        "SESSION_DEFAULT_FIELDS",
+        "SqlMigrationRunner",
+        "toBoolean",
+        "toDate",
+        "toNullableDate",
+        "USER_DEFAULT_FIELDS",
+        "validatePrismaSchemaSyntax",
+        "VERIFICATION_DEFAULT_FIELDS"
+      ],
+      "typeExports": [
+        "AccountFieldKey",
+        "AppliedMigrationRecord",
+        "DrizzleSchemaGeneratorOptions",
+        "DrizzleSchemaProvider",
+        "FieldMap",
+        "GeneratedPrismaSchemaResult",
+        "GeneratedSchemaResult",
+        "MigrationDefinition",
+        "MigrationExecutor",
+        "MigrationStatus",
+        "OrmFieldMappingOptions",
+        "PrismaSchemaGeneratorOptions",
+        "PrismaSchemaMergeOptions",
+        "PrismaSchemaProvider",
+        "ResolvedOrmFieldMaps",
+        "ResolvedTableNames",
+        "SchemaColumnDefinition",
+        "SchemaColumnType",
+        "SchemaIndexDefinition",
+        "SchemaMergeOptions",
+        "SchemaTableDefinition",
+        "SessionFieldKey",
+        "SqlDialect",
+        "TableNameOptions",
+        "UserFieldKey",
+        "VerificationFieldKey"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/adapters.md",
+      "npmUrl": "https://www.npmjs.com/package/@sea-auth/adapters"
+    },
+    {
+      "name": "@sea-auth/sqlite",
+      "slug": "sqlite",
+      "version": "0.1.0",
+      "category": "Database",
+      "description": "Official SQLite database adapter for Sea Auth compatible with node:sqlite, better-sqlite3, and bun:sqlite.",
+      "install": "npm install @sea-auth/sqlite",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [
+        "@sea-auth/adapters"
+      ],
+      "peerDependencies": [
+        "sea-auth"
+      ],
+      "totalExports": 6,
+      "runtimeExports": [
+        "createSqliteAdapter"
+      ],
+      "typeExports": [
+        "SqliteAdapterOptions",
+        "SqliteDatabaseAdapter",
+        "SqliteDatabaseLike",
+        "SqliteRunResult",
+        "SqliteStatementLike"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/sqlite.md",
+      "npmUrl": "https://www.npmjs.com/package/@sea-auth/sqlite"
+    },
+    {
+      "name": "@sea-auth/postgres",
+      "slug": "postgres",
+      "version": "0.1.0",
+      "category": "Database",
+      "description": "Official PostgreSQL database adapter for Sea Auth compatible with pg (node-postgres), Neon serverless, and PGlite.",
+      "install": "npm install @sea-auth/postgres",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [
+        "@sea-auth/adapters"
+      ],
+      "peerDependencies": [
+        "sea-auth"
+      ],
+      "totalExports": 6,
+      "runtimeExports": [
+        "createPostgresAdapter"
+      ],
+      "typeExports": [
+        "PgClientLike",
+        "PgPoolLike",
+        "PgQueryResult",
+        "PostgresAdapterOptions",
+        "PostgresDatabaseAdapter"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/postgres.md",
+      "npmUrl": "https://www.npmjs.com/package/@sea-auth/postgres"
+    },
+    {
+      "name": "@sea-auth/mysql",
+      "slug": "mysql",
+      "version": "0.1.0",
+      "category": "Database",
+      "description": "Official MySQL / MariaDB database adapter for Sea Auth compatible with mysql2/promise.",
+      "install": "npm install @sea-auth/mysql",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [
+        "@sea-auth/adapters"
+      ],
+      "peerDependencies": [
+        "sea-auth"
+      ],
+      "totalExports": 6,
+      "runtimeExports": [
+        "createMySqlAdapter"
+      ],
+      "typeExports": [
+        "MySqlAdapterOptions",
+        "MySqlConnectionLike",
+        "MySqlDatabaseAdapter",
+        "MySqlPoolLike",
+        "MySqlResultSetHeader"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/mysql.md",
+      "npmUrl": "https://www.npmjs.com/package/@sea-auth/mysql"
+    },
+    {
+      "name": "@sea-auth/mongodb",
+      "slug": "mongodb",
+      "version": "0.1.0",
+      "category": "Database",
+      "description": "Official MongoDB database adapter for Sea Auth with strict NoSQL operator-injection defense, atomic token consumption, and TTL indexes.",
+      "install": "npm install @sea-auth/mongodb",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [
+        "@sea-auth/adapters"
+      ],
+      "peerDependencies": [
+        "sea-auth"
+      ],
+      "totalExports": 7,
+      "runtimeExports": [
+        "createMongoAdapter"
+      ],
+      "typeExports": [
+        "MongoAdapterOptions",
+        "MongoClientSessionLike",
+        "MongoCollectionLike",
+        "MongoCursorLike",
+        "MongoDatabaseAdapter",
+        "MongoDbLike"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/mongodb.md",
+      "npmUrl": "https://www.npmjs.com/package/@sea-auth/mongodb"
+    },
+    {
+      "name": "@sea-auth/redis",
+      "slug": "redis",
+      "version": "0.1.0",
+      "category": "Database",
+      "description": "Official Redis session store, distributed rate limiter, and hybrid database adapter for Sea Auth.",
+      "install": "npm install @sea-auth/redis",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [
+        "@sea-auth/adapters"
+      ],
+      "peerDependencies": [
+        "sea-auth"
+      ],
+      "totalExports": 5,
+      "runtimeExports": [
+        "createHybridRedisAdapter",
+        "createRedisRateLimitStore",
+        "createRedisSessionRepository"
+      ],
+      "typeExports": [
+        "RedisClientLike",
+        "RedisStoreOptions"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/redis.md",
+      "npmUrl": "https://www.npmjs.com/package/@sea-auth/redis"
+    },
+    {
+      "name": "@sea-auth/d1",
+      "slug": "d1",
+      "version": "0.1.0",
+      "category": "Database",
+      "description": "Official Cloudflare D1 database adapter for Sea Auth built on Web Standard D1 prepared statements and batch execution.",
+      "install": "npm install @sea-auth/d1",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [
+        "@sea-auth/adapters"
+      ],
+      "peerDependencies": [
+        "sea-auth"
+      ],
+      "totalExports": 8,
+      "runtimeExports": [
+        "createD1Adapter"
+      ],
+      "typeExports": [
+        "D1AdapterOptions",
+        "D1DatabaseAdapter",
+        "D1DatabaseLike",
+        "D1ExecResult",
+        "D1Meta",
+        "D1PreparedStatementLike",
+        "D1Result"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/d1.md",
+      "npmUrl": "https://www.npmjs.com/package/@sea-auth/d1"
+    },
+    {
+      "name": "@sea-auth/libsql",
+      "slug": "libsql",
+      "version": "0.1.0",
+      "category": "Database",
+      "description": "Official Turso / libSQL database adapter for Sea Auth supporting HTTP, WebSocket, and embedded replicas.",
+      "install": "npm install @sea-auth/libsql",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [
+        "@sea-auth/adapters"
+      ],
+      "peerDependencies": [
+        "sea-auth"
+      ],
+      "totalExports": 9,
+      "runtimeExports": [
+        "createLibSqlAdapter"
+      ],
+      "typeExports": [
+        "LibSqlAdapterOptions",
+        "LibSqlClientLike",
+        "LibSqlDatabaseAdapter",
+        "LibSqlExecutorLike",
+        "LibSqlResultSet",
+        "LibSqlStatement",
+        "LibSqlTransactionLike",
+        "LibSqlTransactionMode"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/libsql.md",
+      "npmUrl": "https://www.npmjs.com/package/@sea-auth/libsql"
+    },
+    {
+      "name": "@sea-auth/upstash",
+      "slug": "upstash",
+      "version": "0.1.0",
+      "category": "Database",
+      "description": "Official HTTP REST Upstash Redis client, session repository, distributed rate limiter, and hybrid database adapter for Edge & serverless runtimes.",
+      "install": "npm install @sea-auth/upstash",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [
+        "@sea-auth/adapters"
+      ],
+      "peerDependencies": [
+        "sea-auth"
+      ],
+      "totalExports": 8,
+      "runtimeExports": [
+        "createHybridUpstashAdapter",
+        "createUpstashRateLimitStore",
+        "createUpstashRedisClient",
+        "createUpstashSessionRepository"
+      ],
+      "typeExports": [
+        "UpstashClientConfig",
+        "UpstashRedisClient",
+        "UpstashRedisClientLike",
+        "UpstashStoreOptions"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/upstash.md",
+      "npmUrl": "https://www.npmjs.com/package/@sea-auth/upstash"
+    },
+    {
+      "name": "@sea-auth/drizzle",
+      "slug": "drizzle",
+      "version": "0.1.0",
+      "category": "ORM",
+      "description": "Official Drizzle ORM database adapter for Sea Auth (PostgreSQL, MySQL, SQLite).",
+      "install": "npm install @sea-auth/drizzle",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [
+        "@sea-auth/adapters"
+      ],
+      "peerDependencies": [
+        "drizzle-orm",
+        "sea-auth"
+      ],
+      "totalExports": 22,
+      "runtimeExports": [
+        "drizzleAdapter",
+        "executeDrizzleTransaction",
+        "generateDrizzleSchema",
+        "getDrizzleColumn",
+        "getDrizzleDialectCapabilities",
+        "isDrizzleUniqueConstraintError",
+        "mergeDrizzleSchema",
+        "resolveDrizzleMapping",
+        "wrapDrizzleError"
+      ],
+      "typeExports": [
+        "DrizzleAdapterOptions",
+        "DrizzleDatabaseAdapter",
+        "DrizzleDbLike",
+        "DrizzleDialectCapabilities",
+        "DrizzleProvider",
+        "DrizzleSchemaGeneratorOptions",
+        "DrizzleSchemaProvider",
+        "DrizzleTableLike",
+        "DrizzleTablesMapping",
+        "GeneratedSchemaResult",
+        "ResolvedDrizzleMapping",
+        "ResolvedDrizzleTables",
+        "SchemaMergeOptions"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/drizzle.md",
+      "npmUrl": "https://www.npmjs.com/package/@sea-auth/drizzle"
+    },
+    {
+      "name": "@sea-auth/prisma",
+      "slug": "prisma",
+      "version": "0.1.0",
+      "category": "ORM",
+      "description": "Official Prisma ORM database adapter for Sea Auth (PostgreSQL, MySQL, SQLite, MongoDB).",
+      "install": "npm install @sea-auth/prisma",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [
+        "@sea-auth/adapters"
+      ],
+      "peerDependencies": [
+        "@prisma/client",
+        "sea-auth"
+      ],
+      "totalExports": 27,
+      "runtimeExports": [
+        "executePrismaTransaction",
+        "generatePrismaSchema",
+        "getPrismaDelegate",
+        "getPrismaProviderCapabilities",
+        "isPrismaDelegate",
+        "isPrismaNotFoundError",
+        "isPrismaTransactionError",
+        "isPrismaUniqueConstraintError",
+        "mergePrismaSchema",
+        "prismaAdapter",
+        "resolvePrismaMapping",
+        "validatePrismaSchemaSyntax",
+        "wrapPrismaError"
+      ],
+      "typeExports": [
+        "GeneratedPrismaSchemaResult",
+        "PrismaAdapterOptions",
+        "PrismaBatchPayload",
+        "PrismaClientLike",
+        "PrismaDatabaseAdapter",
+        "PrismaModelDelegateLike",
+        "PrismaModelsMapping",
+        "PrismaProvider",
+        "PrismaProviderCapabilities",
+        "PrismaSchemaGeneratorOptions",
+        "PrismaSchemaMergeOptions",
+        "PrismaSchemaProvider",
+        "ResolvedPrismaMapping",
+        "ResolvedPrismaModels"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/prisma.md",
+      "npmUrl": "https://www.npmjs.com/package/@sea-auth/prisma"
+    },
+    {
+      "name": "@sea-auth/cli",
+      "slug": "cli",
+      "version": "0.1.0",
+      "category": "CLI",
+      "description": "Sea Auth CLI for project scaffolding (init), merge-safe ORM schema generation, SQL migrations, diagnostics (doctor), and redacted env info.",
+      "install": "npm install @sea-auth/cli",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [
+        "@sea-auth/adapters",
+        "sea-auth"
+      ],
+      "peerDependencies": [],
+      "totalExports": 40,
+      "runtimeExports": [
+        "formatCliHelp",
+        "formatDoctorReport",
+        "formatInfoReport",
+        "isWeakOrPlaceholderSecret",
+        "parseDoctorArgs",
+        "parseEnvFile",
+        "parseGenerateArgs",
+        "parseInfoArgs",
+        "parseInitArgs",
+        "parseMigrateArgs",
+        "redactConnectionString",
+        "redactEnvSummary",
+        "redactSecretValue",
+        "resolveSafeOutputPath",
+        "runCli",
+        "runDoctorCommand",
+        "runGenerateCommand",
+        "runInfoCommand",
+        "runInitCommand",
+        "runMigrateCommand"
+      ],
+      "typeExports": [
+        "CliIo",
+        "CliMergeMode",
+        "CliOrmTarget",
+        "CliRunResult",
+        "DoctorCheck",
+        "DoctorCheckStatus",
+        "DoctorCommandOptions",
+        "DoctorReport",
+        "GenerateCommandOptions",
+        "GenerateCommandResult",
+        "InfoCommandOptions",
+        "InfoReport",
+        "InitCommandOptions",
+        "InitCommandResult",
+        "InitDatabase",
+        "InitFramework",
+        "InitPluginName",
+        "MigrateAction",
+        "MigrateCommandOptions",
+        "MigrateCommandResult"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/cli.md",
+      "npmUrl": "https://www.npmjs.com/package/@sea-auth/cli"
+    },
+    {
+      "name": "@sea-auth/http",
+      "slug": "http",
+      "version": "0.1.0",
+      "category": "Framework",
+      "description": "Web Standard Fetch HTTP handler, CSRF/Origin guards, and Node.js request/response bridge shared across all Sea Auth framework integrations.",
+      "install": "npm install @sea-auth/http",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [],
+      "peerDependencies": [
+        "sea-auth"
+      ],
+      "totalExports": 15,
+      "runtimeExports": [
+        "appendSetCookieToResponse",
+        "applyAuthSecurityHeaders",
+        "createAuthHandler",
+        "createNodeAuthHandler",
+        "extractClientIp",
+        "isAuthBasePath",
+        "resolveRequestAuth",
+        "toWebRequest",
+        "writeWebResponse"
+      ],
+      "typeExports": [
+        "AnySeaAuthEngine",
+        "AuthHandlerOptions",
+        "NodeIncomingRequestLike",
+        "RequestAuthContext",
+        "ResolvedRequestAuth",
+        "SeaAuthLocalsContext"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/http.md",
+      "npmUrl": "https://www.npmjs.com/package/@sea-auth/http"
+    },
+    {
+      "name": "@sea-auth/seakit",
+      "slug": "seakit",
+      "version": "0.1.0",
+      "category": "Framework",
+      "description": "First-class native Sea Auth integration for Sea Framework (Seakit / @sea/kit & @sea/server/kit).",
+      "install": "npm install @sea-auth/seakit",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [
+        "@sea-auth/http"
+      ],
+      "peerDependencies": [
+        "@sea/kit",
+        "sea-auth"
+      ],
+      "totalExports": 18,
+      "runtimeExports": [
+        "createSeaAuthEndpoint",
+        "createSeaAuthHandle",
+        "requirePermission",
+        "requireSession",
+        "SeakitAuthHttpError",
+        "SeakitAuthRedirect"
+      ],
+      "typeExports": [
+        "RequirePermissionOptions",
+        "RequireSessionOptions",
+        "SeakitActionFailureLike",
+        "SeakitAppLocals",
+        "SeakitCookies",
+        "SeakitEndpointHandler",
+        "SeakitHandle",
+        "SeakitHandleOptions",
+        "SeakitHttpErrorLike",
+        "SeakitRedirectLike",
+        "SeakitRequestEvent",
+        "SeakitServerRouteModule"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/seakit.md",
+      "npmUrl": "https://www.npmjs.com/package/@sea-auth/seakit"
+    },
+    {
+      "name": "@sea-auth/express",
+      "slug": "express",
+      "version": "0.1.0",
+      "category": "Framework",
+      "description": "Official Express middleware, auth router, and route guards for Sea Auth.",
+      "install": "npm install @sea-auth/express",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [
+        "@sea-auth/http"
+      ],
+      "peerDependencies": [
+        "express",
+        "sea-auth"
+      ],
+      "totalExports": 8,
+      "runtimeExports": [
+        "createExpressAuthHandler",
+        "createExpressAuthMiddleware",
+        "requireExpressAuth"
+      ],
+      "typeExports": [
+        "ExpressHandler",
+        "ExpressNextFunction",
+        "ExpressRequestLike",
+        "ExpressResponseLike",
+        "RequireExpressAuthOptions"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/express.md",
+      "npmUrl": "https://www.npmjs.com/package/@sea-auth/express"
+    },
+    {
+      "name": "@sea-auth/hono",
+      "slug": "hono",
+      "version": "0.1.0",
+      "category": "Framework",
+      "description": "Official Web Standard Hono middleware, auth handler, and route guards for Sea Auth.",
+      "install": "npm install @sea-auth/hono",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [
+        "@sea-auth/http"
+      ],
+      "peerDependencies": [
+        "hono",
+        "sea-auth"
+      ],
+      "totalExports": 9,
+      "runtimeExports": [
+        "createHonoAuthHandler",
+        "createHonoAuthMiddleware",
+        "requireHonoAuth"
+      ],
+      "typeExports": [
+        "HonoContextLike",
+        "HonoMiddlewareHandler",
+        "HonoNext",
+        "HonoRouteHandler",
+        "RequireHonoAuthOptions",
+        "SeaAuthHonoVariables"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/hono.md",
+      "npmUrl": "https://www.npmjs.com/package/@sea-auth/hono"
+    },
+    {
+      "name": "@sea-auth/fastify",
+      "slug": "fastify",
+      "version": "0.1.0",
+      "category": "Framework",
+      "description": "Official Fastify plugin, request decorator, auth routes, and preHandler guards for Sea Auth.",
+      "install": "npm install @sea-auth/fastify",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [
+        "@sea-auth/http"
+      ],
+      "peerDependencies": [
+        "fastify",
+        "sea-auth"
+      ],
+      "totalExports": 9,
+      "runtimeExports": [
+        "createFastifyAuthPlugin",
+        "requireFastifyAuth"
+      ],
+      "typeExports": [
+        "FastifyAuthPluginOptions",
+        "FastifyHookHandler",
+        "FastifyInstanceLike",
+        "FastifyReplyLike",
+        "FastifyRequestLike",
+        "FastifyRouteHandler",
+        "RequireFastifyAuthOptions"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/fastify.md",
+      "npmUrl": "https://www.npmjs.com/package/@sea-auth/fastify"
+    },
+    {
+      "name": "@sea-auth/elysia",
+      "slug": "elysia",
+      "version": "0.1.0",
+      "category": "Framework",
+      "description": "Official Web Standard Elysia handler, derive resolver, and route guards for Sea Auth.",
+      "install": "npm install @sea-auth/elysia",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [
+        "@sea-auth/http"
+      ],
+      "peerDependencies": [
+        "elysia",
+        "sea-auth"
+      ],
+      "totalExports": 8,
+      "runtimeExports": [
+        "createElysiaAuthDerive",
+        "createElysiaAuthHandler",
+        "createElysiaAuthPlugin",
+        "requireElysiaAuth"
+      ],
+      "typeExports": [
+        "ElysiaContextLike",
+        "ElysiaDerivedAuth",
+        "ElysiaSetLike",
+        "RequireElysiaAuthOptions"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/elysia.md",
+      "npmUrl": "https://www.npmjs.com/package/@sea-auth/elysia"
+    },
+    {
+      "name": "@sea-auth/nextjs",
+      "slug": "nextjs",
+      "version": "0.1.0",
+      "category": "Framework",
+      "description": "Official Next.js App Router route handlers, DAL Server Component/Action session verification, and cookie helpers for Sea Auth.",
+      "install": "npm install @sea-auth/nextjs",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [
+        "@sea-auth/http"
+      ],
+      "peerDependencies": [
+        "next",
+        "sea-auth"
+      ],
+      "totalExports": 10,
+      "runtimeExports": [
+        "createNextRouteHandler",
+        "getServerSession",
+        "hasSessionCookie",
+        "NextAuthRedirectError",
+        "NextAuthUnauthorizedError",
+        "requireServerSession"
+      ],
+      "typeExports": [
+        "NextHeadersSource",
+        "NextRouteHandlers",
+        "NextRouteMethodHandler",
+        "RequireServerSessionOptions"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/nextjs.md",
+      "npmUrl": "https://www.npmjs.com/package/@sea-auth/nextjs"
+    },
+    {
+      "name": "@sea-auth/nuxt",
+      "slug": "nuxt",
+      "version": "0.1.0",
+      "category": "Framework",
+      "description": "Official Nuxt 3/4 (Nitro & h3) auth handler, server middleware, and session helpers for Sea Auth.",
+      "install": "npm install @sea-auth/nuxt",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [
+        "@sea-auth/http"
+      ],
+      "peerDependencies": [
+        "h3",
+        "nuxt",
+        "sea-auth"
+      ],
+      "totalExports": 9,
+      "runtimeExports": [
+        "createNuxtAuthHandler",
+        "createNuxtAuthMiddleware",
+        "getNuxtSession",
+        "NuxtAuthHttpError",
+        "NuxtAuthRedirectError",
+        "requireNuxtSession"
+      ],
+      "typeExports": [
+        "H3EventLike",
+        "NuxtEventContext",
+        "RequireNuxtSessionOptions"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/nuxt.md",
+      "npmUrl": "https://www.npmjs.com/package/@sea-auth/nuxt"
+    },
+    {
+      "name": "@sea-auth/sveltekit",
+      "slug": "sveltekit",
+      "version": "0.1.0",
+      "category": "Framework",
+      "description": "Official SvelteKit Handle hook, sequence-composable auth middleware, endpoint handlers, and guards for Sea Auth.",
+      "install": "npm install @sea-auth/sveltekit",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [
+        "@sea-auth/http"
+      ],
+      "peerDependencies": [
+        "@sveltejs/kit",
+        "sea-auth"
+      ],
+      "totalExports": 11,
+      "runtimeExports": [
+        "createSvelteKitAuthEndpoint",
+        "createSvelteKitHandle",
+        "requireSvelteKitSession",
+        "SvelteKitAuthHttpError",
+        "SvelteKitAuthRedirect"
+      ],
+      "typeExports": [
+        "RequireSvelteKitSessionOptions",
+        "SvelteKitAppLocals",
+        "SvelteKitEndpointHandlers",
+        "SvelteKitHandle",
+        "SvelteKitHandleOptions",
+        "SvelteKitRequestEventLike"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/sveltekit.md",
+      "npmUrl": "https://www.npmjs.com/package/@sea-auth/sveltekit"
+    },
+    {
+      "name": "@sea-auth/forge-fr",
+      "slug": "forge-fr",
+      "version": "0.1.0",
+      "category": "Framework",
+      "description": "Official ForgeJS (@forge-fr/http, @forge-fr/core, @forge-fr/auth) integration, middleware, auth strategy, DI plugin, and route guards for Sea Auth.",
+      "install": "npm install @sea-auth/forge-fr",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [
+        "@sea-auth/http"
+      ],
+      "peerDependencies": [
+        "@forge-fr/auth",
+        "@forge-fr/core",
+        "@forge-fr/http",
+        "sea-auth"
+      ],
+      "totalExports": 56,
+      "runtimeExports": [
+        "buildForgeAuthIdentity",
+        "createForgeAuthHandler",
+        "createForgeAuthMiddleware",
+        "createForgeAuthPlugin",
+        "createForgeContextKey",
+        "createForgeSeaAuthStrategy",
+        "createForgeToken",
+        "forgeAuth",
+        "ForgeAuthError",
+        "ForgeAuthIdentityKey",
+        "ForgeForbiddenError",
+        "ForgeUnauthorizedError",
+        "getForgeIdentity",
+        "getSeaAuth",
+        "getSeaSession",
+        "getSeaUser",
+        "mountForgeAuth",
+        "requireForgeAuth",
+        "requireForgeGuest",
+        "requireForgePermission",
+        "requireForgePermissions",
+        "requireForgeRole",
+        "requireForgeRoles",
+        "requireSeaAuth",
+        "resolveForgeRequestAuth",
+        "SeaAuthContextKey",
+        "SeaAuthForgeTokens",
+        "SeaAuthSessionKey",
+        "SeaAuthUserKey",
+        "setSeaAuthContext"
+      ],
+      "typeExports": [
+        "CreateForgeAuthPluginOptions",
+        "ForgeAuthIdentity",
+        "ForgeAuthMiddlewareOptions",
+        "ForgeAuthStrategy",
+        "ForgeContextKey",
+        "ForgeContextLike",
+        "ForgeErrorDetails",
+        "ForgeHttpAppLike",
+        "ForgeInjectionToken",
+        "ForgeMiddleware",
+        "ForgeMiddlewareNext",
+        "ForgeMiddlewareRegistrationOptions",
+        "ForgeMiddlewareTier",
+        "ForgePluginContextLike",
+        "ForgePluginLike",
+        "ForgeRedirectStatusCode",
+        "ForgeResponseHelperInit",
+        "ForgeRouteHandler",
+        "ForgeRouteHandlerResult",
+        "ForgeSeaAuthStrategyOptions",
+        "MountForgeAuthOptions",
+        "RequireForgeAuthOptions",
+        "RequireForgeGuestOptions",
+        "RequireForgePermissionsOptions",
+        "RequireForgeRolesOptions",
+        "SeaAuthForgeLocals"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/forge-fr.md",
+      "npmUrl": "https://www.npmjs.com/package/@sea-auth/forge-fr"
+    },
+    {
+      "name": "@sea-auth/zee",
+      "slug": "zee",
+      "version": "0.1.0",
+      "category": "Framework",
+      "description": "Official Zee (@zee-js/zee, @zee-js/auth) plugin, auth handler, derive resolver, macros, and route guards for Sea Auth.",
+      "install": "npm install @sea-auth/zee",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [
+        "@sea-auth/http"
+      ],
+      "peerDependencies": [
+        "@zee-js/auth",
+        "@zee-js/zee",
+        "sea-auth"
+      ],
+      "totalExports": 38,
+      "runtimeExports": [
+        "createZeeAuthDerive",
+        "createZeeAuthHandler",
+        "createZeeAuthPlugin",
+        "enrichZeeUser",
+        "getZeeAuth",
+        "getZeeSession",
+        "getZeeUser",
+        "requireZeeAuth",
+        "requireZeeGuest",
+        "requireZeePermission",
+        "requireZeePermissions",
+        "requireZeeRole",
+        "requireZeeRoles",
+        "resolveZeeAuth",
+        "zeeAuth",
+        "ZeeAuthError",
+        "ZeeForbiddenError",
+        "zeeSeaAuth",
+        "ZeeUnauthorizedError"
+      ],
+      "typeExports": [
+        "RequireZeeAuthOptions",
+        "RequireZeeGuestOptions",
+        "RequireZeePermissionsOptions",
+        "RequireZeeRolesOptions",
+        "SeaAuthZeeLocals",
+        "ZeeAppLike",
+        "ZeeAuthUser",
+        "ZeeContextLike",
+        "ZeeCookieEntry",
+        "ZeeCookieHandle",
+        "ZeeCookieOptions",
+        "ZeeDerivedAuth",
+        "ZeeErrorOptions",
+        "ZeeHookScope",
+        "ZeeMacroHookConfig",
+        "ZeeRedirectStatus",
+        "ZeeSeaAuthPlugin",
+        "ZeeSeaAuthPluginOptions",
+        "ZeeSetContext"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/zee.md",
+      "npmUrl": "https://www.npmjs.com/package/@sea-auth/zee"
+    },
+    {
+      "name": "@sea-auth/oauth",
+      "slug": "oauth",
+      "version": "0.1.0",
+      "category": "Plugin",
+      "description": "Official OAuth 2.0 & OpenID Connect (OIDC) plugin for Sea Auth with mandatory PKCE S256, state/nonce binding, JWKS ID token verification, and account linking.",
+      "install": "npm install @sea-auth/oauth",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [],
+      "peerDependencies": [
+        "sea-auth"
+      ],
+      "totalExports": 23,
+      "runtimeExports": [
+        "assertSafeProviderUrl",
+        "base64UrlToBytes",
+        "computePkceChallengeS256",
+        "createMemoryOAuthStateStore",
+        "generatePkcePair",
+        "oauthPlugin",
+        "verifyOidcIdToken",
+        "verifyPkceS256"
+      ],
+      "typeExports": [
+        "OAuthAccountSummary",
+        "OAuthCallbackInput",
+        "OAuthCallbackResult",
+        "OAuthExtension",
+        "OAuthPluginOptions",
+        "OAuthProviderConfig",
+        "OAuthStartInput",
+        "OAuthStartResult",
+        "OAuthStateRecord",
+        "OAuthStateStore",
+        "OAuthTokenResponse",
+        "OAuthUserProfile",
+        "PkcePair",
+        "VerifiedOidcClaims",
+        "VerifyOidcIdTokenOptions"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/oauth.md",
+      "npmUrl": "https://www.npmjs.com/package/@sea-auth/oauth"
+    },
+    {
+      "name": "@sea-auth/google",
+      "slug": "google",
+      "version": "0.1.0",
+      "category": "Plugin",
+      "description": "Official Google OAuth 2.0 & OIDC provider plugin for Sea Auth.",
+      "install": "npm install @sea-auth/google",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [
+        "@sea-auth/oauth"
+      ],
+      "peerDependencies": [
+        "sea-auth"
+      ],
+      "totalExports": 3,
+      "runtimeExports": [
+        "createGoogleProvider",
+        "googlePlugin"
+      ],
+      "typeExports": [
+        "GoogleProviderOptions"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/google.md",
+      "npmUrl": "https://www.npmjs.com/package/@sea-auth/google"
+    },
+    {
+      "name": "@sea-auth/github",
+      "slug": "github",
+      "version": "0.1.0",
+      "category": "Plugin",
+      "description": "Official GitHub OAuth 2.0 provider plugin for Sea Auth with verified primary email resolution.",
+      "install": "npm install @sea-auth/github",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [
+        "@sea-auth/oauth"
+      ],
+      "peerDependencies": [
+        "sea-auth"
+      ],
+      "totalExports": 3,
+      "runtimeExports": [
+        "createGitHubProvider",
+        "githubPlugin"
+      ],
+      "typeExports": [
+        "GitHubProviderOptions"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/github.md",
+      "npmUrl": "https://www.npmjs.com/package/@sea-auth/github"
+    },
+    {
+      "name": "@sea-auth/microsoft",
+      "slug": "microsoft",
+      "version": "0.1.0",
+      "category": "Plugin",
+      "description": "Official Microsoft Entra ID (Azure AD) OAuth 2.0 & OIDC provider plugin for Sea Auth.",
+      "install": "npm install @sea-auth/microsoft",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [
+        "@sea-auth/oauth"
+      ],
+      "peerDependencies": [
+        "sea-auth"
+      ],
+      "totalExports": 3,
+      "runtimeExports": [
+        "createMicrosoftProvider",
+        "microsoftPlugin"
+      ],
+      "typeExports": [
+        "MicrosoftProviderOptions"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/microsoft.md",
+      "npmUrl": "https://www.npmjs.com/package/@sea-auth/microsoft"
+    },
+    {
+      "name": "@sea-auth/facebook",
+      "slug": "facebook",
+      "version": "0.1.0",
+      "category": "Plugin",
+      "description": "Official Facebook / Meta OAuth 2.0 provider plugin for Sea Auth with HMAC-SHA256 appsecret_proof support.",
+      "install": "npm install @sea-auth/facebook",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [
+        "@sea-auth/oauth"
+      ],
+      "peerDependencies": [
+        "sea-auth"
+      ],
+      "totalExports": 3,
+      "runtimeExports": [
+        "createFacebookProvider",
+        "facebookPlugin"
+      ],
+      "typeExports": [
+        "FacebookProviderOptions"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/facebook.md",
+      "npmUrl": "https://www.npmjs.com/package/@sea-auth/facebook"
+    },
+    {
+      "name": "@sea-auth/magic-link",
+      "slug": "magic-link",
+      "version": "0.1.0",
+      "category": "Plugin",
+      "description": "Official Passwordless Magic Link authentication plugin for Sea Auth with single-use hashed tokens, rate limiting, and anti-enumeration.",
+      "install": "npm install @sea-auth/magic-link",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [],
+      "peerDependencies": [
+        "sea-auth"
+      ],
+      "totalExports": 10,
+      "runtimeExports": [
+        "createMemoryMagicLinkStore",
+        "magicLinkPlugin"
+      ],
+      "typeExports": [
+        "MagicLinkDeliveryContext",
+        "MagicLinkExtension",
+        "MagicLinkPluginOptions",
+        "MagicLinkStore",
+        "MagicLinkTokenRecord",
+        "RequestMagicLinkInput",
+        "VerifyMagicLinkInput",
+        "VerifyMagicLinkResult"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/magic-link.md",
+      "npmUrl": "https://www.npmjs.com/package/@sea-auth/magic-link"
+    },
+    {
+      "name": "@sea-auth/otp",
+      "slug": "otp",
+      "version": "0.1.0",
+      "category": "Plugin",
+      "description": "Official Email OTP & Phone OTP (SMS) authentication plugin for Sea Auth with rejection-sampled CSPRNG codes, salted verifier hashing, and attempt limits.",
+      "install": "npm install @sea-auth/otp",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [],
+      "peerDependencies": [
+        "sea-auth"
+      ],
+      "totalExports": 16,
+      "runtimeExports": [
+        "createMemoryOtpStore",
+        "emailOtpPlugin",
+        "generateNumericOtp",
+        "normalizeAndValidatePhone",
+        "otpPlugin",
+        "phoneOtpPlugin"
+      ],
+      "typeExports": [
+        "OtpChallengeRecord",
+        "OtpChannel",
+        "OtpDeliveryContext",
+        "OtpExtension",
+        "OtpPluginOptions",
+        "OtpPurpose",
+        "OtpStore",
+        "SendOtpInput",
+        "VerifyOtpInput",
+        "VerifyOtpResult"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/otp.md",
+      "npmUrl": "https://www.npmjs.com/package/@sea-auth/otp"
+    },
+    {
+      "name": "@sea-auth/two-factor",
+      "slug": "two-factor",
+      "version": "0.1.0",
+      "category": "Plugin",
+      "description": "Official RFC 6238 TOTP & single-use hashed backup recovery codes plugin for Sea Auth with AES-256-GCM at-rest secret encryption and replay protection.",
+      "install": "npm install @sea-auth/two-factor",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [],
+      "peerDependencies": [
+        "sea-auth"
+      ],
+      "totalExports": 22,
+      "runtimeExports": [
+        "buildTotpUri",
+        "createMemoryTwoFactorStore",
+        "decodeBase32",
+        "decryptTotpSecret",
+        "encodeBase32",
+        "encryptTotpSecret",
+        "generateHotp",
+        "generateTotp",
+        "generateTotpSecret",
+        "twoFactorPlugin",
+        "verifyTotp"
+      ],
+      "typeExports": [
+        "TotpAlgorithm",
+        "TotpOptions",
+        "TwoFactorChallengeRecord",
+        "TwoFactorChallengeVerifyResult",
+        "TwoFactorExtension",
+        "TwoFactorPluginOptions",
+        "TwoFactorRecord",
+        "TwoFactorSetupResult",
+        "TwoFactorStatus",
+        "TwoFactorStore",
+        "TwoFactorVerifyResult"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/two-factor.md",
+      "npmUrl": "https://www.npmjs.com/package/@sea-auth/two-factor"
+    },
+    {
+      "name": "@sea-auth/passkey",
+      "slug": "passkey",
+      "version": "0.1.0",
+      "category": "Plugin",
+      "description": "Official WebAuthn / FIDO2 Passkey & Trusted Device Management plugin for Sea Auth with real ES256/RS256 signature verification and signCount clone detection.",
+      "install": "npm install @sea-auth/passkey",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [],
+      "peerDependencies": [
+        "sea-auth"
+      ],
+      "totalExports": 19,
+      "runtimeExports": [
+        "base64UrlToBytes",
+        "createMemoryPasskeyStore",
+        "normalizeEcdsaP256Signature",
+        "passkeyPlugin",
+        "verifyAuthenticatorData",
+        "verifyClientDataJSON",
+        "verifyWebAuthnAssertionSignature"
+      ],
+      "typeExports": [
+        "AuthenticationVerificationInput",
+        "ParsedAuthenticatorData",
+        "ParsedClientData",
+        "PasskeyAlgorithm",
+        "PasskeyAuthenticationResult",
+        "PasskeyChallengeRecord",
+        "PasskeyCredentialRecord",
+        "PasskeyExtension",
+        "PasskeyPluginOptions",
+        "PasskeyStore",
+        "PublicPasskeySummary",
+        "RegistrationVerificationInput"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/passkey.md",
+      "npmUrl": "https://www.npmjs.com/package/@sea-auth/passkey"
+    },
+    {
+      "name": "@sea-auth/api-keys",
+      "slug": "api-keys",
+      "version": "0.1.0",
+      "category": "Plugin",
+      "description": "Official Personal Access Tokens and Service Account API Keys plugin for Sea Auth with identifiable prefixes, SHA-256 hashed persistence, rotation, rate limiting, and RBAC scope evaluation.",
+      "install": "npm install @sea-auth/api-keys",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [],
+      "peerDependencies": [
+        "sea-auth"
+      ],
+      "totalExports": 24,
+      "runtimeExports": [
+        "apiKeysPlugin",
+        "assertValidPrefix",
+        "createMemoryApiKeyStore",
+        "extractApiKeyFromHeaders",
+        "hasAllApiKeyScopes",
+        "matchesApiKeyScope",
+        "normalizeScopes",
+        "toPublicApiKey"
+      ],
+      "typeExports": [
+        "ApiKeyOwnerType",
+        "ApiKeyRecord",
+        "ApiKeyRejectionReason",
+        "ApiKeysExtension",
+        "ApiKeysPluginOptions",
+        "ApiKeyStore",
+        "CreateApiKeyInput",
+        "CreateApiKeyResult",
+        "ListApiKeysInput",
+        "PublicApiKeyRecord",
+        "RbacDecisionLike",
+        "RbacEvaluatorLike",
+        "RevokeApiKeyInput",
+        "RotateApiKeyInput",
+        "VerifyApiKeyInput",
+        "VerifyApiKeyResult"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/api-keys.md",
+      "npmUrl": "https://www.npmjs.com/package/@sea-auth/api-keys"
+    },
+    {
+      "name": "@sea-auth/jwt",
+      "slug": "jwt",
+      "version": "0.1.0",
+      "category": "Plugin",
+      "description": "Short-lived stateless JWT access tokens (EdDSA / ES256) with automatic JWKS key rotation and microservice verification for Sea Auth.",
+      "install": "npm install @sea-auth/jwt",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [],
+      "peerDependencies": [
+        "sea-auth"
+      ],
+      "totalExports": 20,
+      "runtimeExports": [
+        "assertSafeJwksUrl",
+        "createMemoryJwtKeyStore",
+        "createRemoteJwksVerifier",
+        "generateManagedSigningKey",
+        "jwtPlugin",
+        "signJwtAccessToken",
+        "verifyJwtAccessToken"
+      ],
+      "typeExports": [
+        "IssueJwtInput",
+        "IssueJwtResult",
+        "JwksDocument",
+        "JwtAccessTokenClaims",
+        "JwtExtension",
+        "JwtKeyStore",
+        "JwtPluginOptions",
+        "JwtSigningAlgorithm",
+        "ManagedKeyStatus",
+        "ManagedSigningKey",
+        "PublicJsonWebKey",
+        "RemoteJwksVerifierOptions",
+        "VerifyJwtOptions"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/jwt.md",
+      "npmUrl": "https://www.npmjs.com/package/@sea-auth/jwt"
+    },
+    {
+      "name": "@sea-auth/audit",
+      "slug": "audit",
+      "version": "0.1.0",
+      "category": "Plugin",
+      "description": "Structured security audit log plugin for Sea Auth with tamper-evident SHA-256 hash chaining, database sink, SSRF-safe HMAC webhooks, and OpenTelemetry span hooks.",
+      "install": "npm install @sea-auth/audit",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [],
+      "peerDependencies": [
+        "sea-auth"
+      ],
+      "totalExports": 27,
+      "runtimeExports": [
+        "assertSafeWebhookUrl",
+        "AUDIT_GENESIS_HASH",
+        "auditPlugin",
+        "computeAuditEntryHash",
+        "createMemoryAuditStore",
+        "createSqlAuditStore",
+        "createWebhookAuditSink",
+        "generateAuditSqlDdl",
+        "sanitizeAuditMetadata",
+        "verifyAuditChain",
+        "verifyAuditWebhookSignature"
+      ],
+      "typeExports": [
+        "AuditCategory",
+        "AuditChainVerificationResult",
+        "AuditExtension",
+        "AuditLogEntry",
+        "AuditOutcome",
+        "AuditPluginOptions",
+        "AuditQueryFilter",
+        "AuditSeverity",
+        "AuditSink",
+        "AuditSpanLike",
+        "AuditSqlDialect",
+        "AuditStore",
+        "AuditTracerLike",
+        "RecordAuditInput",
+        "SqlAuditExecutor",
+        "WebhookAuditSinkOptions"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/audit.md",
+      "npmUrl": "https://www.npmjs.com/package/@sea-auth/audit"
+    },
+    {
+      "name": "@sea-auth/saml",
+      "slug": "saml",
+      "version": "0.1.0",
+      "category": "Plugin",
+      "description": "Enterprise SAML 2.0 Service Provider plugin for Sea Auth (Okta, Microsoft Entra ID, Google Workspace) with Exclusive XML Canonicalization and XSW/XXE defenses.",
+      "install": "npm install @sea-auth/saml",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [],
+      "peerDependencies": [
+        "sea-auth"
+      ],
+      "totalExports": 34,
+      "runtimeExports": [
+        "canonicalizeExclusive",
+        "createEntraSamlProvider",
+        "createGoogleWorkspaceSamlProvider",
+        "createMemorySamlReplayStore",
+        "createMemorySamlRequestStore",
+        "createOktaSamlProvider",
+        "EXC_C14N_URI",
+        "exportPublicKeyAsPem",
+        "parseAndVerifySamlResponse",
+        "parseStrictXml",
+        "SAML2_ASSERTION_NS",
+        "SAML2_PROTOCOL_NS",
+        "samlPlugin",
+        "signSamlAssertionInResponseXml",
+        "verifySamlXmlDocument",
+        "XMLDSIG_NS"
+      ],
+      "typeExports": [
+        "SamlAcsInput",
+        "SamlAcsResult",
+        "SamlAssertionReplayStore",
+        "SamlAttributeMapping",
+        "SamlAuthnRequestRecord",
+        "SamlExtension",
+        "SamlPluginOptions",
+        "SamlProviderConfig",
+        "SamlProviderPreset",
+        "SamlRequestStore",
+        "SamlStartInput",
+        "SamlStartResult",
+        "VerifiedSamlAssertion",
+        "VerifiedSamlDomTarget",
+        "VerifySamlSignatureOptions",
+        "XmlAttribute",
+        "XmlElement",
+        "XmlNode"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/saml.md",
+      "npmUrl": "https://www.npmjs.com/package/@sea-auth/saml"
+    },
+    {
+      "name": "@sea-auth/scim",
+      "slug": "scim",
+      "version": "0.1.0",
+      "category": "Plugin",
+      "description": "Tenant-isolated SCIM 2.0 (RFC 7643 / 7644) enterprise user and group provisioning plugin integrated with @sea-auth/rbac.",
+      "install": "npm install @sea-auth/scim",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [],
+      "peerDependencies": [
+        "@sea-auth/rbac",
+        "sea-auth"
+      ],
+      "totalExports": 33,
+      "runtimeExports": [
+        "compileScimFilter",
+        "createMemoryScimStore",
+        "SCIM_ERROR_SCHEMA",
+        "SCIM_GROUP_SCHEMA",
+        "SCIM_LIST_SCHEMA",
+        "SCIM_PATCH_SCHEMA",
+        "SCIM_RESOURCE_TYPE_SCHEMA",
+        "SCIM_SCHEMA_DEF_SCHEMA",
+        "SCIM_SERVICE_PROVIDER_SCHEMA",
+        "SCIM_USER_SCHEMA",
+        "scimPlugin",
+        "ScimProtocolError"
+      ],
+      "typeExports": [
+        "CreateScimTokenInput",
+        "CreateScimTokenResult",
+        "ScimEmail",
+        "ScimExtension",
+        "ScimFilterResourceKind",
+        "ScimGroupLinkRecord",
+        "ScimGroupMemberRef",
+        "ScimGroupResource",
+        "ScimListResponse",
+        "ScimName",
+        "ScimPatchOperation",
+        "ScimPatchRequest",
+        "ScimPluginOptions",
+        "ScimPredicate",
+        "ScimQueryParams",
+        "ScimRbacBridge",
+        "ScimResourceMeta",
+        "ScimStore",
+        "ScimTenantTokenRecord",
+        "ScimUserLinkRecord",
+        "ScimUserResource"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/scim.md",
+      "npmUrl": "https://www.npmjs.com/package/@sea-auth/scim"
+    },
+    {
+      "name": "@sea-auth/admin",
+      "slug": "admin",
+      "version": "0.1.0",
+      "category": "Plugin",
+      "description": "Audited admin user-management and time-bounded user impersonation plugin for Sea Auth with mandatory audit claims and privilege-escalation locks.",
+      "install": "npm install @sea-auth/admin",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [],
+      "peerDependencies": [
+        "sea-auth"
+      ],
+      "totalExports": 15,
+      "runtimeExports": [
+        "adminPlugin"
+      ],
+      "typeExports": [
+        "AdminExtension",
+        "AdminPluginOptions",
+        "AdminUserBanInfo",
+        "AdminUserSummary",
+        "BanUserInput",
+        "DeleteTargetUserInput",
+        "ImpersonationAuditClaims",
+        "RevokeTargetSessionsInput",
+        "SetUserRoleInput",
+        "StartImpersonationInput",
+        "StartImpersonationResult",
+        "StopImpersonationInput",
+        "StopImpersonationResult",
+        "UnbanUserInput"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/admin.md",
+      "npmUrl": "https://www.npmjs.com/package/@sea-auth/admin"
+    },
+    {
+      "name": "@sea-auth/rbac",
+      "slug": "rbac",
+      "version": "0.1.0",
+      "category": "Plugin",
+      "description": "Standalone, type-safe RBAC, granular resource permissions, ABAC policies, organizations, teams, and multi-tenant authorization for Sea Auth.",
+      "install": "npm install @sea-auth/rbac",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [],
+      "peerDependencies": [
+        "sea-auth"
+      ],
+      "totalExports": 53,
+      "runtimeExports": [
+        "compileRoleRegistry",
+        "createMemoryRbacStore",
+        "createRbac",
+        "DEFAULT_SAAS_ROLES",
+        "DEFAULT_SAAS_STATEMENTS",
+        "defineAccessControl",
+        "generateEntityId",
+        "generateOpaqueToken",
+        "matchesPermission",
+        "normalizeSlug",
+        "parsePermission",
+        "RbacAuthorizationError",
+        "RbacConfigurationError",
+        "RbacEngine",
+        "RbacError",
+        "rbacPlugin",
+        "sha256HexAsync"
+      ],
+      "typeExports": [
+        "AcceptInvitationInput",
+        "AccessControlBuilder",
+        "AddMemberInput",
+        "AddTeamMemberInput",
+        "AuthorizationCheckRequest",
+        "AuthorizationDecision",
+        "CompiledRole",
+        "CreateInvitationInput",
+        "CreateOrganizationInput",
+        "CreateRbacOptions",
+        "CreateTeamInput",
+        "DecisionReason",
+        "DefaultSaasPermission",
+        "MaybePromise",
+        "OrganizationInvitationRecord",
+        "OrganizationMembershipRecord",
+        "OrganizationRecord",
+        "ParsedPermission",
+        "PermissionOf",
+        "PolicyDefinition",
+        "PolicyEvaluationContext",
+        "PolicyVerdict",
+        "RbacErrorCode",
+        "RbacErrorOptions",
+        "RbacExtension",
+        "RbacPluginOptions",
+        "RbacStore",
+        "RemoveMemberInput",
+        "ResourceContext",
+        "ResourceStatements",
+        "RoleDefinition",
+        "RoleMap",
+        "SeakitCheckerOptions",
+        "TeamMembershipRecord",
+        "TeamRecord",
+        "UpdateMemberRolesInput"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/rbac.md",
+      "npmUrl": "https://www.npmjs.com/package/@sea-auth/rbac"
+    },
+    {
+      "name": "@sea-auth/client",
+      "slug": "client",
+      "version": "0.1.0",
+      "category": "Frontend",
+      "description": "Lightweight, zero-dependency, type-safe, cookie-first, SSR-safe Fetch client SDK for Sea Auth.",
+      "install": "npm install @sea-auth/client",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [],
+      "peerDependencies": [],
+      "totalExports": 56,
+      "runtimeExports": [
+        "createAuthClient",
+        "createClientPlugin",
+        "createFetchTransport",
+        "isSeaAuthClientError",
+        "normalizeBasePath",
+        "normalizeBaseUrl",
+        "parseServerErrorPayload",
+        "SeaAuthClientError",
+        "unwrapResult"
+      ],
+      "typeExports": [
+        "AuthClientFailure",
+        "AuthClientResult",
+        "AuthClientSuccess",
+        "ChangePasswordInput",
+        "ChangePasswordResponse",
+        "ClientFetchTransport",
+        "ClientHttpMethod",
+        "ClientRequestContext",
+        "ClientSession",
+        "ClientUser",
+        "DeleteAccountInput",
+        "ForgotPasswordInput",
+        "HeaderRecord",
+        "HeadersFactory",
+        "HeadersInput",
+        "HealthResponse",
+        "ListSessionsResponse",
+        "MagicLinkRequestInput",
+        "OtpSendEmailInput",
+        "OtpSendPhoneInput",
+        "OtpVerifyEmailInput",
+        "OtpVerifyPhoneInput",
+        "PluginExtensionMap",
+        "RbacAddMemberInput",
+        "RbacCheckInput",
+        "RbacCreateOrganizationInput",
+        "ReactiveSessionStore",
+        "RefreshSessionResponse",
+        "RequestOptions",
+        "ResetPasswordInput",
+        "RevokeAllSessionsResponse",
+        "RevokeSessionResponse",
+        "SeaAuthClient",
+        "SeaAuthClientErrorOptions",
+        "SeaAuthClientOptions",
+        "SeaAuthClientPlugin",
+        "SessionListener",
+        "SessionResponse",
+        "SessionSnapshot",
+        "SignInInput",
+        "SignInResponse",
+        "SignOutResponse",
+        "SignUpInput",
+        "SignUpResponse",
+        "TwoFactorDisableInput",
+        "TwoFactorVerifyInput",
+        "UpdateAccountInput"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/client.md",
+      "npmUrl": "https://www.npmjs.com/package/@sea-auth/client"
+    },
+    {
+      "name": "@sea-auth/react",
+      "slug": "react",
+      "version": "0.1.0",
+      "category": "Frontend",
+      "description": "Official React 18/19 & Next.js hooks and SSR-safe context provider for @sea-auth/client.",
+      "install": "npm install @sea-auth/react",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [
+        "@sea-auth/client"
+      ],
+      "peerDependencies": [
+        "react"
+      ],
+      "totalExports": 21,
+      "runtimeExports": [
+        "createInitialSessionSnapshot",
+        "normalizeOrganizationRecord",
+        "SeaAuthProvider",
+        "useOptionalSeaAuthContext",
+        "useOrganization",
+        "usePermission",
+        "useSeaAuth",
+        "useSeaAuthContext",
+        "useSession",
+        "useUser"
+      ],
+      "typeExports": [
+        "OrganizationState",
+        "PermissionDecision",
+        "SeaAuthContextValue",
+        "SeaAuthOrganization",
+        "SeaAuthProviderProps",
+        "UseOrganizationResult",
+        "UsePermissionInput",
+        "UsePermissionResult",
+        "UseSeaAuthResult",
+        "UseSessionResult",
+        "UseUserResult"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/react.md",
+      "npmUrl": "https://www.npmjs.com/package/@sea-auth/react"
+    },
+    {
+      "name": "@sea-auth/svelte",
+      "slug": "svelte",
+      "version": "0.1.0",
+      "category": "Frontend",
+      "description": "Official Svelte 4/5 & SvelteKit/Seakit reactive stores and rune-ready auth primitives for @sea-auth/client.",
+      "install": "npm install @sea-auth/svelte",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [
+        "@sea-auth/client"
+      ],
+      "peerDependencies": [
+        "svelte"
+      ],
+      "totalExports": 21,
+      "runtimeExports": [
+        "createOrganizationStore",
+        "createPermissionStore",
+        "createSessionStore",
+        "createSvelteAuth",
+        "createUserStore"
+      ],
+      "typeExports": [
+        "SvelteAuthBundle",
+        "SvelteAuthOptions",
+        "SvelteOrganizationRecord",
+        "SvelteOrganizationState",
+        "SvelteOrganizationStore",
+        "SveltePermissionDecision",
+        "SveltePermissionInput",
+        "SveltePermissionState",
+        "SveltePermissionStore",
+        "SvelteReadable",
+        "SvelteSessionState",
+        "SvelteSessionStore",
+        "SvelteSubscriber",
+        "SvelteUnsubscriber",
+        "SvelteUserState",
+        "SvelteUserStore"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/svelte.md",
+      "npmUrl": "https://www.npmjs.com/package/@sea-auth/svelte"
+    },
+    {
+      "name": "@sea-auth/vue",
+      "slug": "vue",
+      "version": "0.1.0",
+      "category": "Frontend",
+      "description": "Official Vue 3 & Nuxt composables, reactive state refs, and plugin installer for @sea-auth/client.",
+      "install": "npm install @sea-auth/vue",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [
+        "@sea-auth/client"
+      ],
+      "peerDependencies": [
+        "vue"
+      ],
+      "totalExports": 23,
+      "runtimeExports": [
+        "createSeaAuthPlugin",
+        "createVueSeaAuth",
+        "provideSeaAuth",
+        "runWithSeaAuth",
+        "SEA_AUTH_INJECTION_KEY",
+        "useOrganization",
+        "usePermission",
+        "useSeaAuth",
+        "useSession",
+        "useUser"
+      ],
+      "typeExports": [
+        "SeaAuthReactiveRef",
+        "VueAppLike",
+        "VueOrganizationRecord",
+        "VuePermissionDecision",
+        "VuePermissionInput",
+        "VuePluginLike",
+        "VueRuntimeHooks",
+        "VueSeaAuthInstance",
+        "VueSeaAuthOptions",
+        "VueUseOrganizationResult",
+        "VueUsePermissionResult",
+        "VueUseSessionResult",
+        "VueUseUserResult"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/vue.md",
+      "npmUrl": "https://www.npmjs.com/package/@sea-auth/vue"
+    },
+    {
+      "name": "@sea-auth/ui",
+      "slug": "ui",
+      "version": "0.1.0",
+      "category": "Frontend",
+      "description": "Headless auth state controllers and accessible Tailwind-styled React 19 UI components for Sea Auth (Sign In, Sign Up, Magic Link, OTP, TOTP 2FA, Passkeys, and Organization Switcher).",
+      "install": "npm install @sea-auth/ui",
+      "entrypoints": [
+        "."
+      ],
+      "dependencies": [
+        "@sea-auth/client",
+        "@sea-auth/react"
+      ],
+      "peerDependencies": [
+        "react"
+      ],
+      "totalExports": 44,
+      "runtimeExports": [
+        "AuthView",
+        "createMagicLinkController",
+        "createOrganizationSwitcherController",
+        "createOtpController",
+        "createPasskeyController",
+        "createSignInController",
+        "createSignUpController",
+        "createTwoFactorController",
+        "evaluatePasswordStrength",
+        "MagicLinkForm",
+        "OrganizationSwitcher",
+        "OtpVerificationForm",
+        "PasskeyButton",
+        "PasskeyManager",
+        "SignInForm",
+        "SignUpForm",
+        "TwoFactorChallenge"
+      ],
+      "typeExports": [
+        "AuthControllerStatus",
+        "AuthViewProps",
+        "AuthViewTab",
+        "HeadlessController",
+        "MagicLinkControllerState",
+        "MagicLinkFormProps",
+        "OAuthProviderId",
+        "OrganizationSwitcherControllerState",
+        "OrganizationSwitcherProps",
+        "OtpChannel",
+        "OtpControllerState",
+        "OtpVerificationFormProps",
+        "PasskeyButtonProps",
+        "PasskeyControllerState",
+        "PasskeyCredentialPayload",
+        "PasskeyManagerProps",
+        "PasswordStrengthSummary",
+        "SignInControllerState",
+        "SignInFormClassNames",
+        "SignInFormProps",
+        "SignUpControllerState",
+        "SignUpFormClassNames",
+        "SignUpFormProps",
+        "TwoFactorChallengeProps",
+        "TwoFactorControllerState",
+        "UiStyleProps",
+        "WebAuthnPasskeyRunner"
+      ],
+      "markdownUrl": "https://sea-auth.pages.dev/packages/ui.md",
+      "npmUrl": "https://www.npmjs.com/package/@sea-auth/ui"
+    }
+  ]
+}

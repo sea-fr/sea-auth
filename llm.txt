@@ -6,7 +6,7 @@
 
 - **Content Negotiation (Zero HTML Overhead)**: Send `Accept: text/markdown` (or append `.md`) to any documentation URL on `https://sea-auth.pages.dev` to receive clean Markdown directly without JavaScript execution.
 - **Example**: `curl -H "Accept: text/markdown" https://sea-auth.pages.dev/docs/quick-start` or fetch `https://sea-auth.pages.dev/docs/quick-start.md`.
-- **Token-Efficient Strategy**: Start with this index (`/llms.txt`), then fetch ONLY the specific `/docs/<slug>.md` page, topic bundle (`/llms-*.txt`), or `/packages/<pkg>.md` contract you need instead of downloading `/llms-full.txt` (~63,034 tokens).
+- **Token-Efficient Strategy**: Start with this index (`/llms.txt`), then fetch ONLY the specific `/docs/<slug>.md` page, topic bundle (`/llms-*.txt`), or `/packages/<pkg>.md` contract you need instead of downloading `/llms-full.txt` (~64,989 tokens).
 - **Zero-Hallucination API Contract**: Verify every package name, import path, and TypeScript export against `https://sea-auth.pages.dev/api-index.json` (auto-extracted from compiled `.d.ts` declarations of all 45 packages).
 
 ## Machine-Readable Endpoints & Coding Agent Files
@@ -15,7 +15,8 @@
 - [Master Index (/llms.txt)](https://sea-auth.pages.dev/llms.txt): This concise navigation & token-budget index (alias: `/llm.txt`).
 - [Verified 45-Package API Index (/api-index.json)](https://sea-auth.pages.dev/api-index.json): Compile-time extracted TypeScript symbols, signatures, and forbidden-API rules across all 45 packages.
 - [Package Registry Matrix (/packages.json)](https://sea-auth.pages.dev/packages.json): Compact JSON inventory of all 45 published packages with install commands and peer dependencies.
-- [Full Documentation Corpus (/llms-full.txt)](https://sea-auth.pages.dev/llms-full.txt): Single-file Markdown compilation of all 33 docs (~63,034 tokens; alias: `/llm-full.txt`).
+- [Full Documentation Corpus (/llms-full.txt)](https://sea-auth.pages.dev/llms-full.txt): Single-file Markdown compilation of all 33 docs (~64,989 tokens; alias: `/llm-full.txt`).
+- [Agent Skill (/SKILL.md)](https://sea-auth.pages.dev/SKILL.md): Portable Agent Skills specification file (Claude Code, Codex, Cursor, Gemini CLI, OpenCode, Windsurf) with verified 45-package rules.
 - [AGENTS.md (/AGENTS.md)](https://sea-auth.pages.dev/AGENTS.md): Drop-in repository rules for Codex, Claude Code, OpenCode, and multi-agent tools.
 - [.cursorrules (/.cursorrules)](https://sea-auth.pages.dev/.cursorrules): Drop-in Cursor rules preventing Sea Auth API hallucinations (plain text mirror: `/cursorrules.txt`).
 - [CLAUDE.md (/CLAUDE.md)](https://sea-auth.pages.dev/CLAUDE.md): Drop-in Claude Code project instructions.
@@ -23,18 +24,18 @@
 
 ## Token-Lean Topic Bundles (Recommended Over /llms-full.txt)
 
-- [Core Engine, Setup & Sessions (/llms-core.txt)](https://sea-auth.pages.dev/llms-core.txt) (~19,235 tokens, 10 pages): Introduction, installation, quick start, configuration, architecture, user lifecycle, events/plugins, errors, auth flows, and hashed server-side sessions.
-- [Databases, Edge Adapters & ORMs (/llms-db.txt)](https://sea-auth.pages.dev/llms-db.txt) (~6,871 tokens, 5 pages): Database Abstraction Layer, Native SQL/NoSQL drivers (Postgres, MySQL, SQLite, MongoDB, Redis), Edge/Serverless adapters (D1, Turso libSQL, Upstash), Drizzle ORM, and Prisma ORM.
-- [Framework Integrations & Starters (/llms-frameworks.txt)](https://sea-auth.pages.dev/llms-frameworks.txt) (~10,681 tokens, 6 pages): All 10 official framework integrations (Seakit, Next.js, Nuxt, SvelteKit, Hono, Elysia, Express, Fastify, ForgeJS, Zee) plus starter templates and live-DB CI.
-- [Plugins, Enterprise SSO, API Keys & RBAC (/llms-plugins.txt)](https://sea-auth.pages.dev/llms-plugins.txt) (~7,605 tokens, 4 pages): OAuth 2.0/OIDC social providers, Magic Link, Email/Phone OTP, TOTP 2FA, WebAuthn Passkeys, Scoped API Keys, EdDSA/ES256 JWT, Audit Logs, SAML 2.0, SCIM 2.0, Admin Impersonation, and RBAC/ABAC.
-- [Client SDK, Frontend Hooks, UI Kits & CLI (/llms-frontend.txt)](https://sea-auth.pages.dev/llms-frontend.txt) (~4,708 tokens, 3 pages): Typed browser/SSR client SDK (@sea-auth/client), React/Svelte/Vue hooks, WCAG AA Tailwind/headless UI components (@sea-auth/ui), and CLI (@sea-auth/cli).
-- [Security, Full API Reference & Policy (/llms-security.txt)](https://sea-auth.pages.dev/llms-security.txt) (~14,895 tokens, 5 pages): OWASP security guide, complete API symbol reference, runtime compatibility matrix, FAQ, changelog, and release/contributing policy.
+- [Core Engine, Setup & Sessions (/llms-core.txt)](https://sea-auth.pages.dev/llms-core.txt) (~19,500 tokens, 10 pages): Introduction, installation, quick start, configuration, architecture, user lifecycle, events/plugins, errors, auth flows, and hashed server-side sessions.
+- [Databases, Edge Adapters & ORMs (/llms-db.txt)](https://sea-auth.pages.dev/llms-db.txt) (~6,959 tokens, 5 pages): Database Abstraction Layer, Native SQL/NoSQL drivers (Postgres, MySQL, SQLite, MongoDB, Redis), Edge/Serverless adapters (D1, Turso libSQL, Upstash), Drizzle ORM, and Prisma ORM.
+- [Framework Integrations & Starters (/llms-frameworks.txt)](https://sea-auth.pages.dev/llms-frameworks.txt) (~11,019 tokens, 6 pages): All 10 official framework integrations (Seakit, Next.js, Nuxt, SvelteKit, Hono, Elysia, Express, Fastify, ForgeJS, Zee) plus starter templates and live-DB CI.
+- [Plugins, Enterprise SSO, API Keys & RBAC (/llms-plugins.txt)](https://sea-auth.pages.dev/llms-plugins.txt) (~7,744 tokens, 4 pages): OAuth 2.0/OIDC social providers, Magic Link, Email/Phone OTP, TOTP 2FA, WebAuthn Passkeys, Scoped API Keys, EdDSA/ES256 JWT, Audit Logs, SAML 2.0, SCIM 2.0, Admin Impersonation, and RBAC/ABAC.
+- [Client SDK, Frontend Hooks, UI Kits & CLI (/llms-frontend.txt)](https://sea-auth.pages.dev/llms-frontend.txt) (~5,433 tokens, 3 pages): Typed browser/SSR client SDK (@sea-auth/client), React/Svelte/Vue hooks, WCAG AA Tailwind/headless UI components (@sea-auth/ui), and CLI (@sea-auth/cli).
+- [Security, Full API Reference & Policy (/llms-security.txt)](https://sea-auth.pages.dev/llms-security.txt) (~15,295 tokens, 5 pages): OWASP security guide, complete API symbol reference, runtime compatibility matrix, FAQ, changelog, and release/contributing policy.
 
 ## Strict Anti-Hallucination Rules (Read Before Writing Code)
 
-- **DO NOT USE** `betterAuth(...) / import { betterAuth } from "better-auth"` — Better Auth API does not exist in Sea Auth. **USE INSTEAD**: `import { SeaAuth, defineConfig } from "sea-auth"; const auth = new SeaAuth(defineConfig({ ... }));`
+- **DO NOT USE** `betterAuth(...) / import { betterAuth } from "better-auth"` — Better Auth API does not exist in Sea Auth. **USE INSTEAD**: `import { SeaAuth, defineConfig } from "sea-auth"; const auth = SeaAuth(defineConfig({ ... }));`
 - **DO NOT USE** `NextAuth(...) / import NextAuth from "next-auth"` — NextAuth/Auth.js handler signatures are incompatible with Sea Auth. **USE INSTEAD**: `import { createNextRouteHandler, getServerSession, requireServerSession } from "@sea-auth/nextjs";`
-- **DO NOT USE** `new Lucia(...) / import { Lucia } from "lucia"` — Lucia constructor and adapter shape do not exist in Sea Auth. **USE INSTEAD**: `import { SeaAuth } from "sea-auth"; const auth = new SeaAuth({ database, secret });`
+- **DO NOT USE** `new Lucia(...) / import { Lucia } from "lucia"` — Lucia constructor and adapter shape do not exist in Sea Auth. **USE INSTEAD**: `import { SeaAuth } from "sea-auth"; const auth = SeaAuth({ database, secret });`
 - **DO NOT USE** `import { ... } from "sea-auth/adapters/drizzle" or "sea-auth/client" or "sea-auth/react"` — Sea Auth packages only expose root "." entrypoints; deep subpath imports like "sea-auth/*" do NOT exist. **USE INSTEAD**: `Import from the dedicated scoped package: "@sea-auth/drizzle", "@sea-auth/prisma", "@sea-auth/client", "@sea-auth/react", etc.`
 - **DO NOT USE** `auth.api.getSession(...) / auth.handler(request)` — Core SeaAuth does not expose auth.api.* or a raw auth.handler() method directly. **USE INSTEAD**: `Use auth.sessions.validate(...) on core, or mount HTTP handlers via @sea-auth/http (createAuthHandler) or your framework package (@sea-auth/nextjs, @sea-auth/hono, @sea-auth/express, etc.).`
 - **DO NOT USE** `import { useAuth } from "@sea-auth/react"` — The React hook is named useSeaAuth (not useAuth). **USE INSTEAD**: `import { SeaAuthProvider, useSeaAuth, useSession, useUser, useOrganization, usePermission } from "@sea-auth/react";`
@@ -45,76 +46,76 @@
 
 ### Getting Started
 
-- [Introduction](https://sea-auth.pages.dev/docs/introduction.md) (`sea-auth`) (~1,858 tokens): Learn what Sea Auth is, its architectural philosophy, and how it keeps your authentication lightweight, type-safe, and database agnostic.
-- [Installation](https://sea-auth.pages.dev/docs/installation.md) (`sea-auth`) (~1,848 tokens): Install Sea Auth Core alongside your preferred database driver or ORM, framework adapter, client SDK, and CLI.
-- [Quick Start](https://sea-auth.pages.dev/docs/quick-start.md) (`sea-auth`) (~1,856 tokens): Initialize Sea Auth, create a user, sign in, verify a session, and mount HTTP authentication routes in under five minutes.
-- [Basic Configuration & Email Hooks](https://sea-auth.pages.dev/docs/configuration.md) (`sea-auth`) (~2,629 tokens): Complete reference for SeaAuthConfig: environment variables, email delivery hooks, cookie security, sliding sessions, Argon2id tuning, rate limiting, and redactConfig().
-- [Starter Templates & Live-DB CI](https://sea-auth.pages.dev/docs/starter-templates-and-live-db-ci.md) (`sea-auth`) (~2,332 tokens): Clone production-ready starter templates under examples/ (Next.js + Drizzle, Seakit + SQLite + Passkeys, Hono Cloudflare Workers, Express + Prisma) and run the containerized PostgreSQL/MySQL/MongoDB/Redis contract CI suite.
+- [Introduction](https://sea-auth.pages.dev/docs/introduction.md) (`sea-auth`) (~1,885 tokens): Learn what Sea Auth is, its architectural philosophy, and how it keeps your authentication lightweight, type-safe, and database agnostic.
+- [Installation](https://sea-auth.pages.dev/docs/installation.md) (`sea-auth`) (~1,875 tokens): Install Sea Auth Core alongside your preferred database driver or ORM, framework adapter, client SDK, and CLI.
+- [Quick Start](https://sea-auth.pages.dev/docs/quick-start.md) (`sea-auth`) (~1,883 tokens): Initialize Sea Auth, create a user, sign in, verify a session, and mount HTTP authentication routes in under five minutes.
+- [Basic Configuration & Email Hooks](https://sea-auth.pages.dev/docs/configuration.md) (`sea-auth`) (~2,656 tokens): Complete reference for SeaAuthConfig: environment variables, email delivery hooks, cookie security, sliding sessions, Argon2id tuning, rate limiting, and redactConfig().
+- [Starter Templates & Live-DB CI](https://sea-auth.pages.dev/docs/starter-templates-and-live-db-ci.md) (`sea-auth`) (~2,358 tokens): Clone production-ready starter templates under examples/ (Next.js + Drizzle, Seakit + SQLite + Passkeys, Hono Cloudflare Workers, Express + Prisma) and run the containerized PostgreSQL/MySQL/MongoDB/Redis contract CI suite.
 
 ### Core Concepts
 
-- [Architecture Overview](https://sea-auth.pages.dev/docs/architecture.md) (`sea-auth`) (~1,806 tokens): Explore Sea Auth’s strict Directed Acyclic Graph (DAG) layering across Core, Database Adapters, Plugins, Frameworks, Client SDK, and CLI.
-- [Lifecycle & User Management](https://sea-auth.pages.dev/docs/lifecycle-and-users.md) (`sea-auth`) (~1,573 tokens): Understand engine initialization, deterministic teardown, and canonical user/account data models.
-- [Events, Hooks & Custom Plugins](https://sea-auth.pages.dev/docs/events-and-plugins.md) (`sea-auth`) (~1,984 tokens): Subscribe to typed authentication events and build custom server plugins using definePlugin() and auth.getExtension().
-- [Error Handling & Type Inference](https://sea-auth.pages.dev/docs/error-handling-and-types.md) (`sea-auth`) (~1,604 tokens): Handle structured SeaAuthError subclasses cleanly without leaking sensitive internals to HTTP clients.
+- [Architecture Overview](https://sea-auth.pages.dev/docs/architecture.md) (`sea-auth`) (~1,832 tokens): Explore Sea Auth’s strict Directed Acyclic Graph (DAG) layering across Core, Database Adapters, Plugins, Frameworks, Client SDK, and CLI.
+- [Lifecycle & User Management](https://sea-auth.pages.dev/docs/lifecycle-and-users.md) (`sea-auth`) (~1,600 tokens): Understand engine initialization, deterministic teardown, and canonical user/account data models.
+- [Events, Hooks & Custom Plugins](https://sea-auth.pages.dev/docs/events-and-plugins.md) (`sea-auth`) (~2,010 tokens): Subscribe to typed authentication events and build custom server plugins using definePlugin() and auth.getExtension().
+- [Error Handling & Type Inference](https://sea-auth.pages.dev/docs/error-handling-and-types.md) (`sea-auth`) (~1,630 tokens): Handle structured SeaAuthError subclasses cleanly without leaking sensitive internals to HTTP clients.
 
 ### Authentication
 
-- [Core Authentication Flows](https://sea-auth.pages.dev/docs/authentication-flows.md) (`sea-auth`) (~1,951 tokens): Complete guide to verified Core methods: signUp, signIn, signOut, getUser, getSession, password reset, email verification, and account management.
+- [Core Authentication Flows](https://sea-auth.pages.dev/docs/authentication-flows.md) (`sea-auth`) (~1,978 tokens): Complete guide to verified Core methods: signUp, signIn, signOut, getUser, getSession, password reset, email verification, and account management.
 
 ### Session Management
 
-- [Sessions, Devices & Cookies](https://sea-auth.pages.dev/docs/sessions-and-cookies.md) (`sea-auth`) (~1,829 tokens): Server-side hashed session creation, validation, sliding/absolute expiration, token rotation, multi-device revocation, and cookie hardening.
+- [Sessions, Devices & Cookies](https://sea-auth.pages.dev/docs/sessions-and-cookies.md) (`sea-auth`) (~1,856 tokens): Server-side hashed session creation, validation, sliding/absolute expiration, token rotation, multi-device revocation, and cookie hardening.
 
 ### Database
 
-- [Database Abstraction Layer](https://sea-auth.pages.dev/docs/database-overview.md) (`@sea-auth/adapters`) (~1,883 tokens): Use Sea Auth with native database drivers, Drizzle ORM, or Prisma ORM through a single consistent CoreDatabaseAdapter contract.
+- [Database Abstraction Layer](https://sea-auth.pages.dev/docs/database-overview.md) (`@sea-auth/adapters`) (~1,913 tokens): Use Sea Auth with native database drivers, Drizzle ORM, or Prisma ORM through a single consistent CoreDatabaseAdapter contract.
 - [Native Database Drivers & Redis](https://sea-auth.pages.dev/docs/native-drivers.md) (`@sea-auth/postgres`) (~855 tokens): Configure PostgreSQL, MySQL, SQLite, MongoDB, and Redis hybrid session storage with parameterized queries and transactions.
 - [Edge & Serverless Databases (D1, Turso, Upstash)](https://sea-auth.pages.dev/docs/edge-and-serverless-databases.md) (`@sea-auth/d1`) (~1,495 tokens): Deploy Sea Auth across Cloudflare Workers, Vercel Edge, Deno, and Bun using 25 Web Standard Edge packages alongside Cloudflare D1, Turso/libSQL, and HTTP-based Upstash Redis REST.
 
 ### ORM Integrations
 
-- [Drizzle ORM Integration](https://sea-auth.pages.dev/docs/drizzle-orm.md) (`@sea-auth/drizzle`) (~1,129 tokens): Reuse your existing Drizzle db instance with PostgreSQL, MySQL, or SQLite, custom table/field mapping, native transactions, and Drizzle Kit migrations.
-- [Prisma ORM Integration](https://sea-auth.pages.dev/docs/prisma-orm.md) (`@sea-auth/prisma`) (~1,240 tokens): Connect Sea Auth to your existing PrismaClient across PostgreSQL, MySQL, SQLite, and MongoDB with Prisma Migrate ownership.
+- [Drizzle ORM Integration](https://sea-auth.pages.dev/docs/drizzle-orm.md) (`@sea-auth/drizzle`) (~1,167 tokens): Reuse your existing Drizzle db instance with PostgreSQL, MySQL, or SQLite, custom table/field mapping, native transactions, and Drizzle Kit migrations.
+- [Prisma ORM Integration](https://sea-auth.pages.dev/docs/prisma-orm.md) (`@sea-auth/prisma`) (~1,261 tokens): Connect Sea Auth to your existing PrismaClient across PostgreSQL, MySQL, SQLite, and MongoDB with Prisma Migrate ownership.
 
 ### Plugins
 
 - [OAuth 2.0, OIDC & Social Providers](https://sea-auth.pages.dev/docs/oauth-and-providers.md) (`@sea-auth/oauth`) (~1,690 tokens): Add Google, GitHub, Microsoft, Facebook, or custom OIDC sign-in with mandatory PKCE S256, callback handling, and account linking/unlinking.
-- [Magic Link, OTP, Two-Factor & Passkeys](https://sea-auth.pages.dev/docs/passwordless-and-mfa.md) (`@sea-auth/two-factor`) (~2,026 tokens): Complete server configuration and client SDK flows for Magic Links, Email/Phone OTP, RFC 6238 TOTP 2FA with backup codes, and WebAuthn Passkeys.
-- [Authorization, RBAC & Multi-Tenancy](https://sea-auth.pages.dev/docs/authorization-rbac.md) (`@sea-auth/rbac`) (~1,636 tokens): Use @sea-auth/rbac standalone (zero runtime dependencies) or as a full-stack Sea Auth plugin with DAG role inheritance, ABAC policies, organizations, teams, and invitations.
+- [Magic Link, OTP, Two-Factor & Passkeys](https://sea-auth.pages.dev/docs/passwordless-and-mfa.md) (`@sea-auth/two-factor`) (~2,134 tokens): Complete server configuration and client SDK flows for Magic Links, Email/Phone OTP, RFC 6238 TOTP 2FA with backup codes, and WebAuthn Passkeys.
+- [Authorization, RBAC & Multi-Tenancy](https://sea-auth.pages.dev/docs/authorization-rbac.md) (`@sea-auth/rbac`) (~1,668 tokens): Use @sea-auth/rbac standalone (zero runtime dependencies) or as a full-stack Sea Auth plugin with DAG role inheritance, ABAC policies, organizations, teams, and invitations.
 - [API Keys, JWT / JWKS & Audit Logs](https://sea-auth.pages.dev/docs/api-security-and-audit.md) (`@sea-auth/api-keys`) (~1,978 tokens): Production-hardened machine-to-machine API keys (@sea-auth/api-keys), stateless EdDSA/ES256 JWTs with automatic JWKS rotation (@sea-auth/jwt), and tamper-evident hash-chained security audit logs (@sea-auth/audit).
 
 ### Framework Integrations
 
-- [Sea Framework (Seakit)](https://sea-auth.pages.dev/docs/seakit.md) (`@sea-auth/seakit`) (~1,398 tokens): First-class native integration built on @sea/kit and @sea/server/kit with sequence()-composable handles, event.locals hydration, +server.ts endpoints, and RBAC guards.
-- [Hono & Elysia](https://sea-auth.pages.dev/docs/hono-and-elysia.md) (`@sea-auth/hono`) (~1,083 tokens): Web Standard session middleware, context derivation, and open-redirect-safe route guards for Hono and Elysia.
-- [Express & Fastify](https://sea-auth.pages.dev/docs/express-and-fastify.md) (`@sea-auth/express`) (~1,035 tokens): Production-tested Express 4/5 middleware and Fastify decorator plugins backed by @sea-auth/http.
-- [Next.js, Nuxt & SvelteKit](https://sea-auth.pages.dev/docs/nextjs-nuxt-sveltekit.md) (`@sea-auth/nextjs`) (~1,993 tokens): Complete auth middleware, server hooks, App.Locals typing, and DAL session guards for Next.js App Router, Nuxt (Nitro/h3), and SvelteKit.
-- [ForgeJS & Zee](https://sea-auth.pages.dev/docs/forgejs-and-zee.md) (`@sea-auth/forge-fr`) (~2,561 tokens): Official Web Standard framework integrations for ForgeJS (@sea-auth/forge-fr) and Zee (@sea-auth/zee) with single-pass session resolution, native error mapping, and RBAC guards.
+- [Sea Framework (Seakit)](https://sea-auth.pages.dev/docs/seakit.md) (`@sea-auth/seakit`) (~1,442 tokens): First-class native integration built on @sea/kit and @sea/server/kit with sequence()-composable handles, event.locals hydration, +server.ts endpoints, and RBAC guards.
+- [Hono & Elysia](https://sea-auth.pages.dev/docs/hono-and-elysia.md) (`@sea-auth/hono`) (~1,099 tokens): Web Standard session middleware, context derivation, and open-redirect-safe route guards for Hono and Elysia.
+- [Express & Fastify](https://sea-auth.pages.dev/docs/express-and-fastify.md) (`@sea-auth/express`) (~1,049 tokens): Production-tested Express 4/5 middleware and Fastify decorator plugins backed by @sea-auth/http.
+- [Next.js, Nuxt & SvelteKit](https://sea-auth.pages.dev/docs/nextjs-nuxt-sveltekit.md) (`@sea-auth/nextjs`) (~2,033 tokens): Complete auth middleware, server hooks, App.Locals typing, and DAL session guards for Next.js App Router, Nuxt (Nitro/h3), and SvelteKit.
+- [ForgeJS & Zee](https://sea-auth.pages.dev/docs/forgejs-and-zee.md) (`@sea-auth/forge-fr`) (~2,761 tokens): Official Web Standard framework integrations for ForgeJS (@sea-auth/forge-fr) and Zee (@sea-auth/zee) with single-pass session resolution, native error mapping, and RBAC guards.
 
 ### Security Guide
 
-- [Security Architecture & Best Practices](https://sea-auth.pages.dev/docs/security-guide.md) (`sea-auth`) (~2,049 tokens): Accurate technical overview of Sea Auth’s implemented security controls: Argon2id, hashed server-side sessions, CSRF/Origin checks, rate limiting, and production deployment.
+- [Security Architecture & Best Practices](https://sea-auth.pages.dev/docs/security-guide.md) (`sea-auth`) (~2,076 tokens): Accurate technical overview of Sea Auth’s implemented security controls: Argon2id, hashed server-side sessions, CSRF/Origin checks, rate limiting, and production deployment.
 
 ### Client SDK & CLI
 
-- [Client SDK (@sea-auth/client)](https://sea-auth.pages.dev/docs/client-sdk.md) (`@sea-auth/client`) (~1,658 tokens): Zero-dependency, cookie-first, SSR-safe Fetch client SDK with reactive session state and full plugin support.
-- [Developer CLI (@sea-auth/cli)](https://sea-auth.pages.dev/docs/cli.md) (`@sea-auth/cli`) (~1,344 tokens): Use sea-auth init, generate, migrate, doctor, and info with strict path confinement and unconditional secret redaction.
-- [UI Components & Framework Hooks](https://sea-auth.pages.dev/docs/ui-component-kits.md) (`@sea-auth/ui`) (~1,455 tokens): Reactive framework bindings (@sea-auth/react, @sea-auth/svelte, @sea-auth/vue) plus WCAG AA headless and Tailwind-styled UI components (@sea-auth/ui).
+- [Client SDK (@sea-auth/client)](https://sea-auth.pages.dev/docs/client-sdk.md) (`@sea-auth/client`) (~1,676 tokens): Zero-dependency, cookie-first, SSR-safe Fetch client SDK with reactive session state and full plugin support.
+- [Developer CLI (@sea-auth/cli)](https://sea-auth.pages.dev/docs/cli.md) (`@sea-auth/cli`) (~1,346 tokens): Use sea-auth init, generate, migrate, doctor, and info with strict path confinement and unconditional secret redaction.
+- [UI Components & Framework Hooks](https://sea-auth.pages.dev/docs/ui-component-kits.md) (`@sea-auth/ui`) (~2,161 tokens): Reactive framework bindings (@sea-auth/react, @sea-auth/svelte, @sea-auth/vue) plus WCAG AA headless and Tailwind-styled UI components (@sea-auth/ui).
 
 ### Reference
 
-- [API & Error Reference](https://sea-auth.pages.dev/docs/api-reference.md) (`sea-auth`) (~8,008 tokens): Complete verified public exports across sea-auth Core, SeaAuthEngine programmatic server methods, advanced SeaAuthConfig hooks, @sea-auth/http, all 10 framework integrations, and error/redirect classes.
+- [API & Error Reference](https://sea-auth.pages.dev/docs/api-reference.md) (`sea-auth`) (~8,035 tokens): Complete verified public exports across sea-auth Core, SeaAuthEngine programmatic server methods, advanced SeaAuthConfig hooks, @sea-auth/http, all 10 framework integrations, and error/redirect classes.
 
 ### Resources
 
 - [Compatibility, Troubleshooting & FAQ](https://sea-auth.pages.dev/docs/compatibility-and-faq.md) (~1,287 tokens): Verified package status matrix, practical troubleshooting for CORS/cookies/reverse proxies, and frequently asked architectural questions.
-- [GitHub Sync, Package Release, Contributing & Policy](https://sea-auth.pages.dev/docs/contributing-and-policy.md) (~1,487 tokens): Official open-source repository (https://github.com/sea-fr/sea-auth), 4-tier topological npm & GitHub Packages release pipeline, contributing guidelines, and MIT license.
+- [GitHub Sync, Package Release, Contributing & Policy](https://sea-auth.pages.dev/docs/contributing-and-policy.md) (~1,834 tokens): Official open-source repository (https://github.com/sea-fr/sea-auth), 4-tier topological npm & GitHub Packages release pipeline, contributing guidelines, and MIT license.
 - [Changelog](https://sea-auth.pages.dev/docs/changelog.md) (~1,803 tokens): Complete release history for the Sea Auth monorepo across Phases 1 through 13 (45 packages, 25 Edge packages, Enterprise SAML/SCIM/Admin, API keys, JWT/JWKS, Audit Logs & v1.0.0 GA Readiness).
 
 ## Verified Package Contracts (45 Published Packages)
 
-- [`sea-auth`](https://sea-auth.pages.dev/packages/sea-auth.md) (Core, 145 exports): Lightweight, modular, type-safe, framework-agnostic TypeScript authentication core engine.
+- [`sea-auth`](https://sea-auth.pages.dev/packages/sea-auth.md) (Core, 163 exports): Lightweight, modular, type-safe, framework-agnostic TypeScript authentication core engine.
 - [`@sea-auth/adapters`](https://sea-auth.pages.dev/packages/adapters.md) (Database, 58 exports): Shared database schema definitions, SQL DDL/migration generator, migration runner, and safe row mappers for Sea Auth adapters.
 - [`@sea-auth/sqlite`](https://sea-auth.pages.dev/packages/sqlite.md) (Database, 6 exports): Official SQLite database adapter for Sea Auth compatible with node:sqlite, better-sqlite3, and bun:sqlite.
 - [`@sea-auth/postgres`](https://sea-auth.pages.dev/packages/postgres.md) (Database, 6 exports): Official PostgreSQL database adapter for Sea Auth compatible with pg (node-postgres), Neon serverless, and PGlite.
@@ -124,8 +125,8 @@
 - [`@sea-auth/d1`](https://sea-auth.pages.dev/packages/d1.md) (Database, 8 exports): Official Cloudflare D1 database adapter for Sea Auth built on Web Standard D1 prepared statements and batch execution.
 - [`@sea-auth/libsql`](https://sea-auth.pages.dev/packages/libsql.md) (Database, 9 exports): Official Turso / libSQL database adapter for Sea Auth supporting HTTP, WebSocket, and embedded replicas.
 - [`@sea-auth/upstash`](https://sea-auth.pages.dev/packages/upstash.md) (Database, 8 exports): Official HTTP REST Upstash Redis client, session repository, distributed rate limiter, and hybrid database adapter for Edge & serverless runtimes.
-- [`@sea-auth/drizzle`](https://sea-auth.pages.dev/packages/drizzle.md) (ORM, 16 exports): Official Drizzle ORM database adapter for Sea Auth (PostgreSQL, MySQL, SQLite).
-- [`@sea-auth/prisma`](https://sea-auth.pages.dev/packages/prisma.md) (ORM, 20 exports): Official Prisma ORM database adapter for Sea Auth (PostgreSQL, MySQL, SQLite, MongoDB).
+- [`@sea-auth/drizzle`](https://sea-auth.pages.dev/packages/drizzle.md) (ORM, 22 exports): Official Drizzle ORM database adapter for Sea Auth (PostgreSQL, MySQL, SQLite).
+- [`@sea-auth/prisma`](https://sea-auth.pages.dev/packages/prisma.md) (ORM, 27 exports): Official Prisma ORM database adapter for Sea Auth (PostgreSQL, MySQL, SQLite, MongoDB).
 - [`@sea-auth/cli`](https://sea-auth.pages.dev/packages/cli.md) (CLI, 40 exports): Sea Auth CLI for project scaffolding (init), merge-safe ORM schema generation, SQL migrations, diagnostics (doctor), and redacted env info.
 - [`@sea-auth/http`](https://sea-auth.pages.dev/packages/http.md) (Framework, 15 exports): Web Standard Fetch HTTP handler, CSRF/Origin guards, and Node.js request/response bridge shared across all Sea Auth framework integrations.
 - [`@sea-auth/seakit`](https://sea-auth.pages.dev/packages/seakit.md) (Framework, 18 exports): First-class native Sea Auth integration for Sea Framework (Seakit / @sea/kit & @sea/server/kit).
@@ -138,7 +139,7 @@
 - [`@sea-auth/sveltekit`](https://sea-auth.pages.dev/packages/sveltekit.md) (Framework, 11 exports): Official SvelteKit Handle hook, sequence-composable auth middleware, endpoint handlers, and guards for Sea Auth.
 - [`@sea-auth/forge-fr`](https://sea-auth.pages.dev/packages/forge-fr.md) (Framework, 56 exports): Official ForgeJS (@forge-fr/http, @forge-fr/core, @forge-fr/auth) integration, middleware, auth strategy, DI plugin, and route guards for Sea Auth.
 - [`@sea-auth/zee`](https://sea-auth.pages.dev/packages/zee.md) (Framework, 38 exports): Official Zee (@zee-js/zee, @zee-js/auth) plugin, auth handler, derive resolver, macros, and route guards for Sea Auth.
-- [`@sea-auth/oauth`](https://sea-auth.pages.dev/packages/oauth.md) (Plugin, 11 exports): Official OAuth 2.0 & OpenID Connect (OIDC) plugin for Sea Auth with mandatory PKCE S256, state/nonce binding, JWKS ID token verification, and account linking.
+- [`@sea-auth/oauth`](https://sea-auth.pages.dev/packages/oauth.md) (Plugin, 23 exports): Official OAuth 2.0 & OpenID Connect (OIDC) plugin for Sea Auth with mandatory PKCE S256, state/nonce binding, JWKS ID token verification, and account linking.
 - [`@sea-auth/google`](https://sea-auth.pages.dev/packages/google.md) (Plugin, 3 exports): Official Google OAuth 2.0 & OIDC provider plugin for Sea Auth.
 - [`@sea-auth/github`](https://sea-auth.pages.dev/packages/github.md) (Plugin, 3 exports): Official GitHub OAuth 2.0 provider plugin for Sea Auth with verified primary email resolution.
 - [`@sea-auth/microsoft`](https://sea-auth.pages.dev/packages/microsoft.md) (Plugin, 3 exports): Official Microsoft Entra ID (Azure AD) OAuth 2.0 & OIDC provider plugin for Sea Auth.
@@ -147,15 +148,15 @@
 - [`@sea-auth/otp`](https://sea-auth.pages.dev/packages/otp.md) (Plugin, 16 exports): Official Email OTP & Phone OTP (SMS) authentication plugin for Sea Auth with rejection-sampled CSPRNG codes, salted verifier hashing, and attempt limits.
 - [`@sea-auth/two-factor`](https://sea-auth.pages.dev/packages/two-factor.md) (Plugin, 22 exports): Official RFC 6238 TOTP & single-use hashed backup recovery codes plugin for Sea Auth with AES-256-GCM at-rest secret encryption and replay protection.
 - [`@sea-auth/passkey`](https://sea-auth.pages.dev/packages/passkey.md) (Plugin, 19 exports): Official WebAuthn / FIDO2 Passkey & Trusted Device Management plugin for Sea Auth with real ES256/RS256 signature verification and signCount clone detection.
-- [`@sea-auth/api-keys`](https://sea-auth.pages.dev/packages/api-keys.md) (Plugin, 8 exports): Official Personal Access Tokens and Service Account API Keys plugin for Sea Auth with identifiable prefixes, SHA-256 hashed persistence, rotation, rate limiting, and RBAC scope evaluation.
-- [`@sea-auth/jwt`](https://sea-auth.pages.dev/packages/jwt.md) (Plugin, 7 exports): Short-lived stateless JWT access tokens (EdDSA / ES256) with automatic JWKS key rotation and microservice verification for Sea Auth.
-- [`@sea-auth/audit`](https://sea-auth.pages.dev/packages/audit.md) (Plugin, 12 exports): Structured security audit log plugin for Sea Auth with tamper-evident SHA-256 hash chaining, database sink, SSRF-safe HMAC webhooks, and OpenTelemetry span hooks.
-- [`@sea-auth/saml`](https://sea-auth.pages.dev/packages/saml.md) (Plugin, 21 exports): Enterprise SAML 2.0 Service Provider plugin for Sea Auth (Okta, Microsoft Entra ID, Google Workspace) with Exclusive XML Canonicalization and XSW/XXE defenses.
+- [`@sea-auth/api-keys`](https://sea-auth.pages.dev/packages/api-keys.md) (Plugin, 24 exports): Official Personal Access Tokens and Service Account API Keys plugin for Sea Auth with identifiable prefixes, SHA-256 hashed persistence, rotation, rate limiting, and RBAC scope evaluation.
+- [`@sea-auth/jwt`](https://sea-auth.pages.dev/packages/jwt.md) (Plugin, 20 exports): Short-lived stateless JWT access tokens (EdDSA / ES256) with automatic JWKS key rotation and microservice verification for Sea Auth.
+- [`@sea-auth/audit`](https://sea-auth.pages.dev/packages/audit.md) (Plugin, 27 exports): Structured security audit log plugin for Sea Auth with tamper-evident SHA-256 hash chaining, database sink, SSRF-safe HMAC webhooks, and OpenTelemetry span hooks.
+- [`@sea-auth/saml`](https://sea-auth.pages.dev/packages/saml.md) (Plugin, 34 exports): Enterprise SAML 2.0 Service Provider plugin for Sea Auth (Okta, Microsoft Entra ID, Google Workspace) with Exclusive XML Canonicalization and XSW/XXE defenses.
 - [`@sea-auth/scim`](https://sea-auth.pages.dev/packages/scim.md) (Plugin, 33 exports): Tenant-isolated SCIM 2.0 (RFC 7643 / 7644) enterprise user and group provisioning plugin integrated with @sea-auth/rbac.
-- [`@sea-auth/admin`](https://sea-auth.pages.dev/packages/admin.md) (Plugin, 1 exports): Audited admin user-management and time-bounded user impersonation plugin for Sea Auth with mandatory audit claims and privilege-escalation locks.
-- [`@sea-auth/rbac`](https://sea-auth.pages.dev/packages/rbac.md) (Plugin, 35 exports): Standalone, type-safe RBAC, granular resource permissions, ABAC policies, organizations, teams, and multi-tenant authorization for Sea Auth.
-- [`@sea-auth/client`](https://sea-auth.pages.dev/packages/client.md) (Frontend, 12 exports): Lightweight, zero-dependency, type-safe, cookie-first, SSR-safe Fetch client SDK for Sea Auth.
-- [`@sea-auth/react`](https://sea-auth.pages.dev/packages/react.md) (Frontend, 10 exports): Official React 18/19 & Next.js hooks and SSR-safe context provider for @sea-auth/client.
-- [`@sea-auth/svelte`](https://sea-auth.pages.dev/packages/svelte.md) (Frontend, 5 exports): Official Svelte 4/5 & SvelteKit/Seakit reactive stores and rune-ready auth primitives for @sea-auth/client.
-- [`@sea-auth/vue`](https://sea-auth.pages.dev/packages/vue.md) (Frontend, 10 exports): Official Vue 3 & Nuxt composables, reactive state refs, and plugin installer for @sea-auth/client.
-- [`@sea-auth/ui`](https://sea-auth.pages.dev/packages/ui.md) (Frontend, 25 exports): Headless auth state controllers and accessible Tailwind-styled React 19 UI components for Sea Auth (Sign In, Sign Up, Magic Link, OTP, TOTP 2FA, Passkeys, and Organization Switcher).
+- [`@sea-auth/admin`](https://sea-auth.pages.dev/packages/admin.md) (Plugin, 15 exports): Audited admin user-management and time-bounded user impersonation plugin for Sea Auth with mandatory audit claims and privilege-escalation locks.
+- [`@sea-auth/rbac`](https://sea-auth.pages.dev/packages/rbac.md) (Plugin, 53 exports): Standalone, type-safe RBAC, granular resource permissions, ABAC policies, organizations, teams, and multi-tenant authorization for Sea Auth.
+- [`@sea-auth/client`](https://sea-auth.pages.dev/packages/client.md) (Frontend, 56 exports): Lightweight, zero-dependency, type-safe, cookie-first, SSR-safe Fetch client SDK for Sea Auth.
+- [`@sea-auth/react`](https://sea-auth.pages.dev/packages/react.md) (Frontend, 21 exports): Official React 18/19 & Next.js hooks and SSR-safe context provider for @sea-auth/client.
+- [`@sea-auth/svelte`](https://sea-auth.pages.dev/packages/svelte.md) (Frontend, 21 exports): Official Svelte 4/5 & SvelteKit/Seakit reactive stores and rune-ready auth primitives for @sea-auth/client.
+- [`@sea-auth/vue`](https://sea-auth.pages.dev/packages/vue.md) (Frontend, 23 exports): Official Vue 3 & Nuxt composables, reactive state refs, and plugin installer for @sea-auth/client.
+- [`@sea-auth/ui`](https://sea-auth.pages.dev/packages/ui.md) (Frontend, 44 exports): Headless auth state controllers and accessible Tailwind-styled React 19 UI components for Sea Auth (Sign In, Sign Up, Magic Link, OTP, TOTP 2FA, Passkeys, and Organization Switcher).

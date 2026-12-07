@@ -34,9 +34,10 @@ Sea Auth is organized into 45 focused packages under `packages/`:
    npm run bench
    npm run bench:db
    ```
-5. **Run Release Readiness Audit**:
+5. **Run Release Readiness Audit & Sync AI-Native Documentation**:
    ```bash
    npm run release:check
+   npm run generate:ai-docs
    ```
 
 ## Coding & Security Standards
@@ -44,4 +45,5 @@ Sea Auth is organized into 45 focused packages under `packages/`:
 - **Zero Core Bloat**: Never add ORM, framework, or third-party runtime dependencies to `packages/core`.
 - **Strict TypeScript**: All packages must pass `strict: true`, `exactOptionalPropertyTypes: true`, and `noUncheckedIndexedAccess: true`.
 - **Adversarial Tests Required**: Every new authentication or authorization feature must include negative security tests in Vitest.
-- **Documentation Parity**: Any public export change must be reflected in `src/website/content/` and regenerated into `public/llm.txt` and `public/llm-full.txt`.
+- **Documentation Parity**: Any public export or documentation change must be updated in `src/website/content/` and synchronized via `npm run generate:ai-docs` (which updates `public/`, root `SKILL.md`, `docs/llms/*`, and `docs/portal/*.md`).
+
